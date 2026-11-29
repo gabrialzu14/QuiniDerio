@@ -48,6 +48,6 @@ for(const v of ["pick1","pickX","pick2"]){
 assert.match(page,/aria-pressed=\{currentPick===x\} className=\{currentPick===x\?"active pick"\+x:"pick"\+x\}/);
 assert.doesNotMatch(light,/html:not\(\[data-theme="light"\]\)/);
 assert.doesNotMatch(nav,/html:not\(\[data-theme="light"\]\) body \.dashboard \.liquidNav/);
-assert.ok(admin.includes('html[data-theme="light"] body.qdModern .adminWorkspace button:disabled'));
-assert.match(admin,/background:#eaf1f8!important/);
+assert.ok(admin.includes('html[data-theme="light"] .adm{'),"The admin panel defines its own light tokens");
+assert.match(admin,/--ad-text:#0c1b33/);assert.match(admin,/--ad-text-3:#5b6a80/);
 console.log("Passed light-theme contrast and 1/X/2, own-pick, navigation regression checks.");
