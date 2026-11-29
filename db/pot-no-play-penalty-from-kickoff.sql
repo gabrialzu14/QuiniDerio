@@ -1,0 +1,4 @@
+-- Los 3 € por no enviar la jornada se suman al bote en cuanto la jornada empieza
+-- (primer partido en juego, terminado o suspendido), no cuando termina el primer partido.
+-- Aplicado en Supabase como migración pot_no_play_penalty_from_kickoff.
+-- La vista quini_pot_standings cuenta las jornadas con al menos un partido live/finished/suspended o con started_at.
