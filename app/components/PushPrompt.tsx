@@ -1,6 +1,6 @@
 "use client";
 import {useEffect,useRef,useState} from "react";
-import {getPushState,enablePush,pushErrorMessage} from "../lib/push-client";
+import {getPushState,enablePush,pushErrorMessage,pushErrorCode,chromeIntentUrl} from "../lib/push-client";
 import {PUSH_PROMPT_SEEN_KEY,pushPromptDue} from "../lib/push-prompt-policy";
 import usePageScrollLock from "./usePageScrollLock";
 
@@ -12,10 +12,10 @@ async function clearIosBadge(){
     reg?.active?.postMessage({type:"CLEAR_BADGE"});
   }catch{}
 }
-export {getPushState,enablePush,disablePush,testPush,pushErrorMessage} from "../lib/push-client";
+export {getPushState,enablePush,disablePush,testPush,pushErrorMessage,pushErrorCode,chromeIntentUrl} from "../lib/push-client";
 
 export default function PushPrompt(){
-  const[show,setShow]=useState(false),[busy,setBusy]=useState(false),[err,setErr]=useState(""),[success,setSuccess]=useState(false),[leaving,setLeaving]=useState(false);
+  const[show,setShow]=useState(false),[busy,setBusy]=useState(false),[err,setErr]=useState(""),[errCode,setErrCode]=useState(""),[success,setSuccess]=useState(false),[leaving,setLeaving]=useState(false);
   const open=useRef(false),busyRef=useRef(false),mounted=useRef(false),lastShown=useRef<string|null>(null);
   const closeTimer=useRef<ReturnType<typeof setTimeout>|undefined>(undefined);
   const successTimer=useRef<ReturnType<typeof setTimeout>|undefined>(undefined);
@@ -49,7 +49,7 @@ export default function PushPrompt(){
         try{localStorage.setItem(PUSH_PROMPT_SEEN_KEY,lastShown.current)}catch{}
         open.current=true;
         setLeaving(false);setSuccess(false);
-        setErr(state.error?pushErrorMessage(state.error):state.permission==="denied"?pushErrorMessage("denied"):"");
+        setErr(state.error?pushErrorMessage(state.error):state.permission==="denied"?pushErrorMessage("denied"):"");setErrCode(state.error||"");
         setShow(true);
       }finally{checking=false}
     };
@@ -92,13 +92,13 @@ export default function PushPrompt(){
   };
   const activate=async()=>{
     if(busyRef.current)return;
-    busyRef.current=true;setBusy(true);setErr("");
+    busyRef.current=true;setBusy(true);setErr("");setErrCode("");
     try{
       if(await enablePush()){
         if(!mounted.current)return;
         setSuccess(true);successTimer.current=setTimeout(close,1800);
-      }else if(mounted.current)setErr(pushErrorMessage("permission"));
-    }catch(error){if(mounted.current)setErr(pushErrorMessage(error))}
+      }else if(mounted.current){setErr(pushErrorMessage("dismissed"));setErrCode("dismissed")}
+    }catch(error){if(mounted.current){setErr(pushErrorMessage(error));setErrCode(pushErrorCode(error))}}
     finally{busyRef.current=false;if(mounted.current)setBusy(false)}
   };
   if(!show)return null;
@@ -109,10 +109,10 @@ export default function PushPrompt(){
         <h2 id="push-prompt-title">¡Notificaciones activadas!</h2><p id="push-prompt-description" role="status">Ya recibirás los avisos importantes de cada jornada.</p>
       </>:<>
         <h2 id="push-prompt-title">Notificaciones corregidas</h2>
-        <p id="push-prompt-description">He corregido el problema que impedía activar las notificaciones. Prueba a activarlas de nuevo para recibir los avisos de QuiniDerio.</p>
+        <p id="push-prompt-description">He corregido el problema que impedía activar las notificaciones, sobre todo en Android. Pulsa el botón y, cuando el móvil lo pregunte, elige «Permitir».</p>
         <p id="push-prompt-help" className="pushPromptHelp">Si no consigues activarlas, contacta conmigo, <strong>Gabri</strong>, y lo resolveré lo antes posible.</p>
         {err&&<small role="status" aria-live="polite">{err}</small>}
-        <button type="button" disabled={busy} onClick={activate}>{busy?"Activando…":"Activar notificaciones"}</button>
+        {errCode==="webview"||errCode==="unsupported"&&/Android/i.test(navigator.userAgent)?<a className="pushOpenChrome" href={chromeIntentUrl()}>Abrir en Chrome</a>:<button type="button" disabled={busy} onClick={activate}>{busy?"Activando…":"Activar notificaciones"}</button>}
         <button type="button" className="later" disabled={busy} onClick={close}>Ahora no</button>
       </>}
     </section>

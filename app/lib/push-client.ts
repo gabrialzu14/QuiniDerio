@@ -1,14 +1,26 @@
 import {supabase} from "./supabase";
 
-type PushError="unsupported"|"native"|"install"|"denied"|"permission"|"login"|"vapid"|"subscribe"|"subscription_keys"|"subscription"|"renew"|"profile_not_found"|"network"|"timeout"|"save"|"delivery";
+type PushError="unsupported"|"native"|"install"|"webview"|"dismissed"|"prompt_hidden"|"denied"|"permission"|"login"|"vapid"|"subscribe"|"subscription_keys"|"subscription"|"renew"|"profile_not_found"|"network"|"timeout"|"save"|"delivery";
 export type PushState={supported:boolean;enabled:boolean;permission:NotificationPermission|"unsupported";verified:boolean;error?:PushError};
 const fail=(code:PushError)=>new Error(code);
+const ua=()=>typeof navigator==="undefined"?"":navigator.userAgent;
+export const isAndroid=()=>/Android/i.test(ua());
+const isIOS=()=>/iPad|iPhone|iPod/.test(ua())||(/Macintosh/.test(ua())&&typeof navigator!=="undefined"&&navigator.maxTouchPoints>1);
+/** In-app browsers (WhatsApp, Instagram, Facebook, Gmail...) on Android cannot receive web push. */
+const androidWebView=()=>isAndroid()&&(/; wv\)|FBAN|FBAV|FB_IAB|Instagram|Line\/|WhatsApp|GSA\//i.test(ua()));
+/** Opens the current page in Chrome from an Android in-app browser. */
+export function chromeIntentUrl(){
+ const u=new URL(window.location.href);
+ return "intent://"+u.host+u.pathname+u.search+"#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url="+encodeURIComponent(u.href)+";end";
+}
+export function pushErrorCode(error:unknown):string{return error instanceof Error?error.message:String(error||"")}
 function environmentError():PushError|null{
  const host=window as typeof window & {QuiniWidgets?:unknown;webkit?:{messageHandlers?:{quiniWidgets?:unknown}}};
  if(host.QuiniWidgets||host.webkit?.messageHandlers?.quiniWidgets)return "native";
  const ios=/iPad|iPhone|iPod/.test(navigator.userAgent)||(/Macintosh/.test(navigator.userAgent)&&navigator.maxTouchPoints>1);
  const standalone=window.matchMedia("(display-mode: standalone)").matches||(navigator as Navigator & {standalone?:boolean}).standalone===true;
  if(ios&&!standalone)return "install";
+ if(androidWebView())return "webview";
  if(!("serviceWorker"in navigator)||!("PushManager"in window)||!("Notification"in window))return "unsupported";
  return null;
 }
@@ -72,10 +84,12 @@ export function getPushState():Promise<PushState>{
    const reg=await registration();
    if(permission!=="granted")return {supported:true,enabled:false,permission,verified:true};
    const sub=await deadline(reg.pushManager.getSubscription());
-   if(!sub)return {supported:true,enabled:false,permission,verified:true};
+   if(!sub&&(isIOS()||healed))return {supported:true,enabled:false,permission,verified:true};
    const data=await pushRequest("GET");
    if(!Array.isArray(data.endpoints))throw fail("save");
-   return {supported:true,enabled:data.endpoints.includes(sub.endpoint),permission,verified:true};
+   if(sub&&data.endpoints.includes(sub.endpoint))return {supported:true,enabled:true,permission,verified:true};
+   if(await heal(reg,sub,data.endpoints))return {supported:true,enabled:true,permission,verified:true};
+   return {supported:true,enabled:false,permission,verified:true};
   }catch(e){return {supported:true,enabled:false,permission,verified:false,error:(e instanceof Error?e.message:"save") as PushError}}
  })().finally(()=>{checking=undefined});
  return checking;
@@ -113,6 +127,21 @@ export function enablePush():Promise<boolean>{
   const error=environmentError();if(error)throw fail(error);
   if(Notification.permission==="denied")throw fail("denied");
   const key=applicationServerKey();
+  if(!isIOS()){
+   // Chrome on Android can show its "quiet" prompt (or Android's own system
+   // dialog) and leave the request pending; never spin forever on it.
+   if(Notification.permission!=="granted"){
+    const asked=Notification.requestPermission();
+    const ready=registration();ready.catch(()=>{});
+    const result=await Promise.race([asked,new Promise<"timeout">(r=>setTimeout(()=>r("timeout"),20000))]);
+    if(result==="timeout")throw fail("prompt_hidden");
+    if(result==="denied")throw fail("denied");
+    if(result!=="granted")throw fail("dismissed");
+   }
+   const reg=await registration();
+   const sub=await subscribe(reg,key);
+   return finishEnable(reg,key,sub);
+  }
   let reg:ServiceWorkerRegistration,sub:PushSubscription;
   if(preparedRegistration?.active){
    reg=preparedRegistration;
@@ -127,6 +156,12 @@ export function enablePush():Promise<boolean>{
    if(granted!=="granted")return false;
    reg=worker;sub=await subscribe(reg,key);
   }
+  return finishEnable(reg,key,sub);
+ })().finally(()=>{enabling=undefined});
+ return enabling;
+}
+async function finishEnable(reg:ServiceWorkerRegistration,key:Uint8Array<ArrayBuffer>,sub:PushSubscription){
+  {
   const status=await pushRequest("GET");
   if(Array.isArray(status.inactiveEndpoints)&&status.inactiveEndpoints.includes(sub.endpoint)){
    // Provider 404/410 errors disable the server row, but getSubscription() can
@@ -141,8 +176,24 @@ export function enablePush():Promise<boolean>{
   // Browser permission and server registration are two separate states.
   await pushRequest("POST",{subscription:{endpoint:sub.endpoint,keys:json.keys}});
   remember(true);return true;
- })().finally(()=>{enabling=undefined});
- return enabling;
+  }
+}
+let healed=false;
+/**
+ * Android/desktop: once the browser permission is granted, a subscription can be
+ * recreated without any prompt. FCM sometimes expires endpoints; heal them on
+ * app open so the player does not have to activate notifications again.
+ */
+async function heal(reg:ServiceWorkerRegistration,sub:PushSubscription|null,endpoints:string[]):Promise<boolean>{
+ if(healed||isIOS()||Notification.permission!=="granted")return false;
+ try{if(localStorage.getItem("quiniderio-notifications")==="false")return false}catch{}
+ if(sub&&endpoints.includes(sub.endpoint))return false;
+ healed=true;
+ try{
+  const key=applicationServerKey();
+  const fresh=sub??await subscribe(reg,key);
+  return await finishEnable(reg,key,fresh);
+ }catch{return false}
 }
 export async function disablePush(){
  const error=environmentError();if(error)throw fail(error);
@@ -160,10 +211,15 @@ export async function testPush(token?:string){
 export function pushErrorMessage(error:unknown):string{
  const code=error instanceof Error?error.message:String(error||"");
  const messages:Record<PushError,string>={
-  unsupported:"Este dispositivo no admite notificaciones web push.",
+  unsupported:isAndroid()?"Este navegador no admite notificaciones. Abre QuiniDerio en Chrome para activarlas.":"Este dispositivo no admite notificaciones web push.",
   native:"Esta versión nativa no incluye notificaciones web. Abre QuiniDerio desde el icono instalado con Safari.",
+  webview:"Estás abriendo QuiniDerio dentro de otra app (WhatsApp, Instagram, Gmail…), que no permite notificaciones. Ábrelo en Chrome y actívalas desde allí.",
+  dismissed:isAndroid()?"No se ha concedido el permiso. Pulsa de nuevo Activar notificaciones y elige «Permitir». Si no aparece la ventana: en Chrome toca el candado (o ⋮ → Información del sitio) → Permisos → Notificaciones → Permitir; con la app instalada, mantén pulsado el icono de QuiniDerio → Información de la app → Notificaciones → Permitir.":"Necesitamos permiso para enviarte avisos. Pulsa de nuevo y elige «Permitir».",
+  prompt_hidden:"El permiso no ha aparecido o sigue pendiente. Si ves un aviso o una campana en la parte superior o inferior de la pantalla, tócalo y elige «Permitir». Si no, en Chrome: ⋮ → Configuración → Configuración de sitios → Notificaciones → Permitir para QuiniDerio. Después pulsa de nuevo Activar notificaciones.",
   install:"En iPhone o iPad: abre QuiniDerio en Safari, pulsa Compartir → Añadir a pantalla de inicio y ábrela desde ese icono para activar las notificaciones.",
-  denied:"Las notificaciones están bloqueadas. En iPhone: Ajustes → Notificaciones → QuiniDerio → Permitir notificaciones. En Android: ajustes del sitio del navegador → Notificaciones → Permitir. Después, vuelve y pulsa Activar notificaciones.",
+  denied:isAndroid()
+   ?"Las notificaciones están bloqueadas en este móvil. Con la app instalada: mantén pulsado el icono de QuiniDerio → Información de la app → Notificaciones → Permitir. En Chrome: toca el candado junto a la dirección (o ⋮ → Información del sitio) → Permisos → Notificaciones → Permitir. Revisa también Ajustes de Android → Aplicaciones → Chrome → Notificaciones. Después vuelve y pulsa Activar notificaciones."
+   :"Las notificaciones están bloqueadas. En iPhone: Ajustes → Notificaciones → QuiniDerio → Permitir notificaciones. Después, vuelve y pulsa Activar notificaciones.",
   permission:"Necesitamos permiso para enviarte avisos.",
   login:"Tu sesión ha caducado. Inicia sesión de nuevo y vuelve a activar las notificaciones.",
   vapid:"La configuración de notificaciones de QuiniDerio no está completa.",
