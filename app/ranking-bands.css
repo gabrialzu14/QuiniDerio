@@ -95,3 +95,41 @@ html body.qdModern .rankingRow .rankingMove.up{color:#3ddc97!important}
 html body.qdModern .rankingRow .rankingMove.down{color:#ff6b7f!important}
 html[data-theme="light"] body.qdModern .rankingRow .rankingMove.up{color:#0b7a4b!important}
 html[data-theme="light"] body.qdModern .rankingRow .rankingMove.down{color:#c8102e!important}
+
+/*
+ * Clasificaciones, modelo 2 «tarjetas con insignia»: tarjeta neutra, la posición en una
+ * insignia del color de su zona (líder verde, alta azul, media gris, baja roja;
+ * bote: rojo para quien más paga / 2 €, naranja 1 €). Sin degradados ni brillos.
+ */
+html body.qdModern.qdModern.qdModern .dashboard .rankingRows{display:grid!important;gap:6px!important}
+html body.qdModern.qdModern.qdModern .dashboard .rankingRows .rankingRowButton.rankingRowButton.rankingRowButton{
+ --z:#8a9db4;--card:#122236;--ink:#eaf2fb;
+ display:grid!important;grid-template-columns:28px minmax(0,1fr) auto!important;align-items:center!important;gap:12px!important;
+ min-height:52px!important;padding:10px 14px 10px 12px!important;border-radius:14px!important;
+ background:var(--card)!important;border:0!important;box-shadow:0 0 0 1px rgba(255,255,255,.05)!important;color:var(--ink)!important;
+ transition:transform .12s cubic-bezier(.23,1,.32,1),background-color .15s ease!important;
+}
+html body.qdModern.qdModern.qdModern .dashboard .rankingRows .rankingRowButton.rankingRowButton.rankingRowButton:active{transform:scale(.98)!important}
+html body.qdModern.qdModern.qdModern .dashboard .rankingRows .rankingRowButton.rankingRowButton.rankingRowButton.rankingMiddle{--z:#8a9db4}
+html body.qdModern.qdModern.qdModern .dashboard .rankingRows .rankingRowButton.rankingRowButton.rankingRowButton.rankingUpper,
+html body.qdModern.qdModern.qdModern .dashboard .rankingRows .rankingRowButton.rankingRowButton.rankingRowButton.rankingPotRest{--z:#2f8bff}
+html body.qdModern.qdModern.qdModern .dashboard .rankingRows .rankingRowButton.rankingRowButton.rankingRowButton.rankingLeader{--z:#3ddc97}
+html body.qdModern.qdModern.qdModern .dashboard .rankingRows .rankingRowButton.rankingRowButton.rankingRowButton:is(.rankingLower,.rankingPotFirst){--z:#ff4d64}
+html body.qdModern.qdModern.qdModern .dashboard .rankingRows .rankingRowButton.rankingRowButton.rankingRowButton.rankingPotSecond{--z:#ff8a1f}
+html body.qdModern.qdModern.qdModern .dashboard .rankingRows .rankingRowButton.rankingRowButton.rankingRowButton::before{content:none!important;display:none!important}
+html body.qdModern.qdModern.qdModern .dashboard .rankingRows .rankingRowButton.rankingRowButton.rankingRowButton>.qdStaticRank{
+ display:grid!important;place-items:center!important;width:28px!important;height:28px!important;margin:0!important;border-radius:8px!important;opacity:1!important;
+ background:color-mix(in srgb,var(--z) 20%,var(--card))!important;color:var(--z)!important;font-size:12.5px!important;font-weight:850!important;font-variant-numeric:tabular-nums!important;
+}
+html body.qdModern.qdModern.qdModern .dashboard .rankingRows .rankingRowButton.rankingRowButton.rankingRowButton .rankingAvatar{display:none!important}
+html body.qdModern.qdModern.qdModern .dashboard .rankingRows .rankingRowButton.rankingRowButton.rankingRowButton :is(b,.rankingPlayer span){color:var(--ink)!important;font-weight:650!important}
+html body.qdModern.qdModern.qdModern .dashboard .rankingRows .rankingRowButton.rankingRowButton.rankingRowButton>strong{color:var(--ink)!important;font-weight:850!important;font-variant-numeric:tabular-nums!important}
+html body.qdModern.qdModern.qdModern .dashboard .rankingRows .rankingRowButton.rankingRowButton.rankingRowButton.rankingSelf{background:color-mix(in srgb,#2f8bff 14%,var(--card))!important;outline:0!important;box-shadow:0 0 0 1px rgba(47,139,255,.35)!important}
+html[data-theme="light"] body.qdModern.qdModern.qdModern .dashboard .rankingRows .rankingRowButton.rankingRowButton.rankingRowButton{--card:#fff;--ink:#0c1b33;box-shadow:0 1px 2px rgba(12,27,51,.06),0 0 0 1px rgba(12,27,51,.04)!important}
+html[data-theme="light"] body.qdModern.qdModern.qdModern .dashboard .rankingRows .rankingRowButton.rankingRowButton.rankingRowButton.rankingMiddle{--z:#7a889b}
+html[data-theme="light"] body.qdModern.qdModern.qdModern .dashboard .rankingRows .rankingRowButton.rankingRowButton.rankingRowButton:is(.rankingUpper,.rankingPotRest){--z:#1f6fe0}
+html[data-theme="light"] body.qdModern.qdModern.qdModern .dashboard .rankingRows .rankingRowButton.rankingRowButton.rankingRowButton.rankingLeader{--z:#0d9f5f}
+html[data-theme="light"] body.qdModern.qdModern.qdModern .dashboard .rankingRows .rankingRowButton.rankingRowButton.rankingRowButton:is(.rankingLower,.rankingPotFirst){--z:#d61f3a}
+html[data-theme="light"] body.qdModern.qdModern.qdModern .dashboard .rankingRows .rankingRowButton.rankingRowButton.rankingRowButton.rankingPotSecond{--z:#ea7a00}
+html[data-theme="light"] body.qdModern.qdModern.qdModern .dashboard .rankingRows .rankingRowButton.rankingRowButton.rankingRowButton>.qdStaticRank{background:color-mix(in srgb,var(--z) 13%,#fff)!important}
+html[data-theme="light"] body.qdModern.qdModern.qdModern .dashboard .rankingRows .rankingRowButton.rankingRowButton.rankingRowButton.rankingSelf{background:color-mix(in srgb,#1f6fe0 7%,#fff)!important}
