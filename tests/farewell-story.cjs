@@ -7,7 +7,7 @@ const root = path.resolve(__dirname, '..');
 const read = p => fs.readFileSync(path.join(root, p), 'utf8');
 const context = {exports: {}};
 vm.runInNewContext(ts.transpileModule(read('app/lib/farewell-story.ts'), {compilerOptions: {module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022}}).outputText, context);
-const {FAREWELL_STORY: story, FAREWELL_PHOTO_MS: photoMs, nextPhoto, previousPhoto, closeVisible, canSkipForward, progressWidths, gestureTarget} = context.exports;
+const {FAREWELL_STORY: story, FAREWELL_PHOTO_MS: photoMs, nextPhoto, previousPhoto, closeVisible, canSkipForward, clampVolume, stepVolume, progressWidths, gestureTarget} = context.exports;
 
 // Content: five photos in the requested order, five seconds each, one song.
 assert.equal(story.photos.length, 5);
@@ -40,6 +40,16 @@ assert.equal(gestureTarget(0, 0, 100, false, 60, 393), 'previous', 'Tap on the l
 assert.equal(gestureTarget(0, 0, 600, false, 300, 393), 'stay', 'A long press only pauses');
 assert.equal(gestureTarget(10, 90, 100, true, 300, 393), 'stay', 'A vertical drag does nothing');
 
+// Volume: whole percent steps between 0 and 1; arrow keys move ten percent.
+assert.equal(clampVolume(0.456), 0.46);
+assert.equal(clampVolume(-1), 0);
+assert.equal(clampVolume(7), 1);
+assert.equal(clampVolume(NaN), 1, 'A broken value falls back to full volume');
+assert.equal(stepVolume(1, 1), 1, 'Cannot go above 100 %');
+assert.equal(stepVolume(0.5, -1), 0.4);
+assert.equal(stepVolume(0.05, -1), 0, 'Cannot go below 0 %');
+assert.equal(stepVolume(0.3, 1), 0.4);
+
 // Component: message, button, sound on the tap, no way out before the last photo.
 const ui = read('app/components/FarewellStory.tsx');
 assert.match(ui, /Primero gana la derecha/);
@@ -52,6 +62,12 @@ assert.match(ui, /event\.key === "Escape"\) \{event\.preventDefault\(\); return\
 assert.match(ui, /closeVisible\(index, count, finished\)/, 'The close button follows the reached-last / finished rule');
 assert.match(ui, /className=\{"qdFwIcon qdFwClose"/);
 assert.match(ui, /role="dialog" aria-modal="true"/);
+assert.match(ui, /<input className="qdFwVolume" type="range" min=\{0\} max=\{100\}/, 'A volume slider inside the story');
+assert.match(ui, /aria-label="Volumen"/);
+assert.match(ui, /el\.volume = 0\.5; setVolumeControl\(Math\.abs\(el\.volume - 0\.5\) < 0\.01\)/, 'The slider is hidden where the page cannot change the volume (iPhone)');
+assert.match(ui, /closest\("button, input"\)/, 'Touching the slider never pauses, skips or taps the story');
+assert.match(ui, /ArrowUp[\s\S]*?applyVolume\(stepVolume/, 'Arrow up and down change the volume');
+assert.match(ui, /silent = next === 0/, 'Volume zero is the same as muted');
 assert.match(ui, /aria-label=\{muted \? "Activar el sonido" : "Silenciar"\}/);
 assert.match(ui, /FAREWELL_PHOTO_MS/);
 assert.match(ui, /if \(manual && !canSkipForward\(l\.finished\)\) return/, 'The first pass is mandatory: manual forward is ignored until the story has finished once');
@@ -82,7 +98,8 @@ assert.match(read('app/components/FarewellStoryPopup.tsx'), /createPortal\(<Fare
 const button = css.split('\n').filter(l => /^\.qdFwButton[{:]|^\[data-theme="light"\] \.qdFwButton/.test(l)).join('\n');
 assert.doesNotMatch(button, /gradient/, 'The Cuéntame button is a solid colour, not a gradient');
 assert.doesNotMatch(css, /qdFwRing|qdFwSheen/, 'No pulsing ring or sheen around the button');
-assert.match(css, /\.qdFwButton:focus,\.qdFwButton:focus:not\(:focus-visible\)\{outline:none\}/, 'A pressed or focused button shows no selection ring');
+assert.match(css, /html body\.qdModern \.qdFwButton:focus,html body\.qdModern \.qdFwButton:focus-visible\{outline:none!important\}/, 'A pressed or focused button shows no selection ring, even against the app\'s global !important focus ring');
+assert.match(css, /html body\.qdModern \.qdFwVolume:focus,html body\.qdModern \.qdFwVolume:focus-visible\{outline:none!important\}/, 'The volume slider shows no rectangle around it');
 assert.doesNotMatch(ui, /goButton\.current\?\.focus/, 'The button is not auto-focused, so it never looks selected');
 assert.match(css, /prefers-reduced-transparency:reduce/);
 assert.match(css, /\.qdFwSlide\.isFit\.isOn img\{animation:none\}/, 'The text photo is not zoomed');

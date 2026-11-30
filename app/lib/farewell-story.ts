@@ -45,3 +45,16 @@ export function gestureTarget(dx: number, dy: number, held: number, moved: boole
   if (!moved && held < 260) return x < width * 0.35 ? "previous" : "next";
   return "stay";
 }
+
+export const FAREWELL_VOLUME_STEP = 0.1;
+
+/** Volume lives between 0 and 1 in whole percent steps. */
+export function clampVolume(value: number): number {
+  if (!Number.isFinite(value)) return 1;
+  return Math.max(0, Math.min(1, Math.round(value * 100) / 100));
+}
+
+/** Arrow up / down on the keyboard: ten percent at a time. */
+export function stepVolume(current: number, direction: 1 | -1): number {
+  return clampVolume(current + direction * FAREWELL_VOLUME_STEP);
+}

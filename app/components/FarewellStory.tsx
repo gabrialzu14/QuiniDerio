@@ -1,7 +1,7 @@
 "use client";
 
 import {useCallback, useEffect, useRef, useState} from "react";
-import {FAREWELL_PHOTO_MS, FAREWELL_STORY as story, canSkipForward, closeVisible, gestureTarget, nextPhoto, previousPhoto, progressWidths} from "../lib/farewell-story";
+import {FAREWELL_PHOTO_MS, FAREWELL_STORY as story, canSkipForward, clampVolume, closeVisible, gestureTarget, nextPhoto, previousPhoto, progressWidths, stepVolume} from "../lib/farewell-story";
 import "./farewell-story-popup.css";
 
 type Stage = "intro" | "story";
@@ -16,6 +16,9 @@ export default function FarewellStory({onDone}: {onDone: () => void}) {
   const [open, setOpen] = useState(false);
   const [introGone, setIntroGone] = useState(false);
   const [muted, setMuted] = useState(false);
+  const [volume, setVolume] = useState(1);
+  // iPhone browsers ignore the page's volume (the phone's own buttons control it): there the slider is not shown.
+  const [volumeControl, setVolumeControl] = useState(false);
   const [hint, setHint] = useState(false);
   const [leaving, setLeaving] = useState(false);
   const [finished, setFinished] = useState(false);
@@ -25,7 +28,7 @@ export default function FarewellStory({onDone}: {onDone: () => void}) {
   const modal = useRef<HTMLElement>(null);
   const storyRef = useRef<HTMLDivElement>(null);
   const bars = useRef<(HTMLElement | null)[]>([]);
-  const live = useRef({index: 0, elapsed: 0, held: false, last: 0, wantSound: false, muted: false, finished: false});
+  const live = useRef({index: 0, elapsed: 0, held: false, last: 0, wantSound: false, muted: false, finished: false, volume: 1, lastVolume: 1});
   const gesture = useRef({x: 0, y: 0, t: 0, moved: false});
   const timers = useRef<ReturnType<typeof setTimeout>[]>([]);
   const later = (fn: () => void, ms: number) => {timers.current.push(setTimeout(fn, ms))};
@@ -36,7 +39,10 @@ export default function FarewellStory({onDone}: {onDone: () => void}) {
   useEffect(() => {
     story.photos.forEach(src => {const img = new Image(); img.src = src});
     const el = audio.current;
-    if (el) {el.muted = true; el.volume = 1; el.load(); void el.play()?.catch(() => {/* primed again by the button */})}
+    if (el) {
+      el.volume = 0.5; setVolumeControl(Math.abs(el.volume - 0.5) < 0.01); el.volume = 1;
+      el.muted = true; el.load(); void el.play()?.catch(() => {/* primed again by the button */});
+    }
     modal.current?.focus({preventScroll: true}); // el foco va al cuadro, no al botón: así Cuéntame no aparece «seleccionado»
     return () => {timers.current.forEach(clearTimeout); el?.pause()};
   }, []);
@@ -112,7 +118,22 @@ export default function FarewellStory({onDone}: {onDone: () => void}) {
     void el.play().then(() => {live.current.wantSound = false}).catch(() => {/* retry on the next touch */});
   };
 
+  /** The speaker button brings back the volume the player had before silencing it (taken when they start to move the control). */
+  const rememberVolume = () => {if (live.current.volume > 0) live.current.lastVolume = live.current.volume};
+  /** Volume 0 is the same as muted; any other value turns the sound back on. */
+  const applyVolume = (value: number) => {
+    const el = audio.current, next = clampVolume(value), silent = next === 0;
+    live.current.volume = next; live.current.muted = silent; live.current.wantSound = false;
+    setVolume(next); setMuted(silent); setHint(false);
+    if (el) {el.volume = next; el.muted = silent; if (!silent && el.paused) void el.play().catch(() => {})}
+  };
   const toggleMute = () => {
+    if (volumeControl) {
+      if (live.current.muted) applyVolume(live.current.lastVolume || 1);
+      else {rememberVolume(); applyVolume(0)}
+      return;
+    }
+    // iPhone: only the sound can be switched off from the page.
     const el = audio.current, next = !live.current.muted;
     live.current.muted = next; live.current.wantSound = false; setMuted(next); setHint(false);
     if (el) {el.muted = next; if (!next && el.paused) void el.play().catch(() => {})}
@@ -126,7 +147,7 @@ export default function FarewellStory({onDone}: {onDone: () => void}) {
 
   const onPointerDown = (event: React.PointerEvent<HTMLDivElement>) => {
     unlockSound();
-    if ((event.target as HTMLElement).closest("button")) return;
+    if ((event.target as HTMLElement).closest("button, input")) return;
     gesture.current = {x: event.clientX, y: event.clientY, t: performance.now(), moved: false};
     live.current.held = true;
     storyRef.current?.classList.add("isHeld");
@@ -154,6 +175,7 @@ export default function FarewellStory({onDone}: {onDone: () => void}) {
       unlockSound();
       if (event.key === "ArrowRight") forward();
       if (event.key === "ArrowLeft") backward();
+      if (volumeControl && (event.key === "ArrowUp" || event.key === "ArrowDown")) {event.preventDefault(); rememberVolume(); applyVolume(stepVolume(live.current.volume, event.key === "ArrowUp" ? 1 : -1))}
     };
     document.addEventListener("keydown", onKey);
     return () => document.removeEventListener("keydown", onKey);
@@ -185,8 +207,9 @@ export default function FarewellStory({onDone}: {onDone: () => void}) {
         <div className="qdFwShade" aria-hidden="true"/>
         <div className="qdFwBars" aria-hidden="true">{story.photos.map((src, i) => <i key={src} style={{"--i": i} as React.CSSProperties}><em ref={node => {bars.current[i] = node}}/></i>)}</div>
         <div className="qdFwTop">
+          {volumeControl ? <input className="qdFwVolume" type="range" min={0} max={100} step={1} value={Math.round(volume * 100)} aria-label="Volumen" aria-valuetext={Math.round(volume * 100) + " %"} onPointerDown={rememberVolume} style={{"--v": Math.round(volume * 100) + "%"} as React.CSSProperties} onChange={event => applyVolume(Number(event.currentTarget.value) / 100)}/> : null}
           <button type="button" className="qdFwIcon" aria-label={muted ? "Activar el sonido" : "Silenciar"} onClick={toggleMute}>
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4V5Z"/>{muted ? <path d="m16 9 5 6m0-6-5 6"/> : <path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 6a9 9 0 0 1 0 12"/>}</svg>
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4V5Z"/>{muted ? <path d="m16 9 5 6m0-6-5 6"/> : volume < 0.5 ? <path d="M15.5 8.5a5 5 0 0 1 0 7"/> : <path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 6a9 9 0 0 1 0 12"/>}</svg>
           </button>
           <button type="button" className={"qdFwIcon qdFwClose" + (closeVisible(index, count, finished) ? " isShown" : "")} aria-label="Cerrar" tabIndex={closeVisible(index, count, finished) ? 0 : -1} aria-hidden={!closeVisible(index, count, finished)} onClick={finish}>
             <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
