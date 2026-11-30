@@ -7,7 +7,7 @@ const root = path.resolve(__dirname, '..');
 const read = p => fs.readFileSync(path.join(root, p), 'utf8');
 const context = {exports: {}};
 vm.runInNewContext(ts.transpileModule(read('app/lib/farewell-story.ts'), {compilerOptions: {module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022}}).outputText, context);
-const {FAREWELL_STORY: story, FAREWELL_PHOTO_MS: photoMs, nextPhoto, previousPhoto, closeVisible, progressWidths, gestureTarget} = context.exports;
+const {FAREWELL_STORY: story, FAREWELL_PHOTO_MS: photoMs, nextPhoto, previousPhoto, closeVisible, canSkipForward, progressWidths, gestureTarget} = context.exports;
 
 // Content: five photos in the requested order, five seconds each, one song.
 assert.equal(story.photos.length, 5);
@@ -23,11 +23,14 @@ assert.ok(story.announcementId.length >= 1 && story.announcementId.length <= 100
 // Story rules: advance, loop, go back, close only on the last photo.
 assert.equal(nextPhoto(0, 5), 1);
 assert.equal(nextPhoto(3, 5), 4);
-assert.equal(nextPhoto(4, 5), 4, 'After the last photo the story stays there (the close button remains)');
-assert.equal(nextPhoto(4, 5, true), 0, 'Looping is only available when asked for');
+assert.equal(nextPhoto(4, 5), 4, 'By default the last photo is the end');
+assert.equal(nextPhoto(4, 5, true), 0, 'When the story ends it restarts at the first photo');
 assert.equal(previousPhoto(0), 0, 'Cannot go before the first photo');
 assert.equal(previousPhoto(3), 2);
-assert.equal(JSON.stringify([0, 1, 2, 3, 4].map(i => closeVisible(i, 5))), '[false,false,false,false,true]', 'The close button only exists on the last photo');
+assert.equal(JSON.stringify([0, 1, 2, 3, 4].map(i => closeVisible(i, 5))), '[false,false,false,false,true]', 'First pass: the close button appears when the last photo is reached');
+assert.equal(JSON.stringify([0, 1, 2, 3, 4].map(i => closeVisible(i, 5, true))), '[true,true,true,true,true]', 'After the story has restarted the close button stays fixed on every photo');
+assert.equal(canSkipForward(false), false, 'The first pass is mandatory: no skipping ahead');
+assert.equal(canSkipForward(true), true, 'After the first pass the story can be skipped');
 assert.equal(JSON.stringify(progressWidths(2, 2500, 5)), '[100,100,50,0,0]', 'One bar per photo: done, filling, empty');
 assert.equal(JSON.stringify(progressWidths(0, 99999, 5)), '[100,0,0,0,0]', 'A bar never overflows');
 assert.equal(gestureTarget(-120, 4, 120, true, 300, 393), 'next', 'Swipe left goes forward');
@@ -46,14 +49,14 @@ assert.match(ui, /el\.muted = true[\s\S]*?el\.play\(\)/, 'The song is primed sil
 assert.match(ui, /const start = \(\) => \{[\s\S]*?el\.muted = false[\s\S]*?el\.play\(\)/, 'The tap on Cuéntame turns the sound on');
 assert.match(ui, /wantSound/, 'A blocked sound is retried on the next touch');
 assert.match(ui, /event\.key === "Escape"\) \{event\.preventDefault\(\); return\}/, 'Escape cannot skip the story');
-assert.match(ui, /closeVisible\(index, count\)/, 'The close button follows the last-photo rule');
+assert.match(ui, /closeVisible\(index, count, finished\)/, 'The close button follows the reached-last / finished rule');
 assert.match(ui, /className=\{"qdFwIcon qdFwClose"/);
 assert.match(ui, /role="dialog" aria-modal="true"/);
 assert.match(ui, /aria-label=\{muted \? "Activar el sonido" : "Silenciar"\}/);
 assert.match(ui, /FAREWELL_PHOTO_MS/);
-assert.match(ui, /const forward = useCallback\(\(\) => \{if \(live\.current\.index < count - 1\) go\(nextPhoto/, 'Going forward on the last photo does nothing: it never restarts');
-assert.match(ui, /live\.current\.elapsed = Math\.min\(FAREWELL_PHOTO_MS, live\.current\.elapsed \+ dt\)/, 'The last bar fills and stays full');
-assert.doesNotMatch(ui, /nextPhoto\([^)]*true\)/, 'The story never loops');
+assert.match(ui, /if \(manual && !canSkipForward\(l\.finished\)\) return/, 'The first pass is mandatory: manual forward is ignored until the story has finished once');
+assert.match(ui, /if \(!l\.finished\) \{l\.finished = true; setFinished\(true\)\}\s*go\(nextPhoto\(l\.index, count, true\)\)/, 'When the last photo ends the story restarts and the close button becomes fixed');
+assert.match(ui, /if \(live\.current\.elapsed >= FAREWELL_PHOTO_MS\) advance\(false\)/, 'Only the clock moves forward during the first pass');
 assert.doesNotMatch(ui, /autoPlay/, 'No autoplay attribute: sound starts from the tap');
 
 // Popup: one acknowledgement per player, saved on every device, queued behind other dialogs.

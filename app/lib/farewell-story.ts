@@ -20,9 +20,17 @@ export function previousPhoto(index: number): number {
   return Math.max(0, index - 1);
 }
 
-/** The close button only exists on the last photo. */
-export function closeVisible(index: number, count: number): boolean {
-  return count > 0 && index === count - 1;
+/**
+ * The close button appears when the last photo is reached and, once the story has run to its end and
+ * restarted (`finished`), stays fixed on every photo.
+ */
+export function closeVisible(index: number, count: number, finished = false): boolean {
+  return count > 0 && (finished || index === count - 1);
+}
+
+/** The first pass is mandatory: nobody can skip ahead until the whole story has been seen once. */
+export function canSkipForward(finished: boolean): boolean {
+  return finished;
 }
 
 /** One progress bar per photo: finished, filling, or still empty (0–100). */

@@ -1,7 +1,7 @@
 "use client";
 
 import {useCallback, useEffect, useRef, useState} from "react";
-import {FAREWELL_PHOTO_MS, FAREWELL_STORY as story, closeVisible, gestureTarget, nextPhoto, previousPhoto, progressWidths} from "../lib/farewell-story";
+import {FAREWELL_PHOTO_MS, FAREWELL_STORY as story, canSkipForward, closeVisible, gestureTarget, nextPhoto, previousPhoto, progressWidths} from "../lib/farewell-story";
 import "./farewell-story-popup.css";
 
 type Stage = "intro" | "story";
@@ -18,13 +18,14 @@ export default function FarewellStory({onDone}: {onDone: () => void}) {
   const [muted, setMuted] = useState(false);
   const [hint, setHint] = useState(false);
   const [leaving, setLeaving] = useState(false);
+  const [finished, setFinished] = useState(false);
   const count = story.photos.length;
   const audio = useRef<HTMLAudioElement>(null);
   const goButton = useRef<HTMLButtonElement>(null);
   const modal = useRef<HTMLElement>(null);
   const storyRef = useRef<HTMLDivElement>(null);
   const bars = useRef<(HTMLElement | null)[]>([]);
-  const live = useRef({index: 0, elapsed: 0, held: false, last: 0, wantSound: false, muted: false});
+  const live = useRef({index: 0, elapsed: 0, held: false, last: 0, wantSound: false, muted: false, finished: false});
   const gesture = useRef({x: 0, y: 0, t: 0, moved: false});
   const timers = useRef<ReturnType<typeof setTimeout>[]>([]);
   const later = (fn: () => void, ms: number) => {timers.current.push(setTimeout(fn, ms))};
@@ -51,8 +52,16 @@ export default function FarewellStory({onDone}: {onDone: () => void}) {
     setIndex(live.current.index);
     paint();
   }, [count, paint]);
-  // The story stops on the last photo: its bar fills, the close button stays, and a tap forward does nothing.
-  const forward = useCallback(() => {if (live.current.index < count - 1) go(nextPhoto(live.current.index, count))}, [count, go]);
+  // First pass: mandatory, only the clock moves forward. When the last photo ends the story restarts and
+  // the close button stays fixed (`finished`); from then on swiping or tapping forward is free and loops.
+  const advance = useCallback((manual: boolean) => {
+    const l = live.current;
+    if (manual && !canSkipForward(l.finished)) return;
+    if (l.index < count - 1) {go(l.index + 1); return}
+    if (!l.finished) {l.finished = true; setFinished(true)}
+    go(nextPhoto(l.index, count, true));
+  }, [count, go]);
+  const forward = useCallback(() => advance(true), [advance]);
   const backward = useCallback(() => go(previousPhoto(live.current.index)), [go]);
 
   // One clock for the progress bars: 5 s per photo, paused while the finger is held down.
@@ -64,12 +73,12 @@ export default function FarewellStory({onDone}: {onDone: () => void}) {
       frame = requestAnimationFrame(tick);
       const dt = now - live.current.last; live.current.last = now;
       if (live.current.held || document.hidden) return;
-      live.current.elapsed = Math.min(FAREWELL_PHOTO_MS, live.current.elapsed + dt);
-      if (live.current.elapsed >= FAREWELL_PHOTO_MS && live.current.index < count - 1) forward(); else paint();
+      live.current.elapsed += dt;
+      if (live.current.elapsed >= FAREWELL_PHOTO_MS) advance(false); else paint();
     };
     frame = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(frame);
-  }, [stage, count, forward, paint]);
+  }, [stage, advance, paint]);
 
   const showHint = (ms: number) => {setHint(true); later(() => setHint(false), ms)};
 
@@ -81,7 +90,7 @@ export default function FarewellStory({onDone}: {onDone: () => void}) {
     storyRef.current?.style.setProperty("--fw-x", x + "px");
     storyRef.current?.style.setProperty("--fw-y", y + "px");
     storyRef.current?.style.setProperty("--fw-r", Math.ceil(far * 1.05) + "px");
-    live.current = {...live.current, index: 0, elapsed: 0, held: false, muted: false};
+    live.current = {...live.current, index: 0, elapsed: 0, held: false, muted: false, finished: false};
     setIndex(0); setMuted(false); setStage("story");
     requestAnimationFrame(() => requestAnimationFrame(() => setOpen(true)));
     later(() => setIntroGone(true), reduced() ? 300 : 760);
@@ -179,7 +188,7 @@ export default function FarewellStory({onDone}: {onDone: () => void}) {
           <button type="button" className="qdFwIcon" aria-label={muted ? "Activar el sonido" : "Silenciar"} onClick={toggleMute}>
             <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4V5Z"/>{muted ? <path d="m16 9 5 6m0-6-5 6"/> : <path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 6a9 9 0 0 1 0 12"/>}</svg>
           </button>
-          <button type="button" className={"qdFwIcon qdFwClose" + (closeVisible(index, count) ? " isShown" : "")} aria-label="Cerrar" tabIndex={closeVisible(index, count) ? 0 : -1} aria-hidden={!closeVisible(index, count)} onClick={finish}>
+          <button type="button" className={"qdFwIcon qdFwClose" + (closeVisible(index, count, finished) ? " isShown" : "")} aria-label="Cerrar" tabIndex={closeVisible(index, count, finished) ? 0 : -1} aria-hidden={!closeVisible(index, count, finished)} onClick={finish}>
             <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
           </button>
         </div>
