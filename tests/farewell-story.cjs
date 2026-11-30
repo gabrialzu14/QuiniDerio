@@ -72,6 +72,11 @@ assert.match(css, /prefers-reduced-motion:reduce[\s\S]*?\.qdFwStory\{clip-path:n
 assert.match(css, /prefers-reduced-motion:reduce[\s\S]*?\.qdFwSlide\.isOn img,\.qdFwSlide\.isFirst\{animation:none!important/, 'Reduced motion removes the zoom');
 assert.match(css, /prefers-reduced-motion:reduce[\s\S]*?\.qdFwBars i,\.qdFwTop\{opacity:1!important/, 'Without animations the progress bars and buttons are still visible');
 assert.match(read('app/components/FarewellStoryPopup.tsx'), /createPortal\(<FarewellStory/, 'Rendered in the body like the other notices');
+const button = css.split('\n').filter(l => /^\.qdFwButton[{:]|^\[data-theme="light"\] \.qdFwButton/.test(l)).join('\n');
+assert.doesNotMatch(button, /gradient/, 'The Cuéntame button is a solid colour, not a gradient');
+assert.doesNotMatch(css, /qdFwRing|qdFwSheen/, 'No pulsing ring or sheen around the button');
+assert.match(css, /\.qdFwButton:focus,\.qdFwButton:focus:not\(:focus-visible\)\{outline:none\}/, 'A pressed or focused button shows no selection ring');
+assert.doesNotMatch(ui, /goButton\.current\?\.focus/, 'The button is not auto-focused, so it never looks selected');
 assert.match(css, /prefers-reduced-transparency:reduce/);
 assert.match(css, /\.qdFwSlide\.isFit\.isOn img\{animation:none\}/, 'The text photo is not zoomed');
 console.log('Passed farewell story: content order, loop and close rules, gestures, sound on tap, acknowledgement queue, themes, reduced motion.');

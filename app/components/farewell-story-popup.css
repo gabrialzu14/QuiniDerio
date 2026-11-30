@@ -10,11 +10,15 @@
 .qdFwDots i{display:inline-block;font-style:normal;animation:qdFwFade .2s ease-out both}
 .qdFwDots i:nth-child(1){animation-delay:1s}.qdFwDots i:nth-child(2){animation-delay:1.18s}.qdFwDots i:nth-child(3){animation-delay:1.36s}
 .qdFwAction{display:block;animation:qdFwRise .5s 1.65s cubic-bezier(.23,1,.32,1) both}
-.qdFwButton{position:relative;display:block;width:100%;min-height:52px;overflow:hidden;border:0;border-radius:16px;background:linear-gradient(120deg,var(--fw-b1),var(--fw-b2) 55%,var(--fw-b3));color:#fff;font-size:17px;font-weight:800;box-shadow:0 10px 24px -12px var(--fw-b3);transition:transform .16s cubic-bezier(.23,1,.32,1),filter .16s}
-.qdFwButton>span{position:relative;z-index:1}
-.qdFwButton:hover{filter:brightness(1.08)}.qdFwButton:active:not(:disabled){transform:scale(.97)}.qdFwButton:focus-visible{outline:3px solid #a9dcff;outline-offset:4px}.qdFwButton:disabled{cursor:default}
-.qdFwButton:after{content:"";position:absolute;inset:-10% auto -10% 0;width:46%;background:linear-gradient(100deg,transparent,#ffffff61,transparent);transform:translateX(-130%) skewX(-18deg);opacity:0;animation:qdFwSheen 1s 2.3s ease-in-out 1 both}
-.qdFwButton:before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;animation:qdFwRing 3.6s 4.2s ease-out infinite}
+/* Sólido, sin degradado: claro sobre fondo oscuro, azul de marca sobre fondo claro. Sin aro de selección ni brillo. */
+.qdFwModal{outline:none}
+.qdFwButton{--fw-btn:#f2f7ff;--fw-btn-ink:#071a2e;--fw-btn-hover:#fff;position:relative;display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:56px;padding:0 22px;border:0;border-radius:18px;background:var(--fw-btn);color:var(--fw-btn-ink);font-size:17px;font-weight:750;letter-spacing:-.01em;box-shadow:0 1px 0 #fff inset,0 10px 26px -10px #000a,0 0 0 1px #ffffff1f;-webkit-tap-highlight-color:transparent;outline:none;transition:transform .16s cubic-bezier(.23,1,.32,1),background-color .16s,box-shadow .16s}
+.qdFwArrow{flex:none;transition:transform .22s cubic-bezier(.23,1,.32,1)}
+@media(hover:hover) and (pointer:fine){.qdFwButton:hover:not(:disabled){background:var(--fw-btn-hover)}.qdFwButton:hover:not(:disabled) .qdFwArrow{transform:translateX(3px)}}
+.qdFwButton:active:not(:disabled){transform:scale(.97);background:var(--fw-btn)}.qdFwButton:active:not(:disabled) .qdFwArrow{transform:translateX(5px)}
+.qdFwButton:focus,.qdFwButton:focus:not(:focus-visible){outline:none}
+.qdFwButton:focus-visible{outline:2px solid color-mix(in srgb,var(--fw-btn-ink) 55%,transparent);outline-offset:-5px}
+.qdFwButton:disabled{cursor:default}
 /* the photo story opens as a circle that is born from the button */
 .qdFwStory{--fw-x:50%;--fw-y:70%;--fw-r:1400px;position:fixed;inset:0;z-index:10050;overflow:hidden;background:#000;color:#fff;visibility:hidden;clip-path:circle(0px at var(--fw-x) var(--fw-y));outline:none;touch-action:pan-y;user-select:none;-webkit-user-select:none;transition:clip-path .62s cubic-bezier(.23,1,.32,1),visibility 0s .62s,opacity .24s ease-out,transform .26s cubic-bezier(.23,1,.32,1)}
 .qdFwStory.isMounted.isOpen{visibility:visible;clip-path:circle(var(--fw-r) at var(--fw-x) var(--fw-y));transition:clip-path .62s cubic-bezier(.23,1,.32,1),visibility 0s}
@@ -55,8 +59,6 @@
 @keyframes qdFwFade{from{opacity:0}to{opacity:1}}
 @keyframes qdFwGlowIn{from{opacity:0;transform:translate(-50%,-50%) scale(.8)}to{opacity:.9;transform:translate(-50%,-50%)}}
 @keyframes qdFwBreathe{50%{transform:translate(-50%,-50%) scale(1.06);opacity:.7}}
-@keyframes qdFwSheen{0%{opacity:1;transform:translateX(-130%) skewX(-18deg)}100%{opacity:1;transform:translateX(330%) skewX(-18deg)}}
-@keyframes qdFwRing{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--fw-b2) 55%,transparent)}22%{box-shadow:0 0 0 12px transparent}100%{box-shadow:0 0 0 12px transparent}}
 @keyframes qdFwKb{from{transform:scale(1)}to{transform:scale(1.07)}}
 @keyframes qdFwKbOut{from{transform:scale(1.07)}to{transform:scale(1)}}
 @keyframes qdFwSettle{from{transform:scale(1.12)}to{transform:none}}
@@ -65,6 +67,7 @@
 [data-theme="light"] .qdFwOverlay{--fw-ink:#102f49;--fw-muted:#526b7e;--fw-b1:#0a5cc2;--fw-b2:#7a2a9a;--fw-b3:#cf1738;background:#18334e80}
 [data-theme="light"] .qdFwModal{background:linear-gradient(#fff,#fff) padding-box,linear-gradient(135deg,color-mix(in srgb,var(--fw-b1) 55%,transparent),color-mix(in srgb,var(--fw-b2) 40%,transparent) 50%,color-mix(in srgb,var(--fw-b3) 55%,transparent)) border-box;box-shadow:0 32px 90px #10283f55}
 [data-theme="light"] .qdFwEyebrow{color:#24618c}
+[data-theme="light"] .qdFwButton{--fw-btn:#0a5cc2;--fw-btn-ink:#fff;--fw-btn-hover:#0b6be0;box-shadow:0 1px 0 #ffffff40 inset,0 12px 26px -12px #0a5cc2cc}
 [data-theme="light"] .qdFwGlow{opacity:.55}
 @media(max-height:560px){.qdFwModal{padding:22px 20px 18px}.qdFwTitle{margin:10px 0 18px;font-size:21px}}
 @media(prefers-reduced-transparency:reduce){.qdFwOverlay,.qdFwHint{-webkit-backdrop-filter:none;backdrop-filter:none}.qdFwOverlay{background:#020b18eb}[data-theme="light"] .qdFwOverlay{background:#18334ee0}.qdFwHint{background:#0c1626f2}}
@@ -73,7 +76,7 @@
 @media(prefers-reduced-motion:reduce){
  .qdFwOverlay *,.qdFwOverlay *:before,.qdFwOverlay *:after{animation-name:qdFwFade!important;animation-duration:.25s!important;animation-delay:0s!important}
  .qdFwOverlay{animation-name:qdFwBackdrop!important;animation-duration:.25s!important}
- .qdFwGlow,.qdFwButton:after,.qdFwButton:before{animation:none!important}
+ .qdFwGlow{animation:none!important}
  .qdFwStory{clip-path:none!important;opacity:0;transition:opacity .25s!important}.qdFwStory.isMounted.isOpen{opacity:1}.qdFwStory.isLeaving{transform:none}
  .qdFwSlide.isOn img,.qdFwSlide.isFirst{animation:none!important}
  .qdFwBars i,.qdFwTop{opacity:1!important;animation:none!important}

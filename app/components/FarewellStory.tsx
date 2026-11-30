@@ -21,6 +21,7 @@ export default function FarewellStory({onDone}: {onDone: () => void}) {
   const count = story.photos.length;
   const audio = useRef<HTMLAudioElement>(null);
   const goButton = useRef<HTMLButtonElement>(null);
+  const modal = useRef<HTMLElement>(null);
   const storyRef = useRef<HTMLDivElement>(null);
   const bars = useRef<(HTMLElement | null)[]>([]);
   const live = useRef({index: 0, elapsed: 0, held: false, last: 0, wantSound: false, muted: false});
@@ -35,7 +36,7 @@ export default function FarewellStory({onDone}: {onDone: () => void}) {
     story.photos.forEach(src => {const img = new Image(); img.src = src});
     const el = audio.current;
     if (el) {el.muted = true; el.volume = 1; el.load(); void el.play()?.catch(() => {/* primed again by the button */})}
-    goButton.current?.focus({preventScroll: true});
+    modal.current?.focus({preventScroll: true}); // el foco va al cuadro, no al botón: así Cuéntame no aparece «seleccionado»
     return () => {timers.current.forEach(clearTimeout); el?.pause()};
   }, []);
 
@@ -154,13 +155,13 @@ export default function FarewellStory({onDone}: {onDone: () => void}) {
       <audio ref={audio} src={story.song} preload="auto" loop aria-hidden="true"/>
       {!introGone ? <div className={"qdFwOverlay" + (stage === "story" ? " isHandOff" : "")} aria-hidden={stage === "story"}>
         <div className="qdFwGlow" aria-hidden="true"/>
-        <section className="qdFwModal" role="dialog" aria-modal="true" aria-labelledby="qdFwTitle">
+        <section ref={modal} tabIndex={-1} className="qdFwModal" role="dialog" aria-modal="true" aria-labelledby="qdFwTitle">
           <span className="qdFwEyebrow">QUINIDERIO</span>
           <h2 id="qdFwTitle" className="qdFwTitle">
             <span className="qdFwLine isOne">Primero gana la derecha</span><br/>
             <span className="qdFwLine isTwo">y ahora esto<span className="qdFwDots" aria-hidden="true"><i>.</i><i>.</i><i>.</i></span></span>
           </h2>
-          <span className="qdFwAction"><button ref={goButton} className="qdFwButton" type="button" onClick={start} disabled={stage === "story"}><span>Cuéntame</span></button></span>
+          <span className="qdFwAction"><button ref={goButton} className="qdFwButton" type="button" onClick={start} disabled={stage === "story"}><span>Cuéntame</span><svg className="qdFwArrow" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></span>
         </section>
       </div> : null}
       <div ref={storyRef} tabIndex={-1} className={"qdFwStory" + (stage === "story" ? " isMounted" : "") + (open ? " isOpen" : "") + (leaving ? " isLeaving" : "")} role="dialog" aria-modal="true" aria-label="Fotos" aria-hidden={stage !== "story"}
