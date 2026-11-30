@@ -9,8 +9,8 @@ export const FAREWELL_STORY = {
 
 export const FAREWELL_PHOTO_MS = FAREWELL_STORY.secondsPerPhoto * 1000;
 
-/** Forward: the last photo restarts the story (it loops) unless looping is switched off. */
-export function nextPhoto(index: number, count: number, loop = true): number {
+/** Forward: the story stops on the last photo (with its close button); it only wraps around when `loop` is asked for. */
+export function nextPhoto(index: number, count: number, loop = false): number {
   if (count <= 0) return 0;
   if (index + 1 < count) return Math.max(0, index + 1);
   return loop ? 0 : count - 1;

@@ -51,7 +51,8 @@ export default function FarewellStory({onDone}: {onDone: () => void}) {
     setIndex(live.current.index);
     paint();
   }, [count, paint]);
-  const forward = useCallback(() => go(nextPhoto(live.current.index, count)), [count, go]);
+  // The story stops on the last photo: its bar fills, the close button stays, and a tap forward does nothing.
+  const forward = useCallback(() => {if (live.current.index < count - 1) go(nextPhoto(live.current.index, count))}, [count, go]);
   const backward = useCallback(() => go(previousPhoto(live.current.index)), [go]);
 
   // One clock for the progress bars: 5 s per photo, paused while the finger is held down.
@@ -63,12 +64,12 @@ export default function FarewellStory({onDone}: {onDone: () => void}) {
       frame = requestAnimationFrame(tick);
       const dt = now - live.current.last; live.current.last = now;
       if (live.current.held || document.hidden) return;
-      live.current.elapsed += dt;
-      if (live.current.elapsed >= FAREWELL_PHOTO_MS) forward(); else paint();
+      live.current.elapsed = Math.min(FAREWELL_PHOTO_MS, live.current.elapsed + dt);
+      if (live.current.elapsed >= FAREWELL_PHOTO_MS && live.current.index < count - 1) forward(); else paint();
     };
     frame = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(frame);
-  }, [stage, forward, paint]);
+  }, [stage, count, forward, paint]);
 
   const showHint = (ms: number) => {setHint(true); later(() => setHint(false), ms)};
 

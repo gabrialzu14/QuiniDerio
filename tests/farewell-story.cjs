@@ -21,8 +21,8 @@ assert.ok(story.announcementId.length >= 1 && story.announcementId.length <= 100
 // Story rules: advance, loop, go back, close only on the last photo.
 assert.equal(nextPhoto(0, 5), 1);
 assert.equal(nextPhoto(3, 5), 4);
-assert.equal(nextPhoto(4, 5), 0, 'After the last photo the story restarts');
-assert.equal(nextPhoto(4, 5, false), 4, 'Without looping it stays on the last photo');
+assert.equal(nextPhoto(4, 5), 4, 'After the last photo the story stays there (the close button remains)');
+assert.equal(nextPhoto(4, 5, true), 0, 'Looping is only available when asked for');
 assert.equal(previousPhoto(0), 0, 'Cannot go before the first photo');
 assert.equal(previousPhoto(3), 2);
 assert.equal(JSON.stringify([0, 1, 2, 3, 4].map(i => closeVisible(i, 5))), '[false,false,false,false,true]', 'The close button only exists on the last photo');
@@ -49,6 +49,9 @@ assert.match(ui, /className=\{"qdFwIcon qdFwClose"/);
 assert.match(ui, /role="dialog" aria-modal="true"/);
 assert.match(ui, /aria-label=\{muted \? "Activar el sonido" : "Silenciar"\}/);
 assert.match(ui, /FAREWELL_PHOTO_MS/);
+assert.match(ui, /const forward = useCallback\(\(\) => \{if \(live\.current\.index < count - 1\) go\(nextPhoto/, 'Going forward on the last photo does nothing: it never restarts');
+assert.match(ui, /live\.current\.elapsed = Math\.min\(FAREWELL_PHOTO_MS, live\.current\.elapsed \+ dt\)/, 'The last bar fills and stays full');
+assert.doesNotMatch(ui, /nextPhoto\([^)]*true\)/, 'The story never loops');
 assert.doesNotMatch(ui, /autoPlay/, 'No autoplay attribute: sound starts from the tap');
 
 // Popup: one acknowledgement per player, saved on every device, queued behind other dialogs.
