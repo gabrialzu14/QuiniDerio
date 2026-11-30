@@ -9,6 +9,8 @@ import FarewellStory from "./FarewellStory";
 
 const OTHER_DIALOG = '[aria-modal="true"],.roundPendingOverlay,.pushPromptBackdrop,.assistantPredictionOverlay';
 const SEEN_KEY = "quiniderio-farewell-story-seen";
+/** Tied to the announcement version: publishing a new version shows it again even in the same browser session. */
+const seenValue = (userId: string) => story.announcementId + ":" + userId;
 /** Every other notice goes first; this one waits for them and for the first screen to settle. */
 const AFTER_OTHERS_EVENTS = ["quiniderio-david-popup-closed", "quiniderio-suspended-popup-closed", "quiniderio-coach-popup-closed", "quiniderio-first-coach-popup-closed"];
 
@@ -40,7 +42,7 @@ export default function FarewellStoryPopup() {
     let active = true, checking = false;
     let timer: ReturnType<typeof setTimeout> | undefined;
     const controller = new AbortController();
-    const seenHere = () => {try {return sessionStorage.getItem(SEEN_KEY) === userId} catch {return false}};
+    const seenHere = () => {try {return sessionStorage.getItem(SEEN_KEY) === seenValue(userId)} catch {return false}};
     const blocked = () => document.body.classList.contains("qd-entering") || !!document.querySelector(OTHER_DIALOG);
     const schedule = (delay: number) => {
       if (timer) clearTimeout(timer);
@@ -77,7 +79,7 @@ export default function FarewellStoryPopup() {
   const done = async () => {
     const id = identity.current;
     opened.current = false; setOpen(false);
-    try {sessionStorage.setItem(SEEN_KEY, id)} catch {/* private mode */}
+    try {sessionStorage.setItem(SEEN_KEY, seenValue(id))} catch {/* private mode */}
     window.dispatchEvent(new Event("quiniderio-farewell-popup-closed"));
     if (!id) return;
     try {

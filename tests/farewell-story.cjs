@@ -16,6 +16,8 @@ story.photos.forEach(src => assert.ok(fs.existsSync(path.join(root, 'public', sr
 assert.equal(new Set(story.photos).size, 5, 'Every photo appears once');
 assert.ok(fs.existsSync(path.join(root, 'public', story.song)), 'The song is part of the app');
 assert.equal(photoMs, 5000, 'Every photo lasts five seconds');
+assert.match(story.announcementId, /^farewell-story-2026-11-30-v\d+$/, 'A versioned id: a new version shows the notice again');
+assert.match(read('app/components/FarewellStoryPopup.tsx'), /seenValue = \(userId: string\) => story\.announcementId \+ ":" \+ userId/, 'The per-session memory follows the version');
 assert.ok(story.announcementId.length >= 1 && story.announcementId.length <= 100, 'Fits the acknowledgement constraint');
 
 // Story rules: advance, loop, go back, close only on the last photo.

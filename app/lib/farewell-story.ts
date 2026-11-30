@@ -1,6 +1,6 @@
 /** An independent notice: reading it never changes predictions or points. */
 export const FAREWELL_STORY = {
-  announcementId: "farewell-story-2026-11-30-v1",
+  announcementId: "farewell-story-2026-11-30-v2",
   /** Shown in this order (the file numbers are the order they were received). The first one is a text screenshot, so it is fitted instead of cropped. */
   photos: ["/farewell/1.webp", "/farewell/2.webp", "/farewell/5.webp", "/farewell/4.webp", "/farewell/3.webp"],
   song: "/farewell/song.mp3",
