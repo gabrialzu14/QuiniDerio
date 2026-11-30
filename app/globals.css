@@ -6258,3 +6258,5 @@ html[data-theme="light"] .qdRoundJump .qdAdvanceRound{
  border-color:rgba(22,57,91,.14)!important;
  color:#fff!important;
 }
+.pushPrompt .pushOpenChrome{display:grid;place-items:center;width:100%;min-height:48px;border-radius:15px;font-weight:800;background:#eef5f8;color:#10283a;text-decoration:none}
+a.pushTestButton.pushOpenChrome{display:inline-flex;align-items:center;justify-content:center;text-decoration:none}

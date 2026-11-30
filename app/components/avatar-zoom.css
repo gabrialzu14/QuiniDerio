@@ -1,0 +1,9 @@
+.rankingAvatar img,.playerStatsAvatar img,.bigAvatar img,.rivalPlayerBanner img{cursor:zoom-in}
+.qdAvatarZoom{position:fixed;inset:0;z-index:2147483646;display:grid;place-items:center;padding:24px;background:rgba(2,8,18,.86);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);animation:qdAvatarFade .18s ease-out both;cursor:zoom-out}
+.qdAvatarZoom figure{margin:0;display:grid;justify-items:center;gap:14px;animation:qdAvatarPop .26s cubic-bezier(.23,1,.32,1) both}
+.qdAvatarZoom img{width:min(78vw,340px);aspect-ratio:1;object-fit:cover;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 6px rgba(47,139,255,.35),0 0 40px rgba(47,139,255,.45),0 24px 60px rgba(0,0,0,.55)}
+.qdAvatarZoom figcaption{color:#fff;font-size:20px;font-weight:800;letter-spacing:-.01em;text-shadow:0 2px 12px rgba(0,0,0,.5)}
+.qdAvatarZoom>button{position:absolute;top:max(14px,env(safe-area-inset-top));right:14px;width:42px;height:42px;border:0;border-radius:50%;background:rgba(255,255,255,.14);color:#fff;font-size:26px;line-height:1;cursor:pointer}
+@keyframes qdAvatarFade{from{opacity:0}}
+@keyframes qdAvatarPop{from{opacity:0;transform:scale(.6)}}
+@media (prefers-reduced-motion:reduce){.qdAvatarZoom,.qdAvatarZoom figure{animation:none}}

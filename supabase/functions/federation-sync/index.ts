@@ -24,29 +24,33 @@ const calendarUrl=(s:Source,j:number)=>`${s.origin}/pnfg/NPcd/NFG_CmpJornada?cod
 const standingsUrl=(s:Source,j:number)=>`${s.origin}/pnfg/NPcd/NFG_VisClasificacion?cod_primaria=1000120&codjornada=${j}&codcompeticion=${s.competition}&codgrupo=${s.group}&cod_agrupacion=${s.agrupacion}`;
 
 const sleep=(ms:number)=>new Promise(r=>setTimeout(r,ms));
-const sessions=new Map<string,string>();
+const sessions=new Map<string,Map<string,string>>();
 const lastPage={bytes:0,derio:false,cookies:""};
-/** The sites keep a normal session cookie (JSESSIONID) set during the first visit's redirects. */
-async function session(origin:string){
- if(sessions.has(origin))return sessions.get(origin)!;
- let url=origin+"/pnfg";const jar=new Map<string,string>();
- const header=()=>[...jar].map(([k,v])=>`${k}=${v}`).join("; ");
+const cookieHeader=(jar:Map<string,string>)=>[...jar].map(([k,v])=>`${k}=${v}`).join("; ");
+/** Follows redirects by hand so every Set-Cookie (JSESSIONID...) on the way is kept. */
+async function visit(jar:Map<string,string>,url:string){
  for(let hop=0;hop<8;hop++){
-  const res=await fetch(url,{redirect:"manual",headers:{"user-agent":UA,...(jar.size?{cookie:header()}:{})}});
+  const res=await fetch(url,{redirect:"manual",headers:{"user-agent":UA,"accept-language":"es-ES,es;q=0.9",...(jar.size?{cookie:cookieHeader(jar)}:{})}});
   for(const set of res.headers.getSetCookie?.()??[]){const [pair]=set.split(";");const i=pair.indexOf("=");if(i>0)jar.set(pair.slice(0,i).trim(),pair.slice(i+1).trim())}
-  await res.body?.cancel();
-  const next=res.headers.get("location");if(!next||res.status<300||res.status>=400)break;
-  url=new URL(next,url).href;
+  const next=res.headers.get("location");
+  if(next&&res.status>=300&&res.status<400){await res.body?.cancel();url=new URL(next,url).href;continue}
+  if(!res.ok)throw new Error(`HTTP ${res.status}`);
+  return new TextDecoder("iso-8859-1").decode(await res.arrayBuffer());
  }
- const cookie=header();sessions.set(origin,cookie);return cookie;
+ throw new Error("too_many_redirects");
+}
+/** The sites keep a normal session cookie set during the first visit's redirects. */
+async function session(origin:string){
+ if(!sessions.has(origin)){const jar=new Map<string,string>();await visit(jar,origin+"/pnfg");sessions.set(origin,jar)}
+ return sessions.get(origin)!;
 }
 async function page(origin:string,url:string){
- const cookie=await session(origin);
+ const jar=await session(origin);
  await sleep(PAUSE_MS);
- const res=await fetch(url,{headers:{"user-agent":UA,"accept-language":"es-ES,es;q=0.9",...(cookie?{cookie}:{})}});
- if(!res.ok)throw new Error(`HTTP ${res.status}`);
- const body=new TextDecoder("iso-8859-1").decode(await res.arrayBuffer());
- lastPage.bytes=body.length;lastPage.derio=/DERIO/.test(body);lastPage.cookies=cookie.replace(/=[^;]*/g,"");
+ let body=await visit(jar,url);
+ // The first data page can answer "cookie not accepted" while the session settles: retry once.
+ if(/No se ha aceptado el cookie/i.test(body)){await sleep(PAUSE_MS*2);body=await visit(jar,url)}
+ lastPage.bytes=body.length;lastPage.derio=/DERIO/.test(body);lastPage.cookies=[...jar.keys()].join(",");
  return body;
 }
 const json=(body:unknown,status=200)=>new Response(JSON.stringify(body),{status,headers:{"content-type":"application/json"}});
