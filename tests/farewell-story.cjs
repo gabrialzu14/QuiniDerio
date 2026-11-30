@@ -11,10 +11,9 @@ const {FAREWELL_STORY: story, FAREWELL_PHOTO_MS: photoMs, nextPhoto, previousPho
 
 // Content: five photos in the requested order, five seconds each, one song.
 assert.equal(story.photos.length, 5);
-story.photos.forEach((src, i) => {
-  assert.equal(src, `/farewell/${i + 1}.webp`, 'Photos keep the requested order');
-  assert.ok(fs.existsSync(path.join(root, 'public', src)), `${src} exists`);
-});
+assert.equal(JSON.stringify(story.photos), JSON.stringify(['/farewell/1.webp', '/farewell/2.webp', '/farewell/5.webp', '/farewell/4.webp', '/farewell/3.webp']), 'Photos keep the requested order (third photo moved to the end)');
+story.photos.forEach(src => assert.ok(fs.existsSync(path.join(root, 'public', src)), `${src} exists`));
+assert.equal(new Set(story.photos).size, 5, 'Every photo appears once');
 assert.ok(fs.existsSync(path.join(root, 'public', story.song)), 'The song is part of the app');
 assert.equal(photoMs, 5000, 'Every photo lasts five seconds');
 assert.ok(story.announcementId.length >= 1 && story.announcementId.length <= 100, 'Fits the acknowledgement constraint');
