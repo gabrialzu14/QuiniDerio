@@ -174,3 +174,53 @@ html body.qdModern.qdModern.qdModern .dashboard .rankingRows .rankingRowButton.r
 }
 html[data-theme="light"] body.qdModern.qdModern.qdModern .dashboard .rankingRows .rankingRowButton.rankingRowButton.rankingRowButton::after{
  background:var(--z)!important;box-shadow:0 0 4px color-mix(in srgb,var(--z) 70%,transparent),0 0 10px color-mix(in srgb,var(--z) 45%,transparent)!important}
+
+/*
+ * Clasificación · «marcador»: superficie sólida sin degradados, la cifra de aciertos como
+ * protagonista (22px/800 tabular), medallas para el podio, distancia al líder bajo el nombre
+ * y el trazo neón de zona a la izquierda. Una sola estrategia de profundidad: aro fino.
+ */
+html body.qdModern.qdModern.qdModern .dashboard .rankingRows{gap:8px!important}
+html body.qdModern.qdModern.qdModern .dashboard .rankingRows .rankingRowButton.rankingRowButton.rankingRowButton{
+ --card:#11264a;--ink:#f2f7ff;--muted:#8fa6c6;--ring:rgba(255,255,255,.08);
+ grid-template-columns:32px minmax(0,1fr) auto!important;gap:12px!important;min-height:64px!important;padding:12px 16px 12px 18px!important;border-radius:16px!important;
+ background:var(--card)!important;box-shadow:0 0 0 1px var(--ring)!important;
+}
+html body.qdModern.qdModern.qdModern .dashboard .rankingRows .rankingRowButton.rankingRowButton.rankingRowButton:hover{background:#142c55!important}
+html body.qdModern.qdModern.qdModern .dashboard .rankingRows .rankingRowButton.rankingRowButton.rankingRowButton:focus-visible{outline:2px solid #5aa9ff!important;outline-offset:2px!important}
+/* Posición: neutra por defecto, medalla en el podio. */
+html body.qdModern.qdModern.qdModern .dashboard .rankingRows .rankingRowButton.rankingRowButton.rankingRowButton>.qdStaticRank{
+ width:32px!important;height:32px!important;border-radius:10px!important;background:rgba(255,255,255,.06)!important;color:var(--muted)!important;font-size:13px!important;font-weight:800!important}
+html body.qdModern.qdModern.qdModern .dashboard .rankingRows .rankingRowButton.rankingRowButton.rankingRowButton.rankingMedal1{--medal:#f5c84c}
+html body.qdModern.qdModern.qdModern .dashboard .rankingRows .rankingRowButton.rankingRowButton.rankingRowButton.rankingMedal2{--medal:#c9d6e8}
+html body.qdModern.qdModern.qdModern .dashboard .rankingRows .rankingRowButton.rankingRowButton.rankingRowButton.rankingMedal3{--medal:#e39a5f}
+html body.qdModern.qdModern.qdModern .dashboard .rankingRows .rankingRowButton.rankingRowButton.rankingRowButton:is(.rankingMedal1,.rankingMedal2,.rankingMedal3)>.qdStaticRank{
+ background:var(--medal)!important;color:#14213a!important;box-shadow:0 0 12px color-mix(in srgb,var(--medal) 45%,transparent)!important}
+html body.qdModern.qdModern.qdModern .dashboard .rankingRows .rankingRowButton.rankingRowButton.rankingRowButton:is(.rankingMedal1,.rankingMedal2,.rankingMedal3) .rankingAvatar{border-color:var(--medal)!important}
+html body.qdModern.qdModern.qdModern .dashboard .rankingRows .rankingRowButton.rankingRowButton.rankingRowButton.rankingMedal1{background:#15305c!important;box-shadow:0 0 0 1px rgba(245,200,76,.35),0 8px 24px -14px rgba(245,200,76,.55)!important}
+/* Jugador: foto, nombre y una línea de contexto. */
+html body.qdModern.qdModern.qdModern .dashboard .rankingRows .rankingRowButton.rankingRowButton.rankingRowButton .rankingAvatar{width:38px!important;height:38px!important;border:2px solid rgba(255,255,255,.18)!important;background:#1b3a66!important}
+html body.qdModern.qdModern.qdModern .dashboard .rankingRows .rankingRowButton.rankingRowButton.rankingRowButton .rankingName{display:grid!important;gap:2px!important;min-width:0!important;text-align:left!important}
+html body.qdModern.qdModern.qdModern .dashboard .rankingRows .rankingRowButton.rankingRowButton.rankingRowButton .rankingNameLine{display:flex!important;align-items:center!important;gap:6px!important;min-width:0!important;font-size:15px!important;font-weight:650!important;letter-spacing:-.01em!important;line-height:1.2!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important}
+html body.qdModern.qdModern.qdModern .dashboard .rankingRows .rankingRowButton.rankingRowButton.rankingRowButton .rankingNameLine .rankingMove{margin-left:2px!important}
+html body.qdModern.qdModern.qdModern .dashboard .rankingRows .rankingRowButton.rankingRowButton.rankingRowButton .rankingPlayer .rankingMeta{display:block!important;font-size:11.5px!important;font-weight:500!important;color:var(--muted)!important;letter-spacing:0!important;line-height:1.2!important}
+html body.qdModern.qdModern.qdModern .dashboard .rankingRows .rankingRowButton.rankingRowButton.rankingRowButton.rankingMedal1 .rankingPlayer .rankingMeta{color:#f5c84c!important;font-weight:700!important}
+/* Marcador: la cifra manda; la unidad, debajo y discreta. */
+html body.qdModern.qdModern.qdModern .dashboard .rankingRows .rankingRowButton.rankingRowButton.rankingRowButton>.rankingScore{display:grid!important;justify-items:end!important;gap:1px!important;font-size:22px!important;font-weight:800!important;line-height:1!important;letter-spacing:-.02em!important;font-variant-numeric:tabular-nums!important;color:var(--ink)!important}
+html body.qdModern.qdModern.qdModern .dashboard .rankingRows .rankingRowButton.rankingRowButton.rankingRowButton>.rankingScore .rankingUnit{font-size:9.5px!important;font-weight:700!important;letter-spacing:.08em!important;text-transform:uppercase!important;color:var(--muted)!important}
+html body.qdModern.qdModern.qdModern .dashboard .rankingRows .rankingRowButton.rankingRowButton.rankingRowButton.rankingSelf{background:#173a6e!important;box-shadow:0 0 0 1.5px #5aa9ff,0 8px 22px -14px rgba(90,169,255,.8)!important}
+/* Claro */
+html[data-theme="light"] body.qdModern.qdModern.qdModern .dashboard .rankingRows .rankingRowButton.rankingRowButton.rankingRowButton{
+ --card:#fff;--ink:#0c1b33;--muted:#5d718c;background:#fff!important;
+ box-shadow:0 0 0 1px rgba(12,27,51,.07),0 1px 2px -1px rgba(12,27,51,.08),0 4px 10px -6px rgba(12,27,51,.12)!important}
+html[data-theme="light"] body.qdModern.qdModern.qdModern .dashboard .rankingRows .rankingRowButton.rankingRowButton.rankingRowButton:hover{background:#f7faff!important}
+html[data-theme="light"] body.qdModern.qdModern.qdModern .dashboard .rankingRows .rankingRowButton.rankingRowButton.rankingRowButton>.qdStaticRank{background:#eef3fa!important;color:#5d718c!important}
+html[data-theme="light"] body.qdModern.qdModern.qdModern .dashboard .rankingRows .rankingRowButton.rankingRowButton.rankingRowButton.rankingMedal1{--medal:#e8b021;background:#fffaeb!important;box-shadow:0 0 0 1px rgba(232,176,33,.45),0 6px 16px -10px rgba(232,176,33,.6)!important}
+html[data-theme="light"] body.qdModern.qdModern.qdModern .dashboard .rankingRows .rankingRowButton.rankingRowButton.rankingRowButton.rankingMedal2{--medal:#b7c4d6}
+html[data-theme="light"] body.qdModern.qdModern.qdModern .dashboard .rankingRows .rankingRowButton.rankingRowButton.rankingRowButton.rankingMedal3{--medal:#d98a4a}
+html[data-theme="light"] body.qdModern.qdModern.qdModern .dashboard .rankingRows .rankingRowButton.rankingRowButton.rankingRowButton .rankingAvatar{background:#e3ecf8!important;border-color:#dbe4f0!important}
+html[data-theme="light"] body.qdModern.qdModern.qdModern .dashboard .rankingRows .rankingRowButton.rankingRowButton.rankingRowButton.rankingMedal1 .rankingPlayer .rankingMeta{color:#a87900!important}
+html[data-theme="light"] body.qdModern.qdModern.qdModern .dashboard .rankingRows .rankingRowButton.rankingRowButton.rankingRowButton.rankingSelf{background:#eef5ff!important;box-shadow:0 0 0 1.5px #1f6fe0,0 6px 16px -10px rgba(31,111,224,.6)!important}
+html[data-theme="light"] body.qdModern.qdModern.qdModern .dashboard .rankingRows .rankingRowButton.rankingRowButton.rankingRowButton:is(.rankingMedal1,.rankingMedal2,.rankingMedal3)>.qdStaticRank{background:var(--medal)!important;color:#14213a!important}
+html body.qdModern.qdModern.qdModern .dashboard .rankingRows .rankingRowButton.rankingRowButton.rankingRowButton .rankingNameLine .rankingSelfBadge{margin-left:2px!important;flex:none!important}
+html[data-theme="light"] body.qdModern.qdModern.qdModern .dashboard .rankingRows .rankingRowButton.rankingRowButton.rankingRowButton:is(.rankingMedal1,.rankingMedal2,.rankingMedal3) .rankingAvatar{border-color:var(--medal)!important}
