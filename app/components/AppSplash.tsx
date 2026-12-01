@@ -2,8 +2,7 @@
    Se pinta ya en el HTML del servidor, así que la animación empieza con el primer fotograma, sin esperar a React.
    La salida la hace `releaseSplash()`: deja una copia encima de la app que se desvanece mientras la app entra. */
 export const SPLASH_CREST = "/splash-crest.webp";
-/** Momento (ms desde que se abre la página) en el que termina la intro completa (escudo, marca y lema).
-    La app nunca entra antes: es obligatorio verla entera. */
+/** Duración de la intro completa (escudo, marca y lema). La app nunca entra antes de que acabe. */
 export const SPLASH_MIN_MS = 2600;
 /** Espera máxima extra, tras la intro, a que lleguen los datos y las imágenes de la primera pantalla. */
 export const SPLASH_EXTRA_MS = 2500;
@@ -49,6 +48,22 @@ export default function AppSplash({ready}:{ready:boolean}){
     </div>
     <div className="qdSplashLoader" aria-hidden="true"><span className="qdSplashTrack"><i/></span><small>Preparando la jornada…</small></div>
   </main>;
+}
+
+/** Se resuelve cuando la intro ha terminado de verdad: espera a que acaben las animaciones del escudo, la marca
+    y el lema (no la barra de carga), contando desde que se pintaron, no desde que se abrió la página.
+    Así la intro se ve entera aunque el móvil tarde en pintar el primer fotograma. */
+export function whenIntroDone():Promise<void>{
+  if(typeof document==="undefined")return Promise.resolve();
+  const splash=document.querySelector<HTMLElement>(".qdSplash:not(.is-leaving)");
+  if(!splash)return Promise.resolve();
+  const intro=(splash.getAnimations?.({subtree:true})||[]).filter(a=>{
+    const target=(a.effect as KeyframeEffect|null)?.target as Element|null;
+    return !target?.closest(".qdSplashLoader")&&Number.isFinite(a.effect?.getTiming().iterations??1);
+  });
+  // Sin Web Animations API: el tiempo de la intro desde ahora (nunca menos).
+  if(!intro.length)return new Promise(resolve=>window.setTimeout(resolve,SPLASH_MIN_MS));
+  return Promise.all(intro.map(a=>a.finished.catch(()=>undefined))).then(()=>undefined);
 }
 
 /** Sustituye la pantalla de carga por una copia que se desvanece encima de la app (≈420 ms) y luego se borra.

@@ -71,15 +71,13 @@ html[data-theme="light"] body.qdModern .qdSplashWordmark .qd-quini{color:var(--s
 @keyframes qdSpOut{to{opacity:0}}
 @keyframes qdSpStageOut{to{transform:scale(1.04)}}
 
-/* Movimiento reducido: sin dibujo, escalas ni subidas; el escudo y la marca solo aparecen con un fundido */
+/* Movimiento reducido: la intro se ve igual de completa y con el mismo ritmo (piezas en el mismo orden),
+   pero sin zoom, rebotes, onda ni letras que suben: todo aparece con fundidos. */
 @media (prefers-reduced-motion:reduce){
- .qdSpOutline,.qdSpPiece,.qdSpWave{display:none}
- .qdSpFull{animation:qdSpFade .3s ease-out both!important}
- .qdSplashWordmark i{transform:none;animation:qdSpFade .3s ease-out .15s both!important}
- .qdSplashTagline{animation:qdSpFade .3s ease-out .3s both!important}
+ .qdSpOutline{stroke-dashoffset:0;animation-name:qdSpFade,qdSpGone!important}
+ .qdSpPiece,.qdSpPiece.em{animation-name:qdSpFade!important;animation-timing-function:ease-out!important}
+ .qdSpWave{display:none}
+ .qdSplashWordmark i{transform:none;animation-name:qdSpFade!important}
  .qdSplashTrack i{animation:none!important;width:100%;opacity:.6}
- .qdSplashLoader{animation:qdSpFade .3s ease-out 3s both!important}
- .qdSplashLoader small{animation:qdSpFade .3s ease-out 3.4s both!important}
- .qdLaunch.qdSplash.is-leaving{animation:qdSpOut .25s ease-out both!important}
  .qdLaunch.qdSplash.is-leaving .qdSplashStage{animation:none!important}
 }

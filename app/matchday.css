@@ -206,7 +206,7 @@ html body.qdModern button:disabled {cursor:default!important;}
   html body.qdModern .qdOverviewSummary .qdOverviewStat {padding:14px 10px;}
 }
 @media(prefers-reduced-motion:reduce) {
-  html body.qdModern *,html body.qdModern *::before,html body.qdModern *::after {animation:none!important;transition:none!important;scroll-behavior:auto!important;}
+  html body.qdModern :not(.qdSplash,.qdSplash *),html body.qdModern :not(.qdSplash,.qdSplash *)::before,html body.qdModern :not(.qdSplash,.qdSplash *)::after {animation:none!important;transition:none!important;scroll-behavior:auto!important;}
   html body.qdModern .qdTabEnter,
   html body.qdModern .qdMotionNav .navIndicator,
   html body.qdModern button:not(:disabled) {animation:none!important;transition:none!important;}

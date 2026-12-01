@@ -18,7 +18,10 @@ assert.match(tsx, /SPLASH_MIN_MS = 2600/, 'The whole intro (crest, wordmark, tag
 assert.match(tsx, /SPLASH_EXTRA_MS = 2500/);
 assert.match(page, /if\(!imagesReady\|\|!hydrated\|\|!splashMinElapsed\)return;if\(!splashCap&&\(dataLoading\|\|!warmReady\)\)return;/, 'Never leaves before the intro ends; then waits for data and first-screen images, capped');
 assert.match(page, /const warm=\["\/api\/assets\/branding\/LogoApp\.png",asset\("branding\/LogoApp\.png"\),HOME_COVER\]/, 'Warms first-screen images during the intro');
-assert.match(page, /prefers-reduced-motion: reduce\)"\)\.matches\?700:SPLASH_MIN_MS/, 'Waits for the crest to complete, shorter with reduced motion');
+assert.match(page, /whenIntroDone\(\)\.then\(\(\)=>\{if\(off\)return;setSplashMinElapsed\(true\)/, 'Leaves only after the intro animations really finished');
+assert.match(tsx, /export function whenIntroDone\(\)[\s\S]*closest\("\.qdSplashLoader"\)[\s\S]*a\.finished/, 'Waits for every finite intro animation, ignoring the loader');
+assert.doesNotMatch(page, /\?700:SPLASH_MIN_MS/, 'Reduced motion no longer shortens the intro');
+assert.match(read('app/globals.css'), /prefers-reduced-motion:reduce\)\{:not\(\.qdSplash,\.qdSplash \*\)/, 'Global reduced-motion kill switch skips the intro');
 
 // Exit: a fading copy, synced animation times, removed even if animationend never fires.
 assert.match(tsx, /export function releaseSplash\(\)/);
@@ -41,7 +44,9 @@ assert.match(css, /\.qdSpPiece\.tl\{animation-delay:\.55s\}[\s\S]*\.tr\{animatio
 assert.match(css, /\.qdSpPiece\.em\{animation:qdSpPop \.55s var\(--sp-snap\) 1\.2s both\}/, 'Emblem closes the crest');
 assert.match(css, /\.qdSpOutline\{[^}]*stroke-dasharray:1;stroke-dashoffset:1/, 'Outline draws itself');
 assert.match(css, /\.qdSplashLoader\{[^}]*animation:qdSpFade \.4s ease-out 3s both/, 'Loader only shows when data is still missing after the intro');
-assert.match(css, /@media \(prefers-reduced-motion:reduce\)\{[\s\S]*\.qdSpOutline,\.qdSpPiece,\.qdSpWave\{display:none\}[\s\S]*is-leaving\{animation:qdSpOut \.25s/);
+assert.match(css, /@media \(prefers-reduced-motion:reduce\)\{[\s\S]*\.qdSpPiece,\.qdSpPiece\.em\{animation-name:qdSpFade!important[\s\S]*\.qdSplashWordmark i\{transform:none;animation-name:qdSpFade!important\}/, 'Reduced motion: same complete intro, fades only');
 assert.match(css, /html\[data-theme="light"\] \.qdLaunch\.qdSplash\{/);
 assert.doesNotMatch(read('app/globals.css') + read('app/sections.css') + read('app/matchday.css'), /qdLaunchEmblem|qdLaunchScan|qdLaunchTrack|qdLaunchWordmark/, 'Old splash rules removed');
+assert.match(read('app/matchday.css'), /html body\.qdModern :not\(\.qdSplash,\.qdSplash \*\)/, 'Second global kill switch skips the intro');
+assert.match(read('app/globals.css'), /@media\(prefers-reduced-motion:reduce\)\{:not\(\.qdSplash,\.qdSplash \*\)/, 'Third global kill switch skips the intro');
 console.log('Passed app splash: crest assembled by parts, letter-by-letter wordmark, synced fade-out, late loader, reduced motion, light/dark.');

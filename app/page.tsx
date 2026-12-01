@@ -42,7 +42,7 @@ import useRoundInPlay from "./components/useRoundInPlay";
 import useRoundStarted from "./components/useRoundStarted";
 import useBackDismiss from "./components/useBackDismiss";
 import HomeSummary,{type RankingDestination} from "./components/HomeSummary";
-import AppSplash,{SPLASH_CREST,SPLASH_EXTRA_MS,SPLASH_MIN_MS,releaseSplash} from "./components/AppSplash";
+import AppSplash,{SPLASH_CREST,SPLASH_EXTRA_MS,releaseSplash,whenIntroDone} from "./components/AppSplash";
 import DataLoading from "./components/DataLoading";
 import VoteTrend from "./components/VoteTrend";
 import PlayerRoundSheet from "./components/PlayerRoundSheet";
@@ -120,7 +120,7 @@ function HomeContent(){
 
  // The intro is always played in full; meanwhile data and first-screen images load in the background.
  // Once it ends, the splash waits for them at most SPLASH_EXTRA_MS more (the loader bar shows then).
- useEffect(()=>{const total=window.matchMedia("(prefers-reduced-motion: reduce)").matches?700:SPLASH_MIN_MS;const left=Math.max(0,total-performance.now());const t=window.setTimeout(()=>setSplashMinElapsed(true),left);const cap=window.setTimeout(()=>setSplashCap(true),left+SPLASH_EXTRA_MS);return()=>{window.clearTimeout(t);window.clearTimeout(cap)}},[]);
+ useEffect(()=>{let off=false,cap=0;whenIntroDone().then(()=>{if(off)return;setSplashMinElapsed(true);cap=window.setTimeout(()=>setSplashCap(true),SPLASH_EXTRA_MS)});return()=>{off=true;window.clearTimeout(cap)}},[]);
  useEffect(()=>{const {data:{subscription}}=supabase.auth.onAuthStateChange((event)=>{if(event==="PASSWORD_RECOVERY"){setRecovering(true);setProfileStatus("")}});return()=>subscription.unsubscribe()},[]);
  useEffect(()=>{let disposed=false;
  const critical=[SPLASH_CREST];
