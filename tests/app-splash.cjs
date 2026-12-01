@@ -12,7 +12,12 @@ assert.ok(fs.statSync(path.resolve(__dirname, '../public/splash-crest.webp')).si
 assert.match(tsx, /\["qd-quini", "QUINI"\], \["qd-de", "DE"\], \["qd-rio", "RIO"\]/, 'Wordmark letter by letter');
 // The crest assembles from its real parts: top panels, red bands, blue band (with a hole) and the central emblem.
 for (const id of ['tl','tr','rl','rr','bb','em']) assert.match(tsx, new RegExp(`<Piece className="${id}" clip="qdsp-${id}"/>`), `Crest piece ${id}`);
-assert.match(tsx, /clipPath id="qdsp-bb"><path clipRule="evenodd"/, 'Blue band leaves room for the emblem');
+assert.match(tsx, /clipPath id="qdsp-bb"><path clipRule="evenodd" d=\{"M104 165H201V420H104Z "\+EMBLEM\}/, 'Blue band leaves exactly the emblem out');
+assert.match(tsx, /clipPath id="qdsp-em"><path d=\{EMBLEM\}/, 'Emblem cut follows its traced shape, not a guessed circle');
+assert.match(tsx, /<circle className="qdSpWave" cx="152\.4" cy="276\.7"/, 'Wave centred on the real emblem');
+assert.equal((tsx.match(/className="qdSpOutline" pathLength=\{1\}/g) || []).length, 2, 'Outline drawn by both halves');
+assert.match(read('app/splash.css'), /\.qdSpOutline\{[^}]*stroke-width:7;/, 'Outline as thick as the real border');
+assert.match(layout, /rel="preload" href="\/splash-crest\.webp" as="image"/, 'Crest preloaded so pieces never appear empty');
 assert.match(tsx, /className="qdSpFull"/, 'Whole crest replaces the pieces at the end');
 assert.match(tsx, /SPLASH_MIN_MS = 2600/, 'The whole intro (crest, wordmark, tagline) always plays');
 assert.match(tsx, /SPLASH_EXTRA_MS = 2500/);

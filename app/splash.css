@@ -1,8 +1,8 @@
 /* Pantalla de carga inicial (AppSplash) · diseño «Ensamblaje».
    Coreografía (una vez por apertura de la app):
-     0,05 s  se dibuja el contorno del escudo (degradado rojo → azul) · 0,8 s
+     0,05 s  se dibuja el contorno (calcado del borde real) por las dos mitades a la vez · 0,75 s
      0,55 s  paneles superiores (iglesia, árbol) · 0,80 s franjas rojas · 0,95 s franja azul
-             cada pieza: aparece y pasa de 0,86 a 1 · 0,5 s ease-out
+             cada pieza: aparece y pasa de 0,92 a 1 · 0,5 s ease-out
      1,20 s  emblema central con un pequeño rebote y una onda que se abre
      1,45 s  QUINIDERIO: cada letra sube desde una máscara (huecos decrecientes)
      1,75 s  el escudo completo sustituye a las piezas (sin juntas visibles) y el contorno se va
@@ -31,8 +31,9 @@ html[data-theme="light"] .qdLaunch.qdSplash{
 
 /* Escudo por partes */
 .qdSplashCrest{display:block;width:150px;height:auto;overflow:visible}
-.qdSpOutline{fill:none;stroke:url(#qdsp-grad);stroke-width:3;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1;stroke-dashoffset:1;
- animation:qdSpDraw .8s var(--sp-ease-in-out) .05s both,qdSpGone .4s ease-out 1.6s both}
+/* Mismo grosor que el borde negro real (7 px) y mismo trazado: al rellenarse, contorno y escudo coinciden */
+.qdSpOutline{fill:none;stroke:url(#qdsp-grad);stroke-width:7;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1;stroke-dashoffset:1;
+ animation:qdSpDraw .75s var(--sp-ease-in-out) .05s both,qdSpGone .35s ease-out 1.7s both}
 .qdSpPiece{transform-box:fill-box;transform-origin:center;opacity:0;animation:qdSpPiece .5s var(--sp-ease-out) both}
 .qdSpPiece.tl{animation-delay:.55s}
 .qdSpPiece.tr{animation-delay:.67s}
@@ -62,8 +63,8 @@ html[data-theme="light"] body.qdModern .qdSplashWordmark .qd-quini{color:var(--s
 
 @keyframes qdSpDraw{to{stroke-dashoffset:0}}
 @keyframes qdSpGone{to{opacity:0}}
-@keyframes qdSpPiece{from{opacity:0;transform:scale(.86)}to{opacity:1;transform:none}}
-@keyframes qdSpPop{from{opacity:0;transform:scale(.4)}to{opacity:1;transform:none}}
+@keyframes qdSpPiece{from{opacity:0;transform:scale(.92)}to{opacity:1;transform:none}}
+@keyframes qdSpPop{from{opacity:0;transform:scale(.6)}to{opacity:1;transform:none}}
 @keyframes qdSpWave{0%{opacity:.8;transform:scale(1)}100%{opacity:0;transform:scale(2.4)}}
 @keyframes qdSpRise{to{transform:none}}
 @keyframes qdSpFade{from{opacity:0}to{opacity:1}}
