@@ -42,7 +42,7 @@ import useRoundInPlay from "./components/useRoundInPlay";
 import useRoundStarted from "./components/useRoundStarted";
 import useBackDismiss from "./components/useBackDismiss";
 import HomeSummary,{type RankingDestination} from "./components/HomeSummary";
-import AppSplash,{SPLASH_CREST,SPLASH_MIN_MS,releaseSplash} from "./components/AppSplash";
+import AppSplash,{SPLASH_CREST,SPLASH_EXTRA_MS,SPLASH_MIN_MS,releaseSplash} from "./components/AppSplash";
 import DataLoading from "./components/DataLoading";
 import VoteTrend from "./components/VoteTrend";
 import PlayerRoundSheet from "./components/PlayerRoundSheet";
@@ -60,6 +60,7 @@ const SB="/api/assets";
 const publicAvatar=(userId:string)=>`/api/avatar/${userId}`;
 async function currentSessionUser(){const {data:{session}}=await supabase.auth.getSession();return session?.user||null}
 const asset=(path:string)=>`${SB}/${path}${path.includes("?")?"&":"?"}opt=4`;
+const HOME_COVER=asset("branding/ImagenPortada.png?v=202609281640");
 const teamData=[
  {name:"Derio A",competition:"3ª RFEF",max:18,coach:DERIO_COACH_CHANGE.current,photo:DERIO_COACH_CHANGE.photo,zones:{1:"champion",2:"playoff",3:"playoff",4:"playoff",5:"playoff",16:"relegation",17:"relegation",18:"relegation"}},
  {name:"Derio B",competition:"DERIO B",max:18,coach:"Gorka Barrio",photo:asset("entrenadores/GorkaBarrio2.png?v=20260930-2"),zones:{1:"champion",2:"promotion",3:"playoff",16:"relegation",17:"relegation",18:"relegation"}},
@@ -106,7 +107,7 @@ export default function Home(){return <ManagedFixtures><HomeContent/></ManagedFi
 function HomeContent(){
  const quizFixtures=useFixtures();
  const activeRound=useActiveRound();
- const [name,setName]=useState(""); const [hydrated,setHydrated]=useState(false); const [headerProfilePic,setHeaderProfilePic]=useState(""); const [showSplash,setShowSplash]=useState(true); const [splashMinElapsed,setSplashMinElapsed]=useState(false); const [imagesReady,setImagesReady]=useState(false); const [assetsReady,setAssetsReady]=useState(false); const [email,setEmail]=useState(""); const [profileStatus,setProfileStatus]=useState(""); const [password,setPassword]=useState(""); const [username,setUsername]=useState(""); const [recovering,setRecovering]=useState(false); const [recoveryPassword,setRecoveryPassword]=useState(""); const [register,setRegister]=useState(false); const [authSubmitting,setAuthSubmitting]=useState(false); const [profileImage,setProfileImage]=useState<File|null>(null); const [rankingDestination,setRankingDestination]=useState<RankingDestination|null>(null); const [step,setStep]=useState<"name"|"season"|"surprise"|"home">("name");
+ const [name,setName]=useState(""); const [hydrated,setHydrated]=useState(false); const [headerProfilePic,setHeaderProfilePic]=useState(""); const [showSplash,setShowSplash]=useState(true); const [splashMinElapsed,setSplashMinElapsed]=useState(false); const [splashCap,setSplashCap]=useState(false); const [warmReady,setWarmReady]=useState(false); const [imagesReady,setImagesReady]=useState(false); const [assetsReady,setAssetsReady]=useState(false); const [email,setEmail]=useState(""); const [profileStatus,setProfileStatus]=useState(""); const [password,setPassword]=useState(""); const [username,setUsername]=useState(""); const [recovering,setRecovering]=useState(false); const [recoveryPassword,setRecoveryPassword]=useState(""); const [register,setRegister]=useState(false); const [authSubmitting,setAuthSubmitting]=useState(false); const [profileImage,setProfileImage]=useState<File|null>(null); const [rankingDestination,setRankingDestination]=useState<RankingDestination|null>(null); const [step,setStep]=useState<"name"|"season"|"surprise"|"home">("name");
  useEffect(()=>{document.body.classList.add("qd-mounted");return()=>document.body.classList.remove("qd-mounted")},[]);
  useEffect(()=>{
   // Only already-published fixtures are registered; never overwrite existing results.
@@ -117,12 +118,16 @@ function HomeContent(){
    .catch(()=>{/* Retry on the next visit; do not interrupt navigation. */});
  },[]);
 
- useEffect(()=>{const total=window.matchMedia("(prefers-reduced-motion: reduce)").matches?700:SPLASH_MIN_MS;const t=window.setTimeout(()=>setSplashMinElapsed(true),Math.max(0,total-performance.now()));return()=>window.clearTimeout(t)},[]);
+ // The intro is always played in full; meanwhile data and first-screen images load in the background.
+ // Once it ends, the splash waits for them at most SPLASH_EXTRA_MS more (the loader bar shows then).
+ useEffect(()=>{const total=window.matchMedia("(prefers-reduced-motion: reduce)").matches?700:SPLASH_MIN_MS;const left=Math.max(0,total-performance.now());const t=window.setTimeout(()=>setSplashMinElapsed(true),left);const cap=window.setTimeout(()=>setSplashCap(true),left+SPLASH_EXTRA_MS);return()=>{window.clearTimeout(t);window.clearTimeout(cap)}},[]);
  useEffect(()=>{const {data:{subscription}}=supabase.auth.onAuthStateChange((event)=>{if(event==="PASSWORD_RECOVERY"){setRecovering(true);setProfileStatus("")}});return()=>subscription.unsubscribe()},[]);
  useEffect(()=>{let disposed=false;
  const critical=[SPLASH_CREST];
  const loadImage=(src:string,high=false)=>new Promise<void>(resolve=>{const im=new Image();if(high)im.fetchPriority="high";im.decoding="async";im.onload=()=>resolve();im.onerror=()=>resolve();im.src=src;if(im.complete)resolve()});
  Promise.race([Promise.all(critical.map(src=>loadImage(src,true))),new Promise<void>(resolve=>window.setTimeout(resolve,3500))]).then(()=>{if(!disposed){setAssetsReady(true);setImagesReady(true)}});
+ const warm=["/api/assets/branding/LogoApp.png",asset("branding/LogoApp.png"),HOME_COVER];
+ Promise.race([Promise.all(warm.map(src=>loadImage(src))),new Promise<void>(resolve=>window.setTimeout(resolve,4000))]).then(()=>{if(!disposed)setWarmReady(true)});
  const saved=localStorage.getItem("quiniderio-player");if(saved){try{const x=JSON.parse(saved);if(x.name){setName(x.name);setDinio(x.dinio||"");if(x.season&&typeof x.season==="object"){const ls=normalizeCoachPredictions(x.season);setSeason({...empty,...ls,positions:ls.positions&&typeof ls.positions==="object"?ls.positions:{}})}setStep(x.completed?"home":(x.onboardingStep==="surprise"?"surprise":"season"))}}catch{}}
  try{const raw=localStorage.getItem("quiniderio-picks");if(raw)setPicks(JSON.parse(raw));const rounds=localStorage.getItem("quiniderio-saved-rounds");if(rounds)setSavedRounds(JSON.parse(rounds))}catch{}
  setHydrated(true);
@@ -142,7 +147,7 @@ function HomeContent(){
  },[activeRound]);
  const [savedRounds,setSavedRounds]=useState<Record<number,boolean>>({}); const [refreshVersion,setRefreshVersion]=useState(0);
  useEffect(()=>{if(tab!=="clasificacion")setRankingDestination(null)},[tab]);
- useEffect(()=>{if(!imagesReady||!hydrated||!splashMinElapsed)return;document.body.classList.add("qd-entering");releaseSplash();setShowSplash(false);const t=window.setTimeout(()=>document.body.classList.remove("qd-entering"),650);return()=>window.clearTimeout(t)},[imagesReady,hydrated,splashMinElapsed]);
+ useEffect(()=>{if(!imagesReady||!hydrated||!splashMinElapsed)return;if(!splashCap&&(dataLoading||!warmReady))return;document.body.classList.add("qd-entering");releaseSplash();setShowSplash(false);const t=window.setTimeout(()=>document.body.classList.remove("qd-entering"),650);return()=>window.clearTimeout(t)},[imagesReady,hydrated,splashMinElapsed,splashCap,dataLoading,warmReady]);
  const refreshData=useCallback(async():Promise<boolean>=>{
   setDataLoading(true);
   const controller=new AbortController();
@@ -412,7 +417,7 @@ function GameQuiniela({picks,setPicks,liveMatches,round,setRound,saved,onSave}:{
  </section>
 }
 function DinioImage(){const [failed,setFailed]=useState(false);return failed?<div className="dinioFallback" role="img" aria-label="Imagen de Dinio pendiente"><img src="/api/assets/Escudos/cd_derio.png" alt=""/><strong>DINIO</strong></div>:<img src="/dinio.png" alt="Dinio y CD Derio" onError={()=>setFailed(true)}/>;}
-function QuiniCover(){return <section className="quiniCover uploadedCover mobileCover" aria-label="QuiniDerio"><img src={asset("branding/ImagenPortada.png?v=202609281640")} alt="QuiniDerio · CD Derio"/></section>}
+function QuiniCover(){return <section className="quiniCover uploadedCover mobileCover" aria-label="QuiniDerio"><img src={HOME_COVER} alt="QuiniDerio · CD Derio"/></section>}
 function CoachesPanel(){return <section className="coachesPanel"><div className="coachesIntro"><ClubCrest src="/api/assets/Escudos/cd_derio.png" name="CD Derio"/><div><p className="eyebrow">CD DERIO</p><h2>El equipo</h2><small>Entrenadores de la temporada</small></div></div><div className="coachGrid">{teamData.map(t=><article key={t.name}><div className="coachAvatar"><img src={t.photo} alt={`Entrenador ${t.coach}`} /></div><b>{t.coach}</b><small>{t.name}</small></article>)}</div></section>}
 function ClubCrest({src,name,normalized=false}:{src?:string,name:string,normalized?:boolean}){const iturrigorri=/iturrigorri/i.test(name)||/Iturrigorri\.png/i.test(src||"");const normalizedSrc=normalized&&src?.startsWith("/api/assets/Escudos/")?src+(src.includes("?")?"&":"?")+"normalize=1&rev=20261013a":src;return normalizedSrc?<span className={"crestBox "+(iturrigorri?"crestIturrigorri":"")+(normalized?" crestNormalized":"")}><img src={normalizedSrc} alt={`Escudo de ${name}`} loading="eager" decoding="async"/></span>:<i aria-hidden="true">?</i>}
 function MyPredictions({picks,round,dinio,season,onEdit,onRequireLogin}:{picks:Record<string,string>,round:number,dinio:string,season:Season,onEdit:()=>void,onRequireLogin:()=>void}){

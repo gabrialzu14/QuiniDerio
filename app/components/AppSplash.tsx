@@ -2,8 +2,11 @@
    Se pinta ya en el HTML del servidor, así que la animación empieza con el primer fotograma, sin esperar a React.
    La salida la hace `releaseSplash()`: deja una copia encima de la app que se desvanece mientras la app entra. */
 export const SPLASH_CREST = "/splash-crest.webp";
-/** Momento (ms desde que se abre la página) en el que el escudo y la marca ya están completos. */
-export const SPLASH_MIN_MS = 2300;
+/** Momento (ms desde que se abre la página) en el que termina la intro completa (escudo, marca y lema).
+    La app nunca entra antes: es obligatorio verla entera. */
+export const SPLASH_MIN_MS = 2600;
+/** Espera máxima extra, tras la intro, a que lleguen los datos y las imágenes de la primera pantalla. */
+export const SPLASH_EXTRA_MS = 2500;
 
 const LETTERS: [string, string][] = [["qd-quini", "QUINI"], ["qd-de", "DE"], ["qd-rio", "RIO"]];
 /* Huecos decrecientes entre letras: se lee como una ola, no como un metrónomo. */

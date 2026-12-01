@@ -14,7 +14,10 @@ assert.match(tsx, /\["qd-quini", "QUINI"\], \["qd-de", "DE"\], \["qd-rio", "RIO"
 for (const id of ['tl','tr','rl','rr','bb','em']) assert.match(tsx, new RegExp(`<Piece className="${id}" clip="qdsp-${id}"/>`), `Crest piece ${id}`);
 assert.match(tsx, /clipPath id="qdsp-bb"><path clipRule="evenodd"/, 'Blue band leaves room for the emblem');
 assert.match(tsx, /className="qdSpFull"/, 'Whole crest replaces the pieces at the end');
-assert.match(tsx, /SPLASH_MIN_MS = 2300/);
+assert.match(tsx, /SPLASH_MIN_MS = 2600/, 'The whole intro (crest, wordmark, tagline) always plays');
+assert.match(tsx, /SPLASH_EXTRA_MS = 2500/);
+assert.match(page, /if\(!imagesReady\|\|!hydrated\|\|!splashMinElapsed\)return;if\(!splashCap&&\(dataLoading\|\|!warmReady\)\)return;/, 'Never leaves before the intro ends; then waits for data and first-screen images, capped');
+assert.match(page, /const warm=\["\/api\/assets\/branding\/LogoApp\.png",asset\("branding\/LogoApp\.png"\),HOME_COVER\]/, 'Warms first-screen images during the intro');
 assert.match(page, /prefers-reduced-motion: reduce\)"\)\.matches\?700:SPLASH_MIN_MS/, 'Waits for the crest to complete, shorter with reduced motion');
 
 // Exit: a fading copy, synced animation times, removed even if animationend never fires.
@@ -37,7 +40,7 @@ for (const k of css.matchAll(/@keyframes (\w+)\{([^@]*?)\}\s*(?=@|\n\/\*|\n$|$)/
 assert.match(css, /\.qdSpPiece\.tl\{animation-delay:\.55s\}[\s\S]*\.tr\{animation-delay:\.67s\}[\s\S]*\.rl\{animation-delay:\.8s\}[\s\S]*\.rr\{animation-delay:\.88s\}[\s\S]*\.bb\{animation-delay:\.95s\}/, 'Pieces in order with shrinking gaps');
 assert.match(css, /\.qdSpPiece\.em\{animation:qdSpPop \.55s var\(--sp-snap\) 1\.2s both\}/, 'Emblem closes the crest');
 assert.match(css, /\.qdSpOutline\{[^}]*stroke-dasharray:1;stroke-dashoffset:1/, 'Outline draws itself');
-assert.match(css, /\.qdSplashLoader\{[^}]*animation:qdSpFade \.4s ease-out 2\.6s both/, 'Loader only shows on slow loads');
+assert.match(css, /\.qdSplashLoader\{[^}]*animation:qdSpFade \.4s ease-out 3s both/, 'Loader only shows when data is still missing after the intro');
 assert.match(css, /@media \(prefers-reduced-motion:reduce\)\{[\s\S]*\.qdSpOutline,\.qdSpPiece,\.qdSpWave\{display:none\}[\s\S]*is-leaving\{animation:qdSpOut \.25s/);
 assert.match(css, /html\[data-theme="light"\] \.qdLaunch\.qdSplash\{/);
 assert.doesNotMatch(read('app/globals.css') + read('app/sections.css') + read('app/matchday.css'), /qdLaunchEmblem|qdLaunchScan|qdLaunchTrack|qdLaunchWordmark/, 'Old splash rules removed');

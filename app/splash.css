@@ -7,7 +7,7 @@
      1,45 s  QUINIDERIO: cada letra sube desde una máscara (huecos decrecientes)
      1,75 s  el escudo completo sustituye a las piezas (sin juntas visibles) y el contorno se va
      2,00 s  lema
-     2,60 s  barra de carga: solo si la app aún no está lista
+     3,00 s  barra de carga: solo si los datos aún no han llegado al acabar la intro
    Salida: la copia `.is-leaving` se desvanece mientras la app entra debajo (body.qd-entering). */
 .qdLaunch.qdSplash{
  --sp-ease-out:cubic-bezier(.23,1,.32,1);
@@ -51,7 +51,7 @@ html[data-theme="light"] body.qdModern .qdSplashWordmark .qd-quini{color:var(--s
 .qdSplashTagline{margin-top:12px;font-size:11px;font-weight:700;letter-spacing:.24em;text-transform:uppercase;color:var(--sp-muted);opacity:0;animation:qdSpFade .5s ease-out 2s both}
 
 /* Carga: aparece tarde a propósito */
-.qdSplashLoader{position:absolute;left:0;right:0;bottom:max(56px,calc(env(safe-area-inset-bottom) + 40px));display:flex;flex-direction:column;align-items:center;gap:12px;opacity:0;animation:qdSpFade .4s ease-out 2.6s both}
+.qdSplashLoader{position:absolute;left:0;right:0;bottom:max(56px,calc(env(safe-area-inset-bottom) + 40px));display:flex;flex-direction:column;align-items:center;gap:12px;opacity:0;animation:qdSpFade .4s ease-out 3s both}
 .qdSplashTrack{position:relative;width:120px;height:3px;border-radius:3px;background:var(--sp-track);overflow:hidden}
 .qdSplashTrack i{position:absolute;inset:0;width:40%;border-radius:3px;background:linear-gradient(90deg,var(--sp-red),var(--sp-blue));animation:qdSpSweep 1.25s var(--sp-ease-in-out) infinite}
 .qdSplashLoader small{font-size:12px;font-weight:600;color:var(--sp-muted);opacity:0;animation:qdSpFade .4s ease-out 3.4s both}
@@ -78,7 +78,7 @@ html[data-theme="light"] body.qdModern .qdSplashWordmark .qd-quini{color:var(--s
  .qdSplashWordmark i{transform:none;animation:qdSpFade .3s ease-out .15s both!important}
  .qdSplashTagline{animation:qdSpFade .3s ease-out .3s both!important}
  .qdSplashTrack i{animation:none!important;width:100%;opacity:.6}
- .qdSplashLoader{animation:qdSpFade .3s ease-out 2.6s both!important}
+ .qdSplashLoader{animation:qdSpFade .3s ease-out 3s both!important}
  .qdSplashLoader small{animation:qdSpFade .3s ease-out 3.4s both!important}
  .qdLaunch.qdSplash.is-leaving{animation:qdSpOut .25s ease-out both!important}
  .qdLaunch.qdSplash.is-leaving .qdSplashStage{animation:none!important}
