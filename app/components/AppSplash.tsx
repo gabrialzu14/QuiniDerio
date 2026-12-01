@@ -12,12 +12,15 @@ const LETTERS: [string, string][] = [["qd-quini", "QUINI"], ["qd-de", "DE"], ["q
 const LETTER_DELAYS = [0, .04, .08, .11, .14, .17, .2, .23, .25, .27];
 
 /* Trazados medidos píxel a píxel sobre splash-crest.webp (306×420). */
-const EMBLEM = "M143 226 L142 227 L139 227 L133 230 L131 230 L121 236 L114 242 L108 250 L106 254 L106 300 L112 309 L119 316 L132 324 L134 324 L141 327 L146 327 L147 328 L158 328 L159 327 L164 327 L177 322 L187 315 L192 310 L198 301 L198 253 L193 245 L184 236 L169 228 L163 227 L162 226Z";
+/* El emblema es un círculo perfecto (centro 152,4 · 277, radio 49,5): cubre todo el blanco y cae sobre su aro negro. */
+const EMBLEM_CX = 152.4, EMBLEM_CY = 277, EMBLEM_R = 49.5;
+const EMBLEM = `M${EMBLEM_CX - EMBLEM_R} ${EMBLEM_CY}a${EMBLEM_R} ${EMBLEM_R} 0 1 0 ${EMBLEM_R * 2} 0a${EMBLEM_R} ${EMBLEM_R} 0 1 0 ${-EMBLEM_R * 2} 0Z`;
 const OUTLINE_LEFT = "M155 6 L150 6 L144 9 L141 9 L134 12 L131 12 L122 15 L118 15 L117 16 L113 16 L107 18 L102 18 L101 19 L85 20 L84 21 L48 22 L47 21 L25 20 L24 19 L18 19 L17 18 L12 18 L6 16 L6 282 L7 283 L9 296 L13 308 L21 325 L27 335 L40 352 L53 365 L68 377 L85 388 L107 399 L140 411 L143 411 L151 414";
 const OUTLINE_RIGHT = "M155 6 L168 11 L187 15 L188 16 L204 18 L205 19 L212 19 L213 20 L221 20 L222 21 L258 22 L259 21 L272 21 L273 20 L281 20 L282 19 L300 17 L300 278 L299 279 L298 291 L293 307 L284 326 L269 348 L258 360 L248 369 L219 389 L189 403 L155 414 L151 414";
 
-function Piece({className, clip}:{className:string;clip:string}){
-  return <g className={"qdSpPiece "+className}><image href={SPLASH_CREST} width="306" height="420" clipPath={`url(#${clip})`}/></g>;
+/* Cada pieza crece desde su propio centro (en unidades del escudo), no desde el centro de la imagen entera. */
+function Piece({className, clip, origin}:{className:string;clip:string;origin:string}){
+  return <g className={"qdSpPiece "+className} style={{transformOrigin:origin}}><image href={SPLASH_CREST} width="306" height="420" clipPath={`url(#${clip})`}/></g>;
 }
 
 export default function AppSplash({ready}:{ready:boolean}){
@@ -30,21 +33,21 @@ export default function AppSplash({ready}:{ready:boolean}){
           {/* Recortes medidos sobre el escudo: cada corte pasa por el centro de una línea negra, así no se ven juntas */}
           <clipPath id="qdsp-tl"><rect x="0" y="0" width="153" height="166"/></clipPath>
           <clipPath id="qdsp-tr"><rect x="152" y="0" width="154" height="166"/></clipPath>
-          <clipPath id="qdsp-rl"><rect x="0" y="165" width="105" height="255"/></clipPath>
-          <clipPath id="qdsp-rr"><rect x="200" y="165" width="106" height="255"/></clipPath>
+          <clipPath id="qdsp-rl"><rect x="0" y="165" width="107" height="255"/></clipPath>
+          <clipPath id="qdsp-rr"><rect x="198" y="165" width="108" height="255"/></clipPath>
           <clipPath id="qdsp-bb"><path clipRule="evenodd" d={"M104 165H201V420H104Z "+EMBLEM}/></clipPath>
-          <clipPath id="qdsp-em"><path d={EMBLEM}/></clipPath>
+          <clipPath id="qdsp-em"><circle cx={EMBLEM_CX} cy={EMBLEM_CY} r={EMBLEM_R}/></clipPath>
         </defs>
         {/* Contorno calcado del borde negro del escudo: se dibuja por las dos mitades a la vez, de arriba abajo */}
         <path className="qdSpOutline" pathLength={1} d={OUTLINE_LEFT}/>
         <path className="qdSpOutline" pathLength={1} d={OUTLINE_RIGHT}/>
-        <Piece className="tl" clip="qdsp-tl"/>
-        <Piece className="tr" clip="qdsp-tr"/>
-        <Piece className="rl" clip="qdsp-rl"/>
-        <Piece className="rr" clip="qdsp-rr"/>
-        <Piece className="bb" clip="qdsp-bb"/>
-        <Piece className="em" clip="qdsp-em"/>
-        <circle className="qdSpWave" cx="152.4" cy="276.7" r="50"/>
+        <Piece className="tl" clip="qdsp-tl" origin="76.5px 83px"/>
+        <Piece className="tr" clip="qdsp-tr" origin="229px 83px"/>
+        <Piece className="rl" clip="qdsp-rl" origin="53px 292px"/>
+        <Piece className="rr" clip="qdsp-rr" origin="252px 292px"/>
+        <Piece className="bb" clip="qdsp-bb" origin="152.5px 292px"/>
+        <Piece className="em" clip="qdsp-em" origin="152.4px 277px"/>
+        <circle className="qdSpWave" cx={EMBLEM_CX} cy={EMBLEM_CY} r={EMBLEM_R}/>
         <image className="qdSpFull" href={SPLASH_CREST} width="306" height="420"/>
       </svg>
       <b className="qdSplashWordmark qdWordmark" aria-label="QuiniDerio">

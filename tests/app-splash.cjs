@@ -11,10 +11,13 @@ assert.match(tsx, /SPLASH_CREST = "\/splash-crest\.webp"/);
 assert.ok(fs.statSync(path.resolve(__dirname, '../public/splash-crest.webp')).size < 40000, 'Small crest asset');
 assert.match(tsx, /\["qd-quini", "QUINI"\], \["qd-de", "DE"\], \["qd-rio", "RIO"\]/, 'Wordmark letter by letter');
 // The crest assembles from its real parts: top panels, red bands, blue band (with a hole) and the central emblem.
-for (const id of ['tl','tr','rl','rr','bb','em']) assert.match(tsx, new RegExp(`<Piece className="${id}" clip="qdsp-${id}"/>`), `Crest piece ${id}`);
+for (const id of ['tl','tr','rl','rr','bb','em']) assert.match(tsx, new RegExp(`<Piece className="${id}" clip="qdsp-${id}" origin="[\\d.]+px [\\d.]+px"/>`), `Crest piece ${id}`);
 assert.match(tsx, /clipPath id="qdsp-bb"><path clipRule="evenodd" d=\{"M104 165H201V420H104Z "\+EMBLEM\}/, 'Blue band leaves exactly the emblem out');
-assert.match(tsx, /clipPath id="qdsp-em"><path d=\{EMBLEM\}/, 'Emblem cut follows its traced shape, not a guessed circle');
-assert.match(tsx, /<circle className="qdSpWave" cx="152\.4" cy="276\.7"/, 'Wave centred on the real emblem');
+assert.match(tsx, /EMBLEM_CX = 152\.4, EMBLEM_CY = 277, EMBLEM_R = 49\.5/, 'Emblem is a measured perfect circle');
+assert.match(tsx, /clipPath id="qdsp-em"><circle cx=\{EMBLEM_CX\} cy=\{EMBLEM_CY\} r=\{EMBLEM_R\}/);
+assert.match(tsx, /<Piece className="em" clip="qdsp-em" origin="152\.4px 277px"\/>/, 'Emblem grows from its own centre');
+assert.match(read('app/splash.css'), /\.qdSpPiece\{transform-box:view-box;/, 'Piece origins in crest units');
+assert.match(tsx, /<circle className="qdSpWave" cx=\{EMBLEM_CX\} cy=\{EMBLEM_CY\}/, 'Wave centred on the real emblem');
 assert.equal((tsx.match(/className="qdSpOutline" pathLength=\{1\}/g) || []).length, 2, 'Outline drawn by both halves');
 assert.match(read('app/splash.css'), /\.qdSpOutline\{[^}]*stroke-width:7;/, 'Outline as thick as the real border');
 assert.match(layout, /rel="preload" href="\/splash-crest\.webp" as="image"/, 'Crest preloaded so pieces never appear empty');

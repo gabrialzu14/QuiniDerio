@@ -34,7 +34,7 @@ html[data-theme="light"] .qdLaunch.qdSplash{
 /* Mismo grosor que el borde negro real (7 px) y mismo trazado: al rellenarse, contorno y escudo coinciden */
 .qdSpOutline{fill:none;stroke:url(#qdsp-grad);stroke-width:7;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1;stroke-dashoffset:1;
  animation:qdSpDraw .75s var(--sp-ease-in-out) .05s both,qdSpGone .35s ease-out 1.7s both}
-.qdSpPiece{transform-box:fill-box;transform-origin:center;opacity:0;animation:qdSpPiece .5s var(--sp-ease-out) both}
+.qdSpPiece{transform-box:view-box;opacity:0;animation:qdSpPiece .5s var(--sp-ease-out) both}
 .qdSpPiece.tl{animation-delay:.55s}
 .qdSpPiece.tr{animation-delay:.67s}
 .qdSpPiece.rl{animation-delay:.8s}
