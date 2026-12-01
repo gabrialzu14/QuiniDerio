@@ -6218,61 +6218,64 @@ html body .matchCard .oneXtwo button.active.pickX{
   line-height:1.45!important;
 }
 
-/* "Ir a la jornada actual": una sola pastilla (texto + círculo con flecha). El círculo queda centrado dentro de la pastilla
-   con el mismo margen arriba, abajo y a la derecha; azul de marca, o rojo mientras la jornada está en juego. */
+/* "Ir a la J10": botón de acción sólido (azul de marca; rojo con punto blanco mientras la jornada está en juego).
+   Texto blanco y flecha suelta, 44 px de alto (tamaño táctil recomendado). */
 .qdRoundJump .qdAdvanceRound{
  --chip:#2f80ed;
  box-sizing:border-box!important;
  display:inline-flex!important;
  align-items:center!important;
- justify-content:flex-start!important;
- gap:10px!important;
+ justify-content:center!important;
+ gap:9px!important;
  width:auto!important;
  min-width:0!important;
- min-height:36px!important;
- height:36px!important;
- padding:0 4px 0 14px!important;
- border:1px solid color-mix(in srgb,var(--chip) 42%,rgba(150,190,230,.2))!important;
+ min-height:44px!important;
+ height:44px!important;
+ padding:0 18px 0 20px!important;
+ border:0!important;
  border-radius:999px!important;
- background:color-mix(in srgb,var(--chip) 14%,rgba(12,36,62,.78))!important;
- box-shadow:none!important;
- color:#eaf3ff!important;
- font-size:13px!important;
+ background:var(--chip)!important;
+ box-shadow:0 8px 20px -10px var(--chip)!important;
+ color:#fff!important;
+ font-size:15px!important;
  font-weight:700!important;
  line-height:1!important;
- letter-spacing:-.005em!important;
+ letter-spacing:-.01em!important;
  white-space:nowrap!important;
 }
 .qdRoundJump .qdAdvanceRound[data-live="true"]{--chip:#ff2d48}
 .qdRoundJump .qdAdvanceRound .qdAdvanceRoundLabel{
- font-size:13px!important;
+ font-size:15px!important;
  font-weight:700!important;
  line-height:1!important;
  white-space:nowrap!important;
 }
+.qdRoundJump .qdAdvanceRound .qdAdvanceRoundDot{
+ width:8px!important;
+ height:8px!important;
+ flex:none!important;
+ border-radius:50%!important;
+ background:#fff!important;
+ box-shadow:0 0 0 3px rgba(255,255,255,.3)!important;
+}
 .qdRoundJump .qdAdvanceRound .qdLaunchArrow{
  display:inline-grid!important;
  place-items:center!important;
- box-sizing:border-box!important;
- width:28px!important;
- height:28px!important;
- min-width:28px!important;
- flex:0 0 28px!important;
+ width:auto!important;
+ height:auto!important;
+ min-width:0!important;
+ flex:none!important;
  padding:0!important;
- border-radius:50%!important;
- background:var(--chip)!important;
+ border-radius:0!important;
+ background:none!important;
  color:#fff!important;
  font-size:0!important;
  -webkit-text-stroke:0!important;
 }
-.qdRoundJump .qdAdvanceRound .qdLaunchArrow svg{display:block;width:16px;height:16px;overflow:visible}
+.qdRoundJump .qdAdvanceRound .qdLaunchArrow svg{display:block;width:18px;height:18px;overflow:visible}
+@media(hover:hover) and (pointer:fine){.qdRoundJump .qdAdvanceRound:hover:not(:disabled){filter:brightness(1.08)}}
 .qdRoundJump .qdAdvanceRound:disabled{opacity:.72!important}
-html[data-theme="light"] .qdRoundJump .qdAdvanceRound{
- background:color-mix(in srgb,var(--chip) 9%,#fff)!important;
- border-color:color-mix(in srgb,var(--chip) 40%,#fff)!important;
- color:#164a8c!important;
-}
-html[data-theme="light"] .qdRoundJump .qdAdvanceRound[data-live="true"]{color:#9b0f29!important}
-html[data-theme="light"] .qdRoundJump .qdAdvanceRound .qdLaunchArrow{background:var(--chip)!important;color:#fff!important}
+html[data-theme="light"] .qdRoundJump .qdAdvanceRound{background:var(--chip)!important;border:0!important;color:#fff!important;box-shadow:0 8px 18px -10px var(--chip)!important}
+html[data-theme="light"] .qdRoundJump .qdAdvanceRound .qdLaunchArrow{background:none!important;color:#fff!important}
 .pushPrompt .pushOpenChrome{display:grid;place-items:center;width:100%;min-height:48px;border-radius:15px;font-weight:800;background:#eef5f8;color:#10283a;text-decoration:none}
 a.pushTestButton.pushOpenChrome{display:inline-flex;align-items:center;justify-content:center;text-decoration:none}
