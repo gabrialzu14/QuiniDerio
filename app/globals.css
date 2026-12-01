@@ -5973,12 +5973,6 @@ html body .matchCard .oneXtwo button.active.pickX{
 }
 
 /* Splash: remove circular ambient ornaments, use a restrained horizontal scan. */
-.qdLaunch::before,.qdLaunch::after,.qdLaunchEmblem::before,.qdLaunchEmblem::after,.qdLaunchEmblem>i{display:none!important;content:none!important;animation:none!important}
-.qdLaunchEmblem{position:relative;z-index:2}
-.qdLaunchScan{position:relative;width:min(180px,55vw);height:2px;overflow:hidden;margin:20px auto 10px;background:rgba(116,167,229,.18);border-radius:2px}
-.qdLaunchScan::after{content:"";position:absolute;inset:0;width:38%;background:linear-gradient(90deg,transparent,#398fe9,#d83a50,transparent);animation:qdScan 1.5s ease-in-out infinite}
-@keyframes qdScan{0%{transform:translateX(-120%)}100%{transform:translateX(370%)}}
-@media(prefers-reduced-motion:reduce){.qdLaunchScan::after{animation:none;width:100%}}
 
 /* Jornada fixtures: classic J2 compact row layout, balanced on both sides. */
 .qdFixture{grid-template-columns:minmax(0,1fr) 88px minmax(0,1fr)!important;column-gap:8px!important}

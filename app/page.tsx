@@ -42,7 +42,7 @@ import useRoundInPlay from "./components/useRoundInPlay";
 import useRoundStarted from "./components/useRoundStarted";
 import useBackDismiss from "./components/useBackDismiss";
 import HomeSummary,{type RankingDestination} from "./components/HomeSummary";
-import AppSplash from "./components/AppSplash";
+import AppSplash,{SPLASH_CREST,releaseSplash} from "./components/AppSplash";
 import DataLoading from "./components/DataLoading";
 import VoteTrend from "./components/VoteTrend";
 import PlayerRoundSheet from "./components/PlayerRoundSheet";
@@ -117,10 +117,10 @@ function HomeContent(){
    .catch(()=>{/* Retry on the next visit; do not interrupt navigation. */});
  },[]);
 
- useEffect(()=>{const t=window.setTimeout(()=>setSplashMinElapsed(true),450);return()=>window.clearTimeout(t)},[]);
+ useEffect(()=>{const t=window.setTimeout(()=>setSplashMinElapsed(true),650);return()=>window.clearTimeout(t)},[]);
  useEffect(()=>{const {data:{subscription}}=supabase.auth.onAuthStateChange((event)=>{if(event==="PASSWORD_RECOVERY"){setRecovering(true);setProfileStatus("")}});return()=>subscription.unsubscribe()},[]);
  useEffect(()=>{let disposed=false;
- const critical=[asset("branding/EscudoCarga.png")];
+ const critical=[SPLASH_CREST];
  const loadImage=(src:string,high=false)=>new Promise<void>(resolve=>{const im=new Image();if(high)im.fetchPriority="high";im.decoding="async";im.onload=()=>resolve();im.onerror=()=>resolve();im.src=src;if(im.complete)resolve()});
  Promise.race([Promise.all(critical.map(src=>loadImage(src,true))),new Promise<void>(resolve=>window.setTimeout(resolve,3500))]).then(()=>{if(!disposed){setAssetsReady(true);setImagesReady(true)}});
  const saved=localStorage.getItem("quiniderio-player");if(saved){try{const x=JSON.parse(saved);if(x.name){setName(x.name);setDinio(x.dinio||"");if(x.season&&typeof x.season==="object"){const ls=normalizeCoachPredictions(x.season);setSeason({...empty,...ls,positions:ls.positions&&typeof ls.positions==="object"?ls.positions:{}})}setStep(x.completed?"home":(x.onboardingStep==="surprise"?"surprise":"season"))}}catch{}}
@@ -142,7 +142,7 @@ function HomeContent(){
  },[activeRound]);
  const [savedRounds,setSavedRounds]=useState<Record<number,boolean>>({}); const [refreshVersion,setRefreshVersion]=useState(0);
  useEffect(()=>{if(tab!=="clasificacion")setRankingDestination(null)},[tab]);
- useEffect(()=>{if(!imagesReady||!hydrated||!splashMinElapsed)return;document.body.classList.add("qd-entering");setShowSplash(false);const t=window.setTimeout(()=>document.body.classList.remove("qd-entering"),650);return()=>window.clearTimeout(t)},[imagesReady,hydrated,splashMinElapsed]);
+ useEffect(()=>{if(!imagesReady||!hydrated||!splashMinElapsed)return;document.body.classList.add("qd-entering");releaseSplash();setShowSplash(false);const t=window.setTimeout(()=>document.body.classList.remove("qd-entering"),650);return()=>window.clearTimeout(t)},[imagesReady,hydrated,splashMinElapsed]);
  const refreshData=useCallback(async():Promise<boolean>=>{
   setDataLoading(true);
   const controller=new AbortController();
