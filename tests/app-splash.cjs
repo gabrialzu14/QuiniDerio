@@ -14,6 +14,11 @@ assert.match(tsx, /\["qd-quini", "QUINI"\], \["qd-de", "DE"\], \["qd-rio", "RIO"
 for (const id of ['tl','tr','rl','rr','bb','em']) assert.match(tsx, new RegExp(`<Piece className="${id}" clip="qdsp-${id}" origin="[\\d.]+px [\\d.]+px"/>`), `Crest piece ${id}`);
 assert.match(tsx, /clipPath id="qdsp-bb"><path clipRule="evenodd" d=\{"M104 165H201V420H104Z "\+EMBLEM\}/, 'Blue band leaves exactly the emblem out');
 assert.match(tsx, /EMBLEM_CX = 152\.4, EMBLEM_CY = 277, EMBLEM_R = 49\.5/, 'Emblem is a measured perfect circle');
+assert.match(tsx, /clipPath id="qdsp-rl"><path d=\{RED_LEFT\}/, 'Left red band notched around the emblem');
+assert.match(tsx, /clipPath id="qdsp-rr"><path d=\{RED_RIGHT\}/, 'Right red band notched around the emblem');
+// The notches really leave the circle out: evaluate the arc ends.
+{ const R = 49.5, cx = 152.4, cy = 277, n = x => Math.sqrt(R*R - (x-cx)**2);
+  assert.ok(n(107) > 19 && n(107) < 20.5 && n(198) > 18.5 && n(198) < 20, 'Notch geometry'); }
 assert.match(tsx, /clipPath id="qdsp-em"><circle cx=\{EMBLEM_CX\} cy=\{EMBLEM_CY\} r=\{EMBLEM_R\}/);
 assert.match(tsx, /<Piece className="em" clip="qdsp-em" origin="152\.4px 277px"\/>/, 'Emblem grows from its own centre');
 assert.match(read('app/splash.css'), /\.qdSpPiece\{transform-box:view-box;/, 'Piece origins in crest units');

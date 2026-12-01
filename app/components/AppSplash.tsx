@@ -15,6 +15,10 @@ const LETTER_DELAYS = [0, .04, .08, .11, .14, .17, .2, .23, .25, .27];
 /* El emblema es un círculo perfecto (centro 152,4 · 277, radio 49,5): cubre todo el blanco y cae sobre su aro negro. */
 const EMBLEM_CX = 152.4, EMBLEM_CY = 277, EMBLEM_R = 49.5;
 const EMBLEM = `M${EMBLEM_CX - EMBLEM_R} ${EMBLEM_CY}a${EMBLEM_R} ${EMBLEM_R} 0 1 0 ${EMBLEM_R * 2} 0a${EMBLEM_R} ${EMBLEM_R} 0 1 0 ${-EMBLEM_R * 2} 0Z`;
+/* Franjas rojas con una muesca en arco donde el emblema invade su línea negra (rectángulo menos círculo). */
+const notchY = (x:number) => Math.sqrt(EMBLEM_R ** 2 - (x - EMBLEM_CX) ** 2);
+const RED_LEFT = `M0 165H107V${(EMBLEM_CY - notchY(107)).toFixed(2)}A${EMBLEM_R} ${EMBLEM_R} 0 0 0 107 ${(EMBLEM_CY + notchY(107)).toFixed(2)}V420H0Z`;
+const RED_RIGHT = `M198 165H306V420H198V${(EMBLEM_CY + notchY(198)).toFixed(2)}A${EMBLEM_R} ${EMBLEM_R} 0 0 0 198 ${(EMBLEM_CY - notchY(198)).toFixed(2)}Z`;
 const OUTLINE_LEFT = "M155 6 L150 6 L144 9 L141 9 L134 12 L131 12 L122 15 L118 15 L117 16 L113 16 L107 18 L102 18 L101 19 L85 20 L84 21 L48 22 L47 21 L25 20 L24 19 L18 19 L17 18 L12 18 L6 16 L6 282 L7 283 L9 296 L13 308 L21 325 L27 335 L40 352 L53 365 L68 377 L85 388 L107 399 L140 411 L143 411 L151 414";
 const OUTLINE_RIGHT = "M155 6 L168 11 L187 15 L188 16 L204 18 L205 19 L212 19 L213 20 L221 20 L222 21 L258 22 L259 21 L272 21 L273 20 L281 20 L282 19 L300 17 L300 278 L299 279 L298 291 L293 307 L284 326 L269 348 L258 360 L248 369 L219 389 L189 403 L155 414 L151 414";
 
@@ -30,11 +34,12 @@ export default function AppSplash({ready}:{ready:boolean}){
       <svg className="qdSplashCrest" viewBox="0 0 306 420" width="150" height="206" role="img" aria-label="Escudo del CD Derio">
         <defs>
           <linearGradient id="qdsp-grad" x1="0" y1="0" x2="0" y2="1"><stop stopColor="#338de0"/><stop offset="1" stopColor="#ef334f"/></linearGradient>
-          {/* Recortes medidos sobre el escudo: cada corte pasa por el centro de una línea negra, así no se ven juntas */}
+          {/* Recortes medidos sobre el escudo: cada corte pasa por el centro de una línea negra, así no se ven juntas.
+              Las tres piezas de abajo dejan fuera el círculo del emblema: el hueco queda limpio, sin restos blancos. */}
           <clipPath id="qdsp-tl"><rect x="0" y="0" width="153" height="166"/></clipPath>
           <clipPath id="qdsp-tr"><rect x="152" y="0" width="154" height="166"/></clipPath>
-          <clipPath id="qdsp-rl"><rect x="0" y="165" width="107" height="255"/></clipPath>
-          <clipPath id="qdsp-rr"><rect x="198" y="165" width="108" height="255"/></clipPath>
+          <clipPath id="qdsp-rl"><path d={RED_LEFT}/></clipPath>
+          <clipPath id="qdsp-rr"><path d={RED_RIGHT}/></clipPath>
           <clipPath id="qdsp-bb"><path clipRule="evenodd" d={"M104 165H201V420H104Z "+EMBLEM}/></clipPath>
           <clipPath id="qdsp-em"><circle cx={EMBLEM_CX} cy={EMBLEM_CY} r={EMBLEM_R}/></clipPath>
         </defs>
