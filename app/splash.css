@@ -1,92 +1,85 @@
-/* Pantalla de carga inicial (AppSplash).
-   Coreografía de entrada, una sola vez por apertura de la app:
-     0 ms    escudo (protagonista): aparece, sube 12 px y pasa de 0,92 a 1 · 720 ms
-     120 ms  halo rojo/azul detrás del escudo (decoración, solo opacidad) y luego gira despacio
-     200 ms  QUINI · 250 ms DE · 285 ms RIO: suben desde una máscara (huecos decrecientes)
-     380 ms  lema (apoyo): solo 6 px y opacidad
-     650 ms  destello que cruza el escudo una vez
-     900 ms  barra de carga: solo aparece si la carga tarda (las cargas rápidas no la ven)
+/* Pantalla de carga inicial (AppSplash) · diseño «Ensamblaje».
+   Coreografía (una vez por apertura de la app):
+     0,05 s  se dibuja el contorno del escudo (degradado rojo → azul) · 0,8 s
+     0,55 s  paneles superiores (iglesia, árbol) · 0,80 s franjas rojas · 0,95 s franja azul
+             cada pieza: aparece y pasa de 0,86 a 1 · 0,5 s ease-out
+     1,20 s  emblema central con un pequeño rebote y una onda que se abre
+     1,45 s  QUINIDERIO: cada letra sube desde una máscara (huecos decrecientes)
+     1,75 s  el escudo completo sustituye a las piezas (sin juntas visibles) y el contorno se va
+     2,00 s  lema
+     2,60 s  barra de carga: solo si la app aún no está lista
    Salida: la copia `.is-leaving` se desvanece mientras la app entra debajo (body.qd-entering). */
 .qdLaunch.qdSplash{
  --sp-ease-out:cubic-bezier(.23,1,.32,1);
+ --sp-ease-in-out:cubic-bezier(.77,0,.175,1);
+ --sp-snap:cubic-bezier(.34,1.32,.64,1);
  --sp-bg-1:#10386d;--sp-bg-2:#0a2855;--sp-bg-3:#061a3b;
  --sp-red:#ef334f;--sp-blue:#338de0;
- --sp-text:#fff;--sp-muted:#8fa3bd;--sp-track:rgba(143,163,189,.2);
+ --sp-text:#fff;--sp-muted:#8fa3bd;--sp-track:rgba(143,163,189,.2);--sp-wave:#fff;
  position:fixed;inset:0;z-index:100000;
  display:flex;flex-direction:column;align-items:center;justify-content:center;
  min-height:100dvh;margin:0;padding:24px;box-sizing:border-box;overflow:hidden;
- background:radial-gradient(120% 72% at 50% 42%,var(--sp-bg-1),var(--sp-bg-2) 45%,var(--sp-bg-3));
+ background:radial-gradient(120% 72% at 50% 40%,var(--sp-bg-1),var(--sp-bg-2) 45%,var(--sp-bg-3));
  color:var(--sp-text);
  -webkit-user-select:none;user-select:none;
 }
 html[data-theme="light"] .qdLaunch.qdSplash{
  --sp-bg-1:#ffffff;--sp-bg-2:#f3f7fb;--sp-bg-3:#e6eef7;
- --sp-text:#152e46;--sp-muted:#5d7189;--sp-track:rgba(21,46,70,.1);
+ --sp-text:#152e46;--sp-muted:#5d7189;--sp-track:rgba(21,46,70,.1);--sp-wave:#152e46;
 }
-
-/* Manchas de color de fondo (como el icono de arranque): solo deriva lenta con transform */
-.qdSplashGlow{position:absolute;inset:0;pointer-events:none}
-.qdSplashGlow i{position:absolute;width:min(130vw,620px);aspect-ratio:1;border-radius:50%;filter:blur(60px);opacity:0;animation:qdSpFade 1.2s ease-out .1s both,qdSpDrift 14s ease-in-out 1.3s infinite alternate}
-.qdSplashGlow i:first-child{left:-45%;top:52%;background:rgba(178,31,61,.32)}
-.qdSplashGlow i:last-child{right:-48%;top:18%;background:rgba(18,105,176,.36);animation-delay:.1s,1.3s;animation-direction:normal,alternate-reverse}
-html[data-theme="light"] .qdSplashGlow i:first-child{background:rgba(239,51,79,.16)}
-html[data-theme="light"] .qdSplashGlow i:last-child{background:rgba(51,141,224,.18)}
-
 .qdSplashStage{position:relative;display:flex;flex-direction:column;align-items:center}
 
-/* Escudo */
-.qdSplashCrest{position:relative;width:112px;aspect-ratio:306/420;margin-bottom:30px;animation:qdSpCrestIn .72s var(--sp-ease-out) both}
-.qdSplashCrest img{position:relative;z-index:1;display:block;width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 16px 26px rgba(0,0,0,.35))}
-html[data-theme="light"] .qdSplashCrest img{filter:drop-shadow(0 14px 22px rgba(21,46,70,.18))}
-.qdSplashHalo{position:absolute;inset:-26px -34px;border-radius:50%;background:conic-gradient(from 200deg,var(--sp-red),#b21f3d,var(--sp-blue),#1269b0,var(--sp-red));filter:blur(28px);opacity:0;animation:qdSpHalo .9s ease-out .12s both,qdSpSpin 9s linear 1s infinite}
-html[data-theme="light"] .qdSplashHalo{filter:blur(32px)}
-/* Destello: una franja de luz recortada con la forma del escudo */
-.qdSplashShine{position:absolute;inset:0;z-index:2;overflow:hidden;pointer-events:none;
- -webkit-mask:url("/splash-crest.webp") center/contain no-repeat;mask:url("/splash-crest.webp") center/contain no-repeat}
-.qdSplashShine::before{content:"";position:absolute;top:-10%;bottom:-10%;left:0;width:55%;background:linear-gradient(100deg,transparent 20%,rgba(255,255,255,.55) 50%,transparent 80%);transform:translateX(-140%) skewX(-12deg);animation:qdSpShine .9s cubic-bezier(.77,0,.175,1) .65s both}
+/* Escudo por partes */
+.qdSplashCrest{display:block;width:150px;height:auto;overflow:visible}
+.qdSpOutline{fill:none;stroke:url(#qdsp-grad);stroke-width:3;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1;stroke-dashoffset:1;
+ animation:qdSpDraw .8s var(--sp-ease-in-out) .05s both,qdSpGone .4s ease-out 1.6s both}
+.qdSpPiece{transform-box:fill-box;transform-origin:center;opacity:0;animation:qdSpPiece .5s var(--sp-ease-out) both}
+.qdSpPiece.tl{animation-delay:.55s}
+.qdSpPiece.tr{animation-delay:.67s}
+.qdSpPiece.rl{animation-delay:.8s}
+.qdSpPiece.rr{animation-delay:.88s}
+.qdSpPiece.bb{animation-delay:.95s}
+.qdSpPiece.em{animation:qdSpPop .55s var(--sp-snap) 1.2s both}
+.qdSpWave{fill:none;stroke:var(--sp-wave);stroke-width:2;opacity:0;transform-box:fill-box;transform-origin:center;animation:qdSpWave .7s var(--sp-ease-out) 1.35s forwards}
+.qdSpFull{opacity:0;animation:qdSpFade .25s ease-out 1.75s both}
 
-/* Marca: cada parte sube desde una máscara */
-.qdSplashWordmark{display:flex;font-size:38px!important;letter-spacing:-.055em!important;line-height:1.02!important}
-.qdSplashWordmark>span{display:block;overflow:hidden;padding:0 .02em .06em}
-.qdSplashWordmark>span>span{display:block;animation:qdSpRise .62s var(--sp-ease-out) both}
-.qdSplashWordmark>.qd-quini>span{animation-delay:.2s}
-.qdSplashWordmark>.qd-de>span{animation-delay:.25s}
-.qdSplashWordmark>.qd-rio>span{animation-delay:.285s}
+/* QUINIDERIO letra a letra */
+.qdSplashWordmark{display:flex;margin-top:30px;overflow:hidden;padding:0 .04em 4px;font-size:40px!important;letter-spacing:-.055em!important;line-height:1.05!important}
+.qdSplashWordmark>span{display:inline-block}
+.qdSplashWordmark i{display:inline-block;font-style:normal;transform:translateY(110%);animation:qdSpRise .55s var(--sp-ease-out) both}
 html[data-theme="light"] body.qdModern .qdSplashWordmark .qd-quini{color:var(--sp-text)!important}
-.qdSplashTagline{margin-top:12px;font-size:11px;font-weight:700;letter-spacing:.24em;text-transform:uppercase;color:var(--sp-muted);animation:qdSpLift .5s var(--sp-ease-out) .38s both}
+.qdSplashTagline{margin-top:12px;font-size:11px;font-weight:700;letter-spacing:.24em;text-transform:uppercase;color:var(--sp-muted);opacity:0;animation:qdSpFade .5s ease-out 2s both}
 
 /* Carga: aparece tarde a propósito */
-.qdSplashLoader{position:absolute;left:0;right:0;bottom:max(56px,calc(env(safe-area-inset-bottom) + 40px));display:flex;flex-direction:column;align-items:center;gap:12px;animation:qdSpFade .4s ease-out .9s both}
+.qdSplashLoader{position:absolute;left:0;right:0;bottom:max(56px,calc(env(safe-area-inset-bottom) + 40px));display:flex;flex-direction:column;align-items:center;gap:12px;opacity:0;animation:qdSpFade .4s ease-out 2.6s both}
 .qdSplashTrack{position:relative;width:120px;height:3px;border-radius:3px;background:var(--sp-track);overflow:hidden}
-.qdSplashTrack i{position:absolute;inset:0;width:40%;border-radius:3px;background:linear-gradient(90deg,var(--sp-red),var(--sp-blue));animation:qdSpSweep 1.25s cubic-bezier(.77,0,.175,1) infinite}
-.qdSplashLoader small{font-size:12px;font-weight:600;color:var(--sp-muted);opacity:0;animation:qdSpFade .4s ease-out 1.8s both}
+.qdSplashTrack i{position:absolute;inset:0;width:40%;border-radius:3px;background:linear-gradient(90deg,var(--sp-red),var(--sp-blue));animation:qdSpSweep 1.25s var(--sp-ease-in-out) infinite}
+.qdSplashLoader small{font-size:12px;font-weight:600;color:var(--sp-muted);opacity:0;animation:qdSpFade .4s ease-out 3.4s both}
 
 /* Salida */
 .qdLaunch.qdSplash.is-leaving{pointer-events:none;animation:qdSpOut .42s var(--sp-ease-out) both}
 .qdLaunch.qdSplash.is-leaving .qdSplashStage{animation:qdSpStageOut .42s var(--sp-ease-out) both}
 
-@keyframes qdSpCrestIn{from{opacity:0;transform:translateY(12px) scale(.92)}}
-@keyframes qdSpHalo{from{opacity:0}to{opacity:.55}}
-@keyframes qdSpSpin{to{transform:rotate(1turn)}}
-@keyframes qdSpShine{to{transform:translateX(260%) skewX(-12deg)}}
-@keyframes qdSpRise{from{transform:translateY(105%)}}
-@keyframes qdSpLift{from{opacity:0;transform:translateY(6px)}}
+@keyframes qdSpDraw{to{stroke-dashoffset:0}}
+@keyframes qdSpGone{to{opacity:0}}
+@keyframes qdSpPiece{from{opacity:0;transform:scale(.86)}to{opacity:1;transform:none}}
+@keyframes qdSpPop{from{opacity:0;transform:scale(.4)}to{opacity:1;transform:none}}
+@keyframes qdSpWave{0%{opacity:.8;transform:scale(1)}100%{opacity:0;transform:scale(2.4)}}
+@keyframes qdSpRise{to{transform:none}}
 @keyframes qdSpFade{from{opacity:0}to{opacity:1}}
-@keyframes qdSpDrift{to{transform:translate3d(6%,-5%,0) scale(1.08)}}
 @keyframes qdSpSweep{from{transform:translateX(-105%)}to{transform:translateX(255%)}}
 @keyframes qdSpOut{to{opacity:0}}
 @keyframes qdSpStageOut{to{transform:scale(1.04)}}
 
-/* Movimiento reducido: sin desplazamientos, giros ni destello; solo fundidos */
+/* Movimiento reducido: sin dibujo, escalas ni subidas; el escudo y la marca solo aparecen con un fundido */
 @media (prefers-reduced-motion:reduce){
- .qdSplashCrest,.qdSplashTagline{animation:qdSpFade .3s ease-out both!important}
- .qdSplashWordmark>span>span{animation:qdSpFade .3s ease-out both!important}
- .qdSplashHalo{animation:qdSpHalo .3s ease-out both!important}
- .qdSplashGlow i{animation:qdSpFade .3s ease-out both!important}
- .qdSplashShine{display:none}
+ .qdSpOutline,.qdSpPiece,.qdSpWave{display:none}
+ .qdSpFull{animation:qdSpFade .3s ease-out both!important}
+ .qdSplashWordmark i{transform:none;animation:qdSpFade .3s ease-out .15s both!important}
+ .qdSplashTagline{animation:qdSpFade .3s ease-out .3s both!important}
  .qdSplashTrack i{animation:none!important;width:100%;opacity:.6}
- .qdSplashLoader{animation:qdSpFade .3s ease-out .9s both!important}
- .qdSplashLoader small{animation:qdSpFade .3s ease-out 1.8s both!important}
+ .qdSplashLoader{animation:qdSpFade .3s ease-out 2.6s both!important}
+ .qdSplashLoader small{animation:qdSpFade .3s ease-out 3.4s both!important}
  .qdLaunch.qdSplash.is-leaving{animation:qdSpOut .25s ease-out both!important}
  .qdLaunch.qdSplash.is-leaving .qdSplashStage{animation:none!important}
 }

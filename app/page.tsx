@@ -42,7 +42,7 @@ import useRoundInPlay from "./components/useRoundInPlay";
 import useRoundStarted from "./components/useRoundStarted";
 import useBackDismiss from "./components/useBackDismiss";
 import HomeSummary,{type RankingDestination} from "./components/HomeSummary";
-import AppSplash,{SPLASH_CREST,releaseSplash} from "./components/AppSplash";
+import AppSplash,{SPLASH_CREST,SPLASH_MIN_MS,releaseSplash} from "./components/AppSplash";
 import DataLoading from "./components/DataLoading";
 import VoteTrend from "./components/VoteTrend";
 import PlayerRoundSheet from "./components/PlayerRoundSheet";
@@ -117,7 +117,7 @@ function HomeContent(){
    .catch(()=>{/* Retry on the next visit; do not interrupt navigation. */});
  },[]);
 
- useEffect(()=>{const t=window.setTimeout(()=>setSplashMinElapsed(true),650);return()=>window.clearTimeout(t)},[]);
+ useEffect(()=>{const total=window.matchMedia("(prefers-reduced-motion: reduce)").matches?700:SPLASH_MIN_MS;const t=window.setTimeout(()=>setSplashMinElapsed(true),Math.max(0,total-performance.now()));return()=>window.clearTimeout(t)},[]);
  useEffect(()=>{const {data:{subscription}}=supabase.auth.onAuthStateChange((event)=>{if(event==="PASSWORD_RECOVERY"){setRecovering(true);setProfileStatus("")}});return()=>subscription.unsubscribe()},[]);
  useEffect(()=>{let disposed=false;
  const critical=[SPLASH_CREST];
