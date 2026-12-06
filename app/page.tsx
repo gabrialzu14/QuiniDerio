@@ -414,6 +414,8 @@ function DinioImage(){const [failed,setFailed]=useState(false);return failed?<di
 function QuiniCover(){return <section className="quiniCover uploadedCover mobileCover" aria-label="QuiniDerio"><img src={asset("branding/ImagenPortada.png?v=202609281640")} alt="QuiniDerio · CD Derio"/></section>}
 function CoachesPanel(){return <section className="coachesPanel"><div className="coachesIntro"><ClubCrest src="/api/assets/Escudos/cd_derio.png" name="CD Derio"/><div><p className="eyebrow">CD DERIO</p><h2>El equipo</h2><small>Entrenadores de la temporada</small></div></div><div className="coachGrid">{teamData.map(t=><article key={t.name}><div className="coachAvatar"><img src={t.photo} alt={`Entrenador ${t.coach}`} /></div><b>{t.coach}</b><small>{t.name}</small></article>)}</div></section>}
 function ClubCrest({src,name,normalized=false}:{src?:string,name:string,normalized?:boolean}){const iturrigorri=/iturrigorri/i.test(name)||/Iturrigorri\.png/i.test(src||"");const normalizedSrc=normalized&&src?.startsWith("/api/assets/Escudos/")?src+(src.includes("?")?"&":"?")+"normalize=1&rev=20261013a":src;return normalizedSrc?<span className={"crestBox "+(iturrigorri?"crestIturrigorri":"")+(normalized?" crestNormalized":"")}><img src={normalizedSrc} alt={`Escudo de ${name}`} loading="eager" decoding="async"/></span>:<i aria-hidden="true">?</i>}
+/** Last loaded rivals' predictions per round, kept while the app is open. */
+const predictionsCache=new Map<string,{seasons:Array<{user_id:string,username:string,season:Season,dinio:string,profile_pic:string}>,picks:Array<{user_id:string,team:string,pick:string}>,results:Array<{team:string,home_score:number|null,away_score:number|null,status:string}>}>();
 function MyPredictions({picks,round,dinio,season,onEdit,onRequireLogin}:{picks:Record<string,string>,round:number,dinio:string,season:Season,onEdit:()=>void,onRequireLogin:()=>void}){
  const quizFixtures=useFixtures();
  const activeRound=useActiveRound(); const roundLive=useRoundInPlay(activeRound);
@@ -426,10 +428,12 @@ function MyPredictions({picks,round,dinio,season,onEdit,onRequireLogin}:{picks:R
  enabledRounds.add(activeRound);
  const availableRounds=Array.from({length:Math.max(18,activeRound+8,...enabledRounds)},(_,i)=>i+1);
  const selectedRound=typeof selectedScope==="number"&&enabledRounds.has(selectedScope)?selectedScope:activeRound;
- const [rivalSeasons,setRivalSeasons]=useState<Array<{user_id:string,username:string,season:Season,dinio:string,profile_pic:string}>>([]);
- const [rivalPicks,setRivalPicks]=useState<Array<{user_id:string,team:string,pick:string}>>([]);
- const [rivalResults,setRivalResults]=useState<Array<{team:string,home_score:number|null,away_score:number|null,status:string}>>([]);
- const [rivalsLoading,setRivalsLoading]=useState(false);
+ const cacheKey=selectedScope+":"+selectedRound;
+ // Coming back to this tab shows the last data at once and refreshes it quietly.
+ const [rivalSeasons,setRivalSeasons]=useState<Array<{user_id:string,username:string,season:Season,dinio:string,profile_pic:string}>>(()=>predictionsCache.get(cacheKey)?.seasons||[]);
+ const [rivalPicks,setRivalPicks]=useState<Array<{user_id:string,team:string,pick:string}>>(()=>predictionsCache.get(cacheKey)?.picks||[]);
+ const [rivalResults,setRivalResults]=useState<Array<{team:string,home_score:number|null,away_score:number|null,status:string}>>(()=>predictionsCache.get(cacheKey)?.results||[]);
+ const [rivalsLoading,setRivalsLoading]=useState(()=>!predictionsCache.has(cacheKey));
  const [rivalsError,setRivalsError]=useState(false);
  const [sessionRequired,setSessionRequired]=useState(false);
  const [rivalsRefresh,setRivalsRefresh]=useState(0);
@@ -464,7 +468,9 @@ function MyPredictions({picks,round,dinio,season,onEdit,onRequireLogin}:{picks:R
   const resume=()=>void refreshResults();
   if(channel){window.addEventListener("focus",resume);window.addEventListener("online",resume);document.addEventListener("visibilitychange",resume)}
   const poll=channel?window.setInterval(()=>{if(initialResultsReady&&navigator.onLine&&roundNeedsRefresh(quizFixtures[selectedRound]||{},watchRows))void refreshResults()},30000):null;
-  setRivalsLoading(true);setRivalsError(false);setRivalPicks([]);setRivalResults([]);
+  const cached=predictionsCache.get(cacheKey);
+  if(cached){setRivalSeasons(cached.seasons);setRivalPicks(cached.picks);setRivalResults(cached.results);setRivalsLoading(false);setRivalsError(false)}
+  else{setRivalsLoading(true);setRivalsError(false);setRivalPicks([]);setRivalResults([])}
   void(async()=>{try{
    // La consulta de perfiles públicos no debe fallar porque haya caducado
    // la sesión local. Supabase RLS sigue protegiendo los pronósticos privados.
@@ -481,14 +487,17 @@ function MyPredictions({picks,round,dinio,season,onEdit,onRequireLogin}:{picks:R
    ]);
    if(controller.signal.aborted)return;
    if(profiles.error||predictions.error||results.error){console.error("Error consultando pronósticos",{profiles:profiles.error,predictions:predictions.error,results:results.error});throw new Error("load")}
-   setRivalSeasons(((profiles.data||[]) as any[]).filter(x=>!user||x.user_id!==user.id).map(x=>({...x,profile_pic:x.has_profile_pic?publicAvatar(x.user_id):""})));
-   setRivalPicks((predictions.data||[]) as any);
+   const seasons=((profiles.data||[]) as any[]).filter(x=>!user||x.user_id!==user.id).map(x=>({...x,profile_pic:x.has_profile_pic?publicAvatar(x.user_id):""}));
+   const picks=(predictions.data||[]) as any;
+   setRivalSeasons(seasons);setRivalPicks(picks);
    initialResultsReady=true;
    if(id===request){watchRows=merge((results.data||[]) as Result[],since);setRivalResults(watchRows)}
+   predictionsCache.set(cacheKey,{seasons,picks,results:watchRows});
   }catch{if(!controller.signal.aborted)setRivalsError(true)}
   finally{if(!controller.signal.aborted)setRivalsLoading(false)}})();
   return()=>{controller.abort();if(poll!==null)window.clearInterval(poll);window.removeEventListener("focus",resume);window.removeEventListener("online",resume);document.removeEventListener("visibilitychange",resume);if(channel)void supabase.removeChannel(channel)};
  },[selectedScope,selectedRound,rivalsRefresh]);
+ useEffect(()=>{const entry=predictionsCache.get(cacheKey);if(entry)entry.results=rivalResults},[rivalResults,cacheKey]);
 
  const playableTeams=teams.filter(team=>quizFixtures[selectedRound]?.[team]?.status!=="rest");
  const roundKickoffs=playableTeams.map(team=>{const game=quizFixtures[selectedRound]?.[team];if(!game?.date||!game?.time)return null;const [d,m,y]=game.date.split("/").map(Number);const [h,min]=game.time.split(":").map(Number);if(!d||!m||!y||Number.isNaN(h)||Number.isNaN(min))return null;return new Date(y,m-1,d,h,min).getTime()}).filter((v):v is number=>v!==null);
@@ -558,25 +567,29 @@ function quiniRoundOpeningKey(fixtures:Record<string,Partial<Fixture>>):number|n
  thursday.setUTCDate(thursday.getUTCDate()-(thursday.getUTCDay()+3)%7);
  return (((thursday.getUTCFullYear()*100+thursday.getUTCMonth()+1)*100+thursday.getUTCDate())*100+21)*100;
 }
+type RankingCache={board:Array<{user_id:string,username:string,hits:number}>,pot:Array<{user_id:string,username:string,pot_euros:number}>,profiles:Record<string,{username:string,profile_pic:string}>,finishedCounts:Record<number,number>,roundScores:Array<{user_id:string,round:number,hits:number,picks_count:number}>,roundMatchStatuses:Array<{round:number,status:string}>,availableRounds:number[],currentUserId:string};
+/** Last loaded ranking, kept while the app is open so switching tabs never blinks a skeleton. */
+let rankingCache:RankingCache|null=null;
 function Ranking({destination}:{destination:RankingDestination|null}){
  const quizFixtures=useFixtures();
  const activeRound=useActiveRound(); const roundLive=useRoundInPlay(activeRound);
- const[board,setBoard]=useState<Array<{user_id:string,username:string,hits:number}>>([]);
- const[pot,setPot]=useState<Array<{user_id:string,username:string,pot_euros:number}>>([]);
- const[profiles,setProfiles]=useState<Record<string,{username:string,profile_pic:string}>>({});
+ const cache=rankingCache;
+ const[board,setBoard]=useState<Array<{user_id:string,username:string,hits:number}>>(cache?.board||[]);
+ const[pot,setPot]=useState<Array<{user_id:string,username:string,pot_euros:number}>>(cache?.pot||[]);
+ const[profiles,setProfiles]=useState<Record<string,{username:string,profile_pic:string}>>(cache?.profiles||{});
  const[view,setView]=useState<"hits"|"pot">(destination==="pot"?"pot":"hits");
  // Until the round starts the tab opens General; once it starts (and until the next one is published) it opens that round. Links to "my position" or the pot open General.
  const roundStarted=useRoundStarted(activeRound);
  const[rankingScope,selectRankingScope]=useRoundScope(activeRound,destination?"all":undefined,roundStarted?activeRound:"all");
  const rankingRound=rankingScope==="all"?null:rankingScope;
  const motionRoot=useRef<HTMLElement>(null);useScrollReveal(motionRoot);
- const[currentUserId,setCurrentUserId]=useState("");
+ const[currentUserId,setCurrentUserId]=useState(cache?.currentUserId||"");
  const ownRowRef=useRef<HTMLButtonElement|null>(null);
  const scrolledToSelf=useRef(false);
- const[finishedCounts,setFinishedCounts]=useState<Record<number,number>>({});
- const[roundScores,setRoundScores]=useState<Array<{user_id:string,round:number,hits:number,picks_count:number}>>([]);
- const[roundMatchStatuses,setRoundMatchStatuses]=useState<Array<{round:number,status:string}>>([]);
- const[availableRounds,setAvailableRounds]=useState<number[]>([1,2,3]);
+ const[finishedCounts,setFinishedCounts]=useState<Record<number,number>>(cache?.finishedCounts||{});
+ const[roundScores,setRoundScores]=useState<Array<{user_id:string,round:number,hits:number,picks_count:number}>>(cache?.roundScores||[]);
+ const[roundMatchStatuses,setRoundMatchStatuses]=useState<Array<{round:number,status:string}>>(cache?.roundMatchStatuses||[]);
+ const[availableRounds,setAvailableRounds]=useState<number[]>(cache?.availableRounds||[1,2,3]);
  const[selected,setSelected]=useState<any>(null);
  const visibleRankingRounds=Array.from({length:Math.max(18,activeRound+8,...availableRounds)},(_,i)=>i+1);
  const[detail,setDetail]=useState<Array<{round:number,team:string,pick:string,opponent:string,home_score:number,away_score:number,result:string}>>([]);
@@ -585,7 +598,7 @@ function Ranking({destination}:{destination:RankingDestination|null}){
  usePageScrollLock(!!selected);
  useBackDismiss(!!selected,()=>setSelected(null));
  useEffect(()=>{if(!selected)return;const close=(event:KeyboardEvent)=>{if(event.key==="Escape")setSelected(null)};window.addEventListener("keydown",close);return()=>window.removeEventListener("keydown",close)},[selected]);
- const[rankingLoading,setRankingLoading]=useState(true);
+ const[rankingLoading,setRankingLoading]=useState(!cache);
  useEffect(()=>{void(async()=>{const [{data:b},{data:p},{data:ps},{data:rs},{data:lm}]=await Promise.all([
   supabase.from("quini_standings").select("user_id,username,hits").order("hits",{ascending:false}),
   supabase.from("quini_pot_standings").select("user_id,username,pot_euros").order("pot_euros",{ascending:false}),
@@ -593,7 +606,10 @@ function Ranking({destination}:{destination:RankingDestination|null}){
   supabase.from("quini_round_scores").select("user_id,round,hits,picks_count"),
   supabase.from("quini_live_matches").select("round,status")
  ]);const map:Record<string,{username:string,profile_pic:string}>={};for(const x of ps||[])map[x.user_id]={username:x.username,profile_pic:x.has_profile_pic?publicAvatar(x.user_id):""};try{const user=await currentSessionUser();if(user){setCurrentUserId(user.id);const local=JSON.parse(localStorage.getItem("quiniderio-player")||"{}");const localPic=typeof local.profilePic==="string"?local.profilePic.trim():"";if(localPic&&map[user.id])map[user.id].profile_pic=localPic}}catch{}setProfiles(map);const counts:Record<number,number>={};for(const m of lm||[]){const r=Number(m.round);if(m.status==="finished")counts[r]=(counts[r]||0)+1;}setFinishedCounts(counts);setRoundScores((rs||[]) as any);setRoundMatchStatuses((lm||[]) as Array<{round:number,status:string}>);setAvailableRounds([...new Set([...Object.entries(quizFixtures).filter(([,games])=>quiniRoundOpeningKey(games)!==null).map(([round])=>Number(round)),...(lm||[]).map((m:any)=>Number(m.round))])].sort((a,b)=>a-b));// Ties keep a stable order (by name), as in the per-jornada views.
-setBoard(((b||[]) as any[]).sort((x,y)=>Number(y.hits)-Number(x.hits)||String(x.username).localeCompare(String(y.username),"es")));setPot(((p||[]) as any[]).sort((x,y)=>Number(y.pot_euros)-Number(x.pot_euros)||String(x.username).localeCompare(String(y.username),"es")));setRankingLoading(false)})()},[]);
+const nextBoard=((b||[]) as any[]).sort((x,y)=>Number(y.hits)-Number(x.hits)||String(x.username).localeCompare(String(y.username),"es"));const nextPot=((p||[]) as any[]).sort((x,y)=>Number(y.pot_euros)-Number(x.pot_euros)||String(x.username).localeCompare(String(y.username),"es"));setBoard(nextBoard);setPot(nextPot);setRankingLoading(false);
+const nextRounds=[...new Set([...Object.entries(quizFixtures).filter(([,games])=>quiniRoundOpeningKey(games)!==null).map(([round])=>Number(round)),...(lm||[]).map((m:any)=>Number(m.round))])].sort((a,b)=>a-b);
+let me="";try{me=(await currentSessionUser())?.id||""}catch{}
+rankingCache={board:nextBoard,pot:nextPot,profiles:map,finishedCounts:counts,roundScores:(rs||[]) as any,roundMatchStatuses:(lm||[]) as any,availableRounds:nextRounds,currentUserId:me}})()},[]);
  useEffect(()=>{if(destination!=="self"||rankingLoading||!currentUserId||view!=="hits"||rankingRound!==null||scrolledToSelf.current)return;const frame=requestAnimationFrame(()=>{const row=ownRowRef.current;if(!row)return;scrolledToSelf.current=true;row.scrollIntoView({block:"center",behavior:window.matchMedia("(prefers-reduced-motion: reduce)").matches?"instant":"smooth"});row.focus({preventScroll:true})});return()=>cancelAnimationFrame(frame)},[destination,rankingLoading,currentUserId,view,rankingRound]);
  const openPlayer=async(row:any)=>{setSelected(row);setDetail([]);setPotDetail([]);setDetailLoading(true);if(view==="pot"){const{data:finishedMatches}=await supabase.from("quini_live_matches").select("round,team,status,started_at");const byRound=new Map<number,{total:number,done:number,started:boolean}>();for(const m of finishedMatches||[]){const r=Number(m.round);const x=byRound.get(r)||{total:0,done:0,started:false};x.total++;if(["live","finished","final","suspended"].includes(String(m.status))||m.started_at)x.started=true;if(["finished","final","suspended"].includes(String(m.status)))x.done++;byRound.set(r,x)}const rounds=[...byRound.entries()].filter(([,x])=>x.total>0&&x.done===x.total).map(([r])=>r).sort((a,b)=>a-b);const amounts:Array<{round:number,amount:number,missed?:boolean}>=[];for(const round of rounds){const {data:roundRows}=await supabase.from("quini_round_scores").select("user_id,hits,picks_count").eq("round",round);const rr=roundRows||[];const finishedCount=(await supabase.from("quini_live_matches").select("team",{count:"exact",head:true}).eq("round",round).eq("status","finished")).count||0;const sorted=[...new Set(rr.map((x:any)=>Number(x.hits)))].sort((a,b)=>a-b);const me=rr.find((x:any)=>x.user_id===row.user_id);let amount=0,missed=false;if(!me){const{count:pc}=await supabase.from("quini_picks").select("team",{count:"exact",head:true}).eq("round",round).eq("user_id",row.user_id);const{count:ex}=await supabase.from("quini_pot_exemptions").select("round",{count:"exact",head:true}).eq("round",round).eq("user_id",row.user_id);if(!pc&&!ex){amount=3;missed=true}}if(me){if(Number(me.hits)===finishedCount&&Number(me.hits)>0)amount=-3;else{const rank=sorted.indexOf(Number(me.hits))+1;amount=rank===1?2:rank===2?1:0}}amounts.push({round:Number(round),amount,missed})}
  // Una jornada ya empezada y sin terminar: solo se muestra la multa de 3 € si no se envió, porque se suma desde que empieza.

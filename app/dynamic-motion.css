@@ -103,12 +103,17 @@ html body.qdModern .liquidNav.qdMotionNav{view-transition-name:qd-nav}
 ::view-transition-group(qd-nav){animation:none}
 ::view-transition-old(qd-nav){display:none}
 ::view-transition-new(qd-nav){animation:none}
-@media (prefers-reduced-motion:no-preference){
- ::view-transition-old(root){animation:qdTabFadeOut .14s ease-in both}
- ::view-transition-new(root){animation:qdTabFadeIn .22s cubic-bezier(.2,.8,.2,1) both}
-}
-@keyframes qdTabFadeOut{to{opacity:0}}
-@keyframes qdTabFadeIn{from{opacity:0;transform:translateY(6px)}}
+/* Only the tab content cross-fades; header, background and nav stay still (no full-screen blink). */
+html body.qdModern .dashboard>.qdTabEnter{view-transition-name:qd-tab}
+::view-transition-old(root){display:none}
+::view-transition-new(root){animation:none}
+::view-transition-group(qd-tab){animation-duration:.18s;animation-timing-function:cubic-bezier(.2,.8,.2,1)}
+::view-transition-old(qd-tab){animation:qdTabOut .12s ease-out both}
+::view-transition-new(qd-tab){animation:qdTabIn .18s cubic-bezier(.2,.8,.2,1) both}
+::view-transition-old(qd-tab),::view-transition-new(qd-tab){mix-blend-mode:normal;height:auto;object-fit:none;object-position:top}
+@keyframes qdTabOut{to{opacity:0}}
+@keyframes qdTabIn{from{opacity:.35}}
+@media (prefers-reduced-motion:reduce){::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation:none!important}}
 
 /* Live match clock: blinking red dot + estimated minute (amber at half-time). */
 html body.qdModern .qdLiveTag{display:inline-flex!important;align-items:center;gap:6px;padding:3px 9px;border-radius:999px;border:1px solid rgba(255,92,112,.6);background:rgba(232,24,52,.16);color:#ffd9de!important;-webkit-text-fill-color:#ffd9de!important;font-size:11px;font-weight:800;line-height:1.2;letter-spacing:.04em;text-transform:uppercase;white-space:nowrap}

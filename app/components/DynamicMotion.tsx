@@ -12,11 +12,16 @@ const targets=[
 const imageParts=".stickerPhoto,.dinioSticker>img,.rankingAvatar,.crestBox";
 const labelParts=".stickerPhoto>span,.stickerCopy>small,.miniSticker>small,.dinioSticker small,.matchRivalsDate,.matchRivalsVenue,.predictionSectionTitle small,.rivalPlayerBanner small";
 const valueParts=".stickerCopy>strong,.miniSticker>strong,.dinioSticker strong,.matchRivalsScore,.matchRivalsPlayers>li>strong";
+/** Screens already revealed in this visit: coming back shows them as they were, without replaying the entrance. */
+const revealedScreens=new Set<string>();
 /** Each card AND each content part waits for its own viewport intersection. */
 export function useScrollReveal(root:RefObject<HTMLElement|null>){
  useLayoutEffect(()=>{
   const node=root.current;
   if(!node||!("IntersectionObserver" in window))return;
+  const screen=node.className.split(/\s+/).slice(0,2).join(" ")||"screen";
+  const returning=revealedScreens.has(screen);revealedScreens.add(screen);
+  const settleUntil=performance.now()+1500;
   const motion=window.matchMedia("(prefers-reduced-motion: reduce)");
   const seen=new WeakSet<Element>();
   const observer=new IntersectionObserver(entries=>{
@@ -26,7 +31,8 @@ export function useScrollReveal(root:RefObject<HTMLElement|null>){
    if(seen.has(element))return;seen.add(element);
    const part=element.matches(imageParts)?"image":element.matches(labelParts)?"label":element.matches(valueParts)?"value":element.matches(".stickerCopy>b,.miniSticker>b,.dinioSticker b,.matchRivalsPlayers>li>b,.matchRivalsTeamName,.predictionSectionTitle h2,.rivalPlayerBanner b")?"text":"card";
    element.setAttribute("data-qd-stage",part);
-   if(motion.matches||element.getBoundingClientRect().bottom<0){element.setAttribute("data-qd-reveal","shown");return}
+   const box=element.getBoundingClientRect();
+   if(motion.matches||box.bottom<0||returning&&performance.now()<settleUntil&&box.top<window.innerHeight){element.setAttribute("data-qd-reveal","shown");return}
    element.setAttribute("data-qd-reveal","waiting");observer.observe(element);
   });
   scan();
