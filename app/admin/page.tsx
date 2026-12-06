@@ -304,7 +304,7 @@ export default function AdminPage(){
   </div>
 
   <div className="admTabs" role="tablist" aria-label="Secciones">
-   {([["results","Resultados"],["pending","Pendientes"],["round","Jornada"]] as [View,string][]).map(([key,label])=><button type="button" role="tab" key={key} aria-selected={view===key} className={view===key?"is-on":""} onClick={()=>setView(key)}>{label}{key==="pending"&&!pendingError&&pending.length>0&&<span className="admTabCount">{pending.length}</span>}</button>)}
+   {([["results","Resultados"],["round","Jornada"]] as [View,string][]).map(([key,label])=><button type="button" role="tab" key={key} aria-selected={view===key} className={view===key?"is-on":""} onClick={()=>setView(key)}>{label}{key==="pending"&&!pendingError&&pending.length>0&&<span className="admTabCount">{pending.length}</span>}</button>)}
   </div>
 
   {message&&<div className={"admBanner "+message.kind} role={message.kind==="error"?"alert":"status"}><span>{message.text}</span><button type="button" aria-label="Cerrar aviso" onClick={()=>setMessage(null)}><Icon name="close"/></button></div>}
