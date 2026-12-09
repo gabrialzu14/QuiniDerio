@@ -16,6 +16,10 @@ for (const r of rules) {
 assert.match(css, /--neon-grad:linear-gradient\(100deg,#ff2448 0%,#b833ff 50%,#2470ff 100%\)/);
 assert.match(css, /body\{--font-display:var\(--font-montserrat\)/);
 assert.match(layout, /montserrat\.variable/);
+// Navy, not black: the app keeps its blue page background and the neon surfaces are navy.
+assert.doesNotMatch(css, /\.dashboard:after/);
+assert.match(css, /--night-0:#061a3b/);
+assert.doesNotMatch(css, /#020308|#060914/);
 // Header wordmark as in the intro: QUINI heavy, DERIO light, white.
 assert.match(css, /\.logo \.qd-quini\{font-weight:800!important\}/);
 assert.match(css, /\.logo :is\(\.qd-de,\.qd-rio\)\{font-weight:300!important\}/);
