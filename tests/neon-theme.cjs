@@ -67,6 +67,14 @@ assert.match(css, /\.rankingRowButton\.rankingRowButton\.rankingRowButton\.ranki
 assert.match(css, /\.rankingRowButton\.rankingRowButton\.rankingRowButton\.rankingRowButton\.rankingLeader\{[^}]*var\(--neon-grad\) border-box/);
 assert.match(css, /\.rankingRowButton\.rankingRowButton\.rankingRowButton\.rankingRowButton\.rankingSelf\{[^}]*rgba\(184,51,255,\.7\)/);
 assert.match(css, /\.rankingTabs button\.active\{[^}]*var\(--neon-grad\) border-box/);
+// Mi cuenta (option D): profile row without a card, cardless lists with thin lines and glowing icons.
+assert.match(css, /\.porraAccount\.porraAccount \.accountProfileCard\{[^}]*grid-template-columns:52px minmax\(0,1fr\)[^}]*background:transparent!important/);
+assert.match(css, /\.porraAccount\.porraAccount \.accountIdentity\{display:contents!important\}/);
+assert.match(css, /\.porraAccount\.porraAccount \.accountList\{background:transparent!important;border:0!important/);
+assert.match(css, /\.porraAccount\.porraAccount :is\(\.accountList>button>span,\.settingIcon\)\{[^}]*filter:drop-shadow\(0 0 5px rgba\(var\(--c\),\.8\)\)/);
+assert.match(css, /\.porraAccount\.porraAccount \.accountList>button\.deleteAccount\{--c:255,36,72\}/);
+assert.match(css, /\.porraAccount\.porraAccount \.switch\.on\{[^}]*rgba\(43,245,180/);
+assert.match(css, /\.porraAccount\.porraAccount \.segmented button\.active\{[^}]*rgba\(36,112,255,\.55\)/);
 // Text stays white: no neon-coloured body text.
 assert.doesNotMatch(css, /[^-]color:var\(--neon-(red|violet|blue)\)/);
-console.log('Passed neon theme: dark-only, intro palette, Montserrat headings, Inicio, Quiniela, Pronósticos and Clasificación lit with restraint.');
+console.log('Passed neon theme: dark-only, intro palette, Montserrat headings, Inicio, Quiniela, Pronósticos, Clasificación and Mi cuenta lit with restraint.');
