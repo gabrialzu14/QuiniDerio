@@ -59,6 +59,12 @@ const voteTrend = fs.readFileSync(path.join(__dirname, '..', 'app', 'components'
 assert.match(voteTrend, /percent>0&&<i key=\{index\}/);
 assert.match(voteTrend, /percent>0&&<span[^>]*className=\{"qdVoteLabel qdVoteLabel"\+index\} style=\{\{width:percent\+"%"\}\}/);
 assert.match(fs.readFileSync(path.join(__dirname, '..', 'app', 'engagement.css'), 'utf8'), /\.qdVoteLegend\{display:flex;/);
+// Clasificación (modelo A): zone tube on the left of each row, leader in the neon frame, your row violet.
+assert.match(css, /\.rankingRowButton\.rankingRowButton\.rankingRowButton\.rankingRowButton:is\(\.rankingLower,\.rankingPotFirst\)\{--z:255,36,72\}/);
+assert.match(css, /\.rankingRowButton\.rankingRowButton\.rankingRowButton\.rankingRowButton::after\{[^}]*background:rgb\(var\(--z\)\)/);
+assert.match(css, /\.rankingRowButton\.rankingRowButton\.rankingRowButton\.rankingRowButton\.rankingLeader\{[^}]*var\(--neon-grad\) border-box/);
+assert.match(css, /\.rankingRowButton\.rankingRowButton\.rankingRowButton\.rankingRowButton\.rankingSelf\{[^}]*rgba\(184,51,255,\.7\)/);
+assert.match(css, /\.rankingTabs button\.active\{[^}]*var\(--neon-grad\) border-box/);
 // Text stays white: no neon-coloured body text.
 assert.doesNotMatch(css, /[^-]color:var\(--neon-(red|violet|blue)\)/);
-console.log('Passed neon theme: dark-only, intro palette, Montserrat headings, Inicio, Quiniela and Pronósticos lit with restraint.');
+console.log('Passed neon theme: dark-only, intro palette, Montserrat headings, Inicio, Quiniela, Pronósticos and Clasificación lit with restraint.');

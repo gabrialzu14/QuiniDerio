@@ -353,6 +353,59 @@ html:not([data-theme="light"]) body.qdModern .predictionsPage .matchRivalsCard .
 html:not([data-theme="light"]) body.qdModern .predictionsPage .matchRivalsCard .qdVoteLabel1:before{background:var(--neon-violet)!important}
 html:not([data-theme="light"]) body.qdModern .predictionsPage .matchRivalsCard .qdVoteLabel2:before{background:var(--neon-blue)!important}
 
+/* ---------- Clasificación · modelo A «filas con tubo» ---------- */
+/* Aciertos / Bote: the chosen tab is a red → blue tube. */
+html:not([data-theme="light"]) body.qdModern .rankingTabs{background:rgba(5,20,45,.6)!important;border:1px solid rgba(130,175,255,.2)!important}
+html:not([data-theme="light"]) body.qdModern .rankingTabs button{font-family:var(--font-display)!important;font-weight:700!important;color:#9fb3d6!important;background:transparent!important;border:1.5px solid transparent!important}
+html:not([data-theme="light"]) body.qdModern .rankingTabs button.active{
+ color:#fff!important;background:linear-gradient(#10306a,#0c2656) padding-box,var(--neon-grad) border-box!important;
+ box-shadow:-6px 0 14px -6px rgba(255,36,72,.9),6px 0 14px -6px rgba(36,112,255,.9)!important;
+}
+html:not([data-theme="light"]) body.qdModern .qdRoundNavigator .qdScopeSwitch{--sw-bg:rgba(5,20,45,.6);--sw-ring:rgba(130,175,255,.2);--sw-muted:#9fb3d6}
+html:not([data-theme="light"]) body.qdModern .qdRoundNavigator .qdScopeSwitch button{font-family:var(--font-display)!important}
+html:not([data-theme="light"]) body.qdModern .qdRoundNavigator .qdScopeThumb{
+ background:rgba(36,112,255,.22)!important;border:1px solid var(--neon-blue-soft)!important;
+ box-shadow:0 0 10px rgba(36,112,255,.6),inset 0 0 10px rgba(36,112,255,.3)!important;
+}
+html:not([data-theme="light"]) body.qdModern .rankingHeader{font-family:var(--font-display)!important;color:#9fb3d6!important}
+/* Rows: navy, with a light tube on the left in the colour of the zone
+   (upper half blue, middle violet, lower half red; bote: who pays most red, 1 € amber, the rest blue). */
+html:not([data-theme="light"]) body.qdModern.qdModern.qdModern .dashboard .rankingRows .rankingRowButton.rankingRowButton.rankingRowButton.rankingRowButton{
+ --z:184,51,255;
+ background:rgba(13,40,81,.65)!important;border:1px solid rgba(130,175,255,.14)!important;
+ box-shadow:none!important;padding-left:16px!important;
+}
+html:not([data-theme="light"]) body.qdModern.qdModern.qdModern .dashboard .rankingRows .rankingRowButton.rankingRowButton.rankingRowButton.rankingRowButton:is(.rankingUpper,.rankingPotRest){--z:36,112,255}
+html:not([data-theme="light"]) body.qdModern.qdModern.qdModern .dashboard .rankingRows .rankingRowButton.rankingRowButton.rankingRowButton.rankingRowButton.rankingMiddle{--z:184,51,255}
+html:not([data-theme="light"]) body.qdModern.qdModern.qdModern .dashboard .rankingRows .rankingRowButton.rankingRowButton.rankingRowButton.rankingRowButton:is(.rankingLower,.rankingPotFirst){--z:255,36,72}
+html:not([data-theme="light"]) body.qdModern.qdModern.qdModern .dashboard .rankingRows .rankingRowButton.rankingRowButton.rankingRowButton.rankingRowButton.rankingPotSecond{--z:255,182,39}
+html:not([data-theme="light"]) body.qdModern.qdModern.qdModern .dashboard .rankingRows .rankingRowButton.rankingRowButton.rankingRowButton.rankingRowButton::after{
+ left:5px!important;width:3px!important;height:calc(100% - 20px)!important;max-height:none!important;
+ background:rgb(var(--z))!important;box-shadow:0 0 8px rgba(var(--z),.9),0 0 16px rgba(var(--z),.45)!important;
+}
+html:not([data-theme="light"]) body.qdModern.qdModern.qdModern .dashboard .rankingRows .rankingRowButton.rankingRowButton.rankingRowButton.rankingRowButton>.qdStaticRank{
+ background:transparent!important;color:#c6d6ef!important;font-family:var(--font-display)!important;font-weight:800!important;font-size:15px!important;
+}
+html:not([data-theme="light"]) body.qdModern.qdModern.qdModern .dashboard .rankingRows .rankingRowButton.rankingRowButton.rankingRowButton.rankingRowButton .rankingAvatar{background:linear-gradient(135deg,#1c4486,#122e5e)!important;border:1px solid rgba(130,175,255,.35)!important}
+html:not([data-theme="light"]) body.qdModern.qdModern.qdModern .dashboard .rankingRows .rankingRowButton.rankingRowButton.rankingRowButton.rankingRowButton :is(b,.rankingPlayer span){font-family:var(--font-display)!important;font-weight:600!important;color:#fff!important}
+html:not([data-theme="light"]) body.qdModern.qdModern.qdModern .dashboard .rankingRows .rankingRowButton.rankingRowButton.rankingRowButton.rankingRowButton>strong{font-family:var(--font-display)!important;font-weight:800!important;font-size:18px!important;color:#fff!important}
+html:not([data-theme="light"]) body.qdModern.qdModern.qdModern .dashboard .rankingRows .rankingRowButton.rankingRowButton.rankingRowButton.rankingRowButton .rankingPlayer .rankingMove.up,html:not([data-theme="light"]) body.qdModern.qdModern.qdModern .dashboard .rankingRows .rankingRowButton.rankingRowButton.rankingRowButton.rankingRowButton .rankingPlayer .rankingMove.up span{color:var(--neon-green)!important}
+html:not([data-theme="light"]) body.qdModern.qdModern.qdModern .dashboard .rankingRows .rankingRowButton.rankingRowButton.rankingRowButton.rankingRowButton .rankingPlayer .rankingMove.down,html:not([data-theme="light"]) body.qdModern.qdModern.qdModern .dashboard .rankingRows .rankingRowButton.rankingRowButton.rankingRowButton.rankingRowButton .rankingPlayer .rankingMove.down span{color:#ff6b84!important}
+/* The leader framed in the red → violet → blue tube; their number lit. */
+html:not([data-theme="light"]) body.qdModern.qdModern.qdModern .dashboard .rankingRows .rankingRowButton.rankingRowButton.rankingRowButton.rankingRowButton.rankingLeader{
+ border-color:transparent!important;background:linear-gradient(#0d2a58,#0b2350) padding-box,var(--neon-grad) border-box!important;
+ box-shadow:-8px 0 20px -10px rgba(255,36,72,.9),8px 0 20px -10px rgba(36,112,255,.9)!important;
+}
+html:not([data-theme="light"]) body.qdModern.qdModern.qdModern .dashboard .rankingRows .rankingRowButton.rankingRowButton.rankingRowButton.rankingRowButton.rankingLeader::after{background:var(--neon-grad)!important;box-shadow:0 0 8px rgba(184,51,255,.9)!important}
+html:not([data-theme="light"]) body.qdModern.qdModern.qdModern .dashboard .rankingRows .rankingRowButton.rankingRowButton.rankingRowButton.rankingRowButton.rankingLeader>.qdStaticRank,html:not([data-theme="light"]) body.qdModern.qdModern.qdModern .dashboard .rankingRows .rankingRowButton.rankingRowButton.rankingRowButton.rankingRowButton.rankingLeader>strong{color:#fff!important;text-shadow:0 0 10px rgba(255,255,255,.6),0 0 20px rgba(184,51,255,.7)!important}
+/* Your own row glows violet, with a violet «Tú» badge. */
+html:not([data-theme="light"]) body.qdModern.qdModern.qdModern .dashboard .rankingRows .rankingRowButton.rankingRowButton.rankingRowButton.rankingRowButton.rankingSelf{
+ border-color:rgba(184,51,255,.7)!important;background:rgba(13,40,81,.65)!important;
+ box-shadow:0 0 10px rgba(184,51,255,.35),inset 0 0 12px rgba(184,51,255,.15)!important;
+}
+html:not([data-theme="light"]) body.qdModern.qdModern.qdModern .dashboard .rankingRows .rankingRowButton.rankingRowButton.rankingRowButton.rankingRowButton.rankingLeader.rankingSelf{background:linear-gradient(#0d2a58,#0b2350) padding-box,var(--neon-grad) border-box!important}
+html:not([data-theme="light"]) body.qdModern .rankingSelfBadge{font-family:var(--font-display)!important;font-weight:700!important;border-radius:99px!important;background:rgba(184,51,255,.25)!important;border:1px solid rgba(184,51,255,.7)!important;color:#fff!important}
+
 @media (prefers-reduced-motion:reduce){
  html:not([data-theme="light"]) body.qdModern .qdHome .qdOverviewSummary .qdOverviewCta.qdHeroSportCta:active{transform:none!important}
  html:not([data-theme="light"]) body.qdModern .qdHome .qdOverviewSummary .qdOverviewCta.qdHeroSportCta::before{animation:none!important;transform:translate(-50%,-50%) rotate(.2turn)!important}
