@@ -463,6 +463,58 @@ html:not([data-theme="light"]) body.qdModern .porraAccount.porraAccount .switch 
 html:not([data-theme="light"]) body.qdModern .porraAccount.porraAccount .switch.on{background:rgba(43,245,180,.15)!important;border-color:rgb(43,245,180)!important;box-shadow:0 0 10px rgba(43,245,180,.5),inset 0 0 8px rgba(43,245,180,.25)!important}
 html:not([data-theme="light"]) body.qdModern .porraAccount.porraAccount .switch.on i{background:rgb(43,245,180)!important;box-shadow:0 0 8px rgba(43,245,180,.9)!important}
 
+/* ---------- Ficha del jugador y foto ampliada (opción A · cabina) ---------- */
+/* Player sheet (aciertos) and Bote breakdown: gradient neon border, ringed photo, lit numbers. */
+html:not([data-theme="light"]) body.qdModern.qdModern .playerStatsOverlay{background:rgba(2,8,20,.82)!important}
+html:not([data-theme="light"]) body.qdModern.qdModern .playerStatsModal.playerStatsModal{background:linear-gradient(170deg,#0f2d62,#0a1f47 70%) padding-box,var(--neon-grad) border-box!important;border:1.5px solid transparent!important;box-shadow:-14px 0 34px -20px rgba(255,36,72,.9),14px 0 34px -20px rgba(36,112,255,.9),0 24px 80px rgba(0,3,18,.6)!important}
+html:not([data-theme="light"]) body.qdModern.qdModern .playerStatsModal.playerStatsModal .playerStatsAvatar{border:0!important;background:linear-gradient(135deg,#1c4486,#122e5e)!important;color:#fff!important;font-family:Montserrat,Inter,sans-serif!important;font-weight:800!important;box-shadow:0 0 0 2px #fff,0 0 0 4px rgba(184,51,255,.55),0 0 16px rgba(184,51,255,.7)!important}
+html:not([data-theme="light"]) body.qdModern.qdModern .playerStatsModal.playerStatsModal .playerStatsIdentity h2{font-family:Montserrat,Inter,sans-serif!important;font-weight:800!important;color:#fff!important}
+html:not([data-theme="light"]) body.qdModern.qdModern .playerStatsModal.playerStatsModal>header>button{background:rgba(255,255,255,.08)!important;border:1px solid rgba(130,175,255,.25)!important;color:#dbe7ff!important}
+/* Aciertos sheet: name row, then the two numbers as lit tiles across the full width. */
+html:not([data-theme="light"]) body.qdModern.qdModern .qdPlayerRoundModal.qdPlayerRoundModal .qdPlayerRoundHeader{flex-wrap:wrap!important;row-gap:12px!important;padding:0!important;margin-bottom:12px!important}
+html:not([data-theme="light"]) body.qdModern.qdModern .qdPlayerRoundModal.qdPlayerRoundModal .playerStatsIdentity{flex:1 1 100%!important;min-width:0!important;gap:12px!important;padding:2px 46px 0 2px!important}
+html:not([data-theme="light"]) body.qdModern.qdModern .qdPlayerRoundModal.qdPlayerRoundModal .playerStatsAvatar{width:50px!important;height:50px!important;flex:0 0 50px!important}
+html:not([data-theme="light"]) body.qdModern.qdModern .qdPlayerRoundModal.qdPlayerRoundModal .qdPlayerIdentityCopy h2{font-size:19px!important;line-height:1.15!important;letter-spacing:-.02em!important}
+html:not([data-theme="light"]) body.qdModern.qdModern .qdPlayerRoundModal.qdPlayerRoundModal .qdPlayerIdentityCopy p{margin-top:3px!important;font:500 12.5px/1.2 Inter,system-ui,sans-serif!important;color:#a7bcdc!important}
+html:not([data-theme="light"]) body.qdModern.qdModern .qdPlayerRoundModal.qdPlayerRoundModal .qdPlayerSeasonMetrics{flex:1 1 100%!important;display:grid!important;grid-template-columns:1fr 1fr!important;gap:8px!important}
+html:not([data-theme="light"]) body.qdModern.qdModern .qdPlayerRoundModal.qdPlayerRoundModal .qdPlayerStatCard{--c:36,112,255;min-width:0!important;min-height:0!important;padding:9px 4px!important;gap:3px!important;border-radius:13px!important;border:1.5px solid rgba(var(--c),.7)!important;background:rgba(var(--c),.1)!important;box-shadow:0 0 10px rgba(var(--c),.3),inset 0 0 12px rgba(var(--c),.14)!important}
+html:not([data-theme="light"]) body.qdModern.qdModern .qdPlayerRoundModal.qdPlayerRoundModal .qdPlayerStatAverage{--c:184,51,255}
+html:not([data-theme="light"]) body.qdModern.qdModern .qdPlayerRoundModal.qdPlayerRoundModal .qdPlayerStatCard strong{font:800 21px/1.1 Montserrat,Inter,sans-serif!important;letter-spacing:-.02em!important;color:#fff!important}
+html:not([data-theme="light"]) body.qdModern.qdModern .qdPlayerRoundModal.qdPlayerRoundModal .qdPlayerStatCard strong small{display:inline!important;font-size:12px!important;font-weight:700!important}
+html:not([data-theme="light"]) body.qdModern.qdModern .qdPlayerRoundModal.qdPlayerRoundModal .qdPlayerStatCard span{font:700 9.5px/1.5 Montserrat,Inter,sans-serif!important;letter-spacing:.14em!important;text-transform:uppercase!important;color:#dbe7ff!important}
+html:not([data-theme="light"]) body.qdModern.qdModern .qdPlayerRoundModal.qdPlayerRoundModal .qdPlayerRoundTabs{padding:5px 3px 12px!important}
+html:not([data-theme="light"]) body.qdModern.qdModern .qdPlayerRoundModal.qdPlayerRoundModal .qdPlayerRoundTabs button{background:rgba(5,20,45,.5)!important;border:1px solid rgba(130,175,255,.22)!important;color:#c6d6ef!important;font-family:Montserrat,Inter,sans-serif!important;font-weight:700!important;box-shadow:none!important}
+html:not([data-theme="light"]) body.qdModern.qdModern .qdPlayerRoundModal.qdPlayerRoundModal .qdPlayerRoundTabs button.active{background:rgba(36,112,255,.24)!important;border-color:#8fb2ff!important;color:#fff!important;box-shadow:0 0 10px rgba(36,112,255,.55),inset 0 0 8px rgba(36,112,255,.3)!important}
+html:not([data-theme="light"]) body.qdModern.qdModern .qdPlayerRoundModal.qdPlayerRoundModal .qdPlayerRoundTabs button:disabled{opacity:.35!important}
+html:not([data-theme="light"]) body.qdModern.qdModern .qdPlayerRoundModal.qdPlayerRoundModal .qdPlayerRoundMessage{color:#a7bcdc!important}
+/* Matches: navy rows; a hit glows green, a miss dims; the pick keeps its 1 red / X violet / 2 blue. */
+html:not([data-theme="light"]) body.qdModern.qdModern .qdPlayerRoundModal.qdPlayerRoundModal .qdPlayerCompactMatch{grid-template-columns:minmax(0,1fr) 40px!important;padding:6px 7px 6px 8px!important;background:rgba(5,20,45,.45)!important;border:1px solid rgba(130,175,255,.14)!important;box-shadow:none!important}
+html:not([data-theme="light"]) body.qdModern.qdModern .qdPlayerRoundModal.qdPlayerRoundModal .qdPlayerCompactMatch.correct{border-color:rgba(43,245,180,.55)!important;box-shadow:inset 0 0 12px rgba(43,245,180,.08),0 0 8px rgba(43,245,180,.16)!important}
+html:not([data-theme="light"]) body.qdModern.qdModern .qdPlayerRoundModal.qdPlayerRoundModal .qdPlayerCompactMatch.incorrect>*{opacity:.45!important}
+html:not([data-theme="light"]) body.qdModern.qdModern .qdPlayerRoundModal.qdPlayerRoundModal :is(.qdCompactName,.qdCompactScore){font-family:Montserrat,Inter,sans-serif!important}
+html:not([data-theme="light"]) body.qdModern.qdModern .qdPlayerRoundModal.qdPlayerRoundModal .qdCompactScore{font-weight:800!important;letter-spacing:-.02em!important;color:#fff!important}
+html:not([data-theme="light"]) body.qdModern.qdModern .qdPlayerRoundModal.qdPlayerRoundModal .qdCompactPickSlot{border-left-color:rgba(130,175,255,.14)!important}
+html:not([data-theme="light"]) body.qdModern.qdModern .qdPlayerRoundModal.qdPlayerRoundModal .qdCompactPick{--p:184,51,255;border:1.5px solid rgba(var(--p),.75)!important;background:rgba(var(--p),.16)!important;color:#fff!important;box-shadow:none!important;font-family:Montserrat,Inter,sans-serif!important;font-weight:800!important}
+html:not([data-theme="light"]) body.qdModern.qdModern .qdPlayerRoundModal.qdPlayerRoundModal .qdCompactPick.pick1{--p:255,36,72}
+html:not([data-theme="light"]) body.qdModern.qdModern .qdPlayerRoundModal.qdPlayerRoundModal .qdCompactPick.pick2{--p:36,112,255}
+html:not([data-theme="light"]) body.qdModern.qdModern .qdPlayerRoundModal.qdPlayerRoundModal .qdCompactPick.pickNone{--p:130,175,255;color:#9fb3d6!important;background:transparent!important}
+/* Bote breakdown: same card, navy rows per jornada. */
+html:not([data-theme="light"]) body.qdModern.qdModern .playerStatsModal.playerStatsModal .playerPotDetail{border-top-color:rgba(130,175,255,.16)!important}
+html:not([data-theme="light"]) body.qdModern.qdModern .playerStatsModal.playerStatsModal .playerMatchTitle span{font:700 9.5px/1.4 Montserrat,Inter,sans-serif!important;letter-spacing:.16em!important;color:#8fb2ff!important}
+html:not([data-theme="light"]) body.qdModern.qdModern .playerStatsModal.playerStatsModal .playerMatchTitle b{font-family:Montserrat,Inter,sans-serif!important;font-weight:700!important;color:#fff!important}
+html:not([data-theme="light"]) body.qdModern.qdModern .playerStatsModal.playerStatsModal .playerPotDetail article{background:rgba(5,20,45,.45)!important;border:1px solid rgba(130,175,255,.14)!important;border-radius:12px!important}
+html:not([data-theme="light"]) body.qdModern.qdModern .playerStatsModal.playerStatsModal .playerPotDetail article b{font-family:Montserrat,Inter,sans-serif!important;font-weight:700!important;color:#c6d6ef!important}
+html:not([data-theme="light"]) body.qdModern.qdModern .playerStatsModal.playerStatsModal .playerPotDetail article strong{font:800 16px/1 Montserrat,Inter,sans-serif!important;color:#fff!important;text-shadow:0 0 10px rgba(184,51,255,.55)!important}
+html:not([data-theme="light"]) body.qdModern.qdModern .playerStatsModal.playerStatsModal .playerPotDetail article strong{order:3}
+html:not([data-theme="light"]) body.qdModern.qdModern .playerStatsModal.playerStatsModal .potMissedRound{order:2;margin:0 12px 0 auto!important;color:#ff6b84!important}
+/* Photo enlarged: white rim, violet halo, red on one side and blue on the other. */
+html:not([data-theme="light"]) body.qdModern.qdModern .qdAvatarZoom{background:rgba(2,8,20,.88)!important}
+html:not([data-theme="light"]) body.qdModern.qdModern .qdAvatarZoom img{border:3px solid #fff!important;box-shadow:0 0 0 7px rgba(184,51,255,.3),0 0 46px rgba(184,51,255,.55),-24px 0 60px -12px rgba(255,36,72,.7),24px 0 60px -12px rgba(36,112,255,.7)!important}
+html:not([data-theme="light"]) body.qdModern.qdModern .qdAvatarZoom figure{gap:16px!important}
+html:not([data-theme="light"]) body.qdModern.qdModern .qdAvatarZoom figcaption{font:800 26px/1.1 Montserrat,Inter,sans-serif!important;letter-spacing:-.01em!important;color:#fff!important}
+html:not([data-theme="light"]) body.qdModern.qdModern .qdAvatarZoom figure::after{content:"Toca en cualquier sitio para cerrar";margin-top:22px;font:500 12px/1 Inter,system-ui,sans-serif;color:#8ea4c7}
+html:not([data-theme="light"]) body.qdModern.qdModern .qdAvatarZoom>button{background:rgba(255,255,255,.08)!important;border:1px solid rgba(130,175,255,.25)!important;color:#dbe7ff!important}
+
 @media (prefers-reduced-motion:reduce){
  html:not([data-theme="light"]) body.qdModern .qdHome .qdOverviewSummary .qdOverviewCta.qdHeroSportCta:active{transform:none!important}
  html:not([data-theme="light"]) body.qdModern .qdHome .qdOverviewSummary .qdOverviewCta.qdHeroSportCta::before{animation:none!important;transform:translate(-50%,-50%) rotate(.2turn)!important}

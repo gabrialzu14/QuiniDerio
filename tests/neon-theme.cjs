@@ -75,6 +75,14 @@ assert.match(css, /\.porraAccount\.porraAccount :is\(\.accountList>button>span,\
 assert.match(css, /\.porraAccount\.porraAccount \.accountList>button\.deleteAccount\{--c:255,36,72\}/);
 assert.match(css, /\.porraAccount\.porraAccount \.switch\.on\{[^}]*rgba\(43,245,180/);
 assert.match(css, /\.porraAccount\.porraAccount \.segmented button\.active\{[^}]*rgba\(36,112,255,\.55\)/);
+// Player sheet and photo (option A): neon card, pick colours by 1/X/2, hits green, photo halo.
+assert.match(css, /\.playerStatsModal\.playerStatsModal\{[^}]*var\(--neon-grad\) border-box/);
+assert.match(css, /\.qdPlayerRoundModal\.qdPlayerRoundModal \.qdCompactPick\.pick1\{--p:255,36,72\}/);
+assert.match(css, /\.qdPlayerRoundModal\.qdPlayerRoundModal \.qdPlayerCompactMatch\.correct\{[^}]*rgba\(43,245,180,\.55\)/);
+assert.match(css, /\.qdPlayerRoundModal\.qdPlayerRoundModal \.qdPlayerStatAverage\{--c:184,51,255\}/);
+assert.match(css, /\.qdAvatarZoom img\{[^}]*rgba\(255,36,72,\.7\)[^}]*rgba\(36,112,255,\.7\)/);
+const sheet = fs.readFileSync(path.join(__dirname, '..', 'app', 'components', 'PlayerRoundSheet.tsx'), 'utf8');
+assert.match(sheet, /"qdPlayerPick qdCompactPick pick"\+\(pick\|\|"None"\)/);
 // Text stays white: no neon-coloured body text.
 assert.doesNotMatch(css, /[^-]color:var\(--neon-(red|violet|blue)\)/);
-console.log('Passed neon theme: dark-only, intro palette, Montserrat headings, Inicio, Quiniela, Pronósticos, Clasificación and Mi cuenta lit with restraint.');
+console.log('Passed neon theme: dark-only, intro palette, Montserrat headings, Inicio, Quiniela, Pronósticos, Clasificación, Mi cuenta and the player sheet lit with restraint.');
