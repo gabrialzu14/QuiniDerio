@@ -19,7 +19,13 @@ assert.match(tsx, /fine glints at the drawing tips/);
 assert.match(tsx, /ga=cl\(len\/\(tube\*14\)\)/, 'Lines fade in from nothing, no start dots');
 
 // Wordmark: QUINI bold + DERIO light, white, Montserrat like the Derio Cup, letter by letter.
-assert.match(tsx, /Montserrat\(\{subsets:\["latin"\],weight:\["300","500","800"\]/);
+// Self-hosted (no Google Fonts fetch at build time): weights 300/500/800 shipped in app/fonts.
+assert.match(tsx, /import localFont from "next\/font\/local"/);
+assert.doesNotMatch(tsx, /next\/font\/google/);
+for (const w of ["300","500","800"]) {
+  assert.match(tsx, new RegExp(`montserrat-latin-${w}-normal\\.woff2",weight:"${w}"`));
+  assert.ok(fs.existsSync(path.join(__dirname, "..", "app", "fonts", `montserrat-latin-${w}-normal.woff2`)));
+}
 assert.match(tsx, /"QUINI"\.split\(""\)[\s\S]*<span>\{"DERIO"\.split\(""\)/);
 assert.match(css, /\.qdNeonWord b\{[^}]*font-weight:800/);
 assert.match(css, /\.qdNeonWord b span\{[^}]*font-weight:300/);

@@ -1,10 +1,15 @@
 "use client";
 import {useEffect,useRef,useState,type CSSProperties} from "react";
-import {Montserrat} from "next/font/google";
+import localFont from "next/font/local";
 import CREST from "./neon-crest.json";
 import "./app-splash.css";
 
-const montserrat=Montserrat({subsets:["latin"],weight:["300","500","800"],display:"swap"});
+/* Montserrat va incluida en el proyecto (app/fonts) para que la build no dependa de descargarla de Google Fonts. */
+const montserrat=localFont({src:[
+  {path:"../fonts/montserrat-latin-300-normal.woff2",weight:"300",style:"normal"},
+  {path:"../fonts/montserrat-latin-500-normal.woff2",weight:"500",style:"normal"},
+  {path:"../fonts/montserrat-latin-800-normal.woff2",weight:"800",style:"normal"},
+],display:"swap"});
 
 /* Pantalla de carga inicial: intro de neón. Cada línea del escudo vectorizado del CD Derio se dibuja desde cero
    como un tubo de neón rojo-azul, el letrero se enciende y QUINIDERIO aparece letra a letra (Montserrat, como la Derio Cup).
