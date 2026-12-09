@@ -25,7 +25,10 @@ assert.match(css, /\.logo \.qd-quini\{font-weight:800!important\}/);
 assert.match(css, /\.logo :is\(\.qd-de,\.qd-rio\)\{font-weight:300!important\}/);
 // Inicio: hero in a red→blue tube, one lit main action, one colour per stat, lit active round and nav tab.
 assert.match(css, /\.qdHeroSport\{[^}]*var\(--neon-grad\) border-box/);
-assert.match(css, /\.qdHeroSportCta\{[^}]*background:var\(--neon-grad\)/);
+// Main action «letrero vivo»: navy fill, dim tube edge and a light running around it; still under reduced motion.
+assert.match(css, /\.qdHeroSportCta::before\{[^}]*conic-gradient[^}]*animation:qdNeonRun 2\.8s linear infinite/);
+assert.match(css, /\.qdHeroSportCta::after\{[^}]*inset:1\.5px[^}]*#081d40/);
+assert.match(css, /prefers-reduced-motion:reduce\)\{[\s\S]*qdHeroSportCta::before\{animation:none!important/);
 assert.match(css, /\.qdOverviewStat-pot\{--stat:255,36,72\}/);
 assert.match(css, /\.qdOverviewStat-leader\{--stat:184,51,255\}/);
 assert.match(css, /\.qdOverviewStat-rank\{--stat:36,112,255\}/);
