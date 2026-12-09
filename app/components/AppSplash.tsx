@@ -1,8 +1,104 @@
-export default function AppSplash({ready}:{ready:boolean}){
-  return <main className={"qdLaunch "+(ready?"is-ready":"")} role="status" aria-label="Cargando Quiniderio">
-    <div className="qdLaunchEmblem"><img src="/api/assets/branding/EscudoCarga.png" alt="Escudo del CD Derio" fetchPriority="high" decoding="async"/></div>
-    <b className="qdLaunchWordmark qdWordmark"><span className="qd-quini">QUINI</span><span className="qd-de">DE</span><span className="qd-rio">RIO</span></b>
-    <div className="qdLaunchScan" aria-hidden="true"/>
-    <small>Cargando…</small>
-  </main>;
+"use client";
+import {useEffect,useRef,useState,type CSSProperties} from "react";
+import {Montserrat} from "next/font/google";
+import CREST from "./neon-crest.json";
+import "./app-splash.css";
+
+const montserrat=Montserrat({subsets:["latin"],weight:["300","500","800"],display:"swap"});
+
+/* Neon intro: the CD Derio crest drawn line by line as red-to-blue neon tubes, then QUINIDERIO. */
+type Raw=[number,number,number,number,number,number[]];
+type Stroke={t0:number;d:number;w:number;L:number;f:number[];cum:Float32Array;n:number};
+const CW=1460,CH=2000,DRAW_END=4.0,END=5.2;
+const cl=(x:number,a=0,b=1)=>Math.min(b,Math.max(a,x));
+const seg=(t:number,a:number,b:number)=>cl((t-a)/(b-a));
+const io=(t:number)=>t<.5?4*t*t*t:1-((-2*t+2)**3)/2;
+const out=(t:number)=>1-(1-t)**3;
+let strokes:Stroke[]|null=null;
+function prepare(){
+ if(strokes)return strokes;
+ strokes=(CREST as unknown as Raw[]).map(([t0,d,w,,,f])=>{const n=f.length/2,cum=new Float32Array(n);let acc=0;
+  for(let i=1;i<n;i++){acc+=Math.hypot(f[2*i]-f[2*i-2],f[2*i+1]-f[2*i-1]);cum[i]=acc}
+  return{t0,d,w,L:acc,f,cum,n}});
+ return strokes;
+}
+function trace(c:CanvasRenderingContext2D,s:Stroke,from:number,to:number){
+ const{f,cum}=s;let i=1;
+ while(i<s.n&&cum[i]<from)i++;
+ const pt=(k:number,len:number)=>{const a=cum[k-1],b=cum[k],u=b>a?(len-a)/(b-a):0;return[f[2*k-2]+(f[2*k]-f[2*k-2])*u,f[2*k-1]+(f[2*k+1]-f[2*k-1])*u]};
+ const p0=pt(Math.min(i,s.n-1),from);c.moveTo(p0[0],p0[1]);
+ for(;i<s.n&&cum[i]<to;i++)c.lineTo(f[2*i],f[2*i+1]);
+ const p1=pt(Math.min(i,s.n-1),to);c.lineTo(p1[0],p1[1]);
+}
+export function crestBox(W:number,H:number){const cw=Math.min(W*.74,H*.56*CW/CH),ch=cw*CH/CW;return{cw,ch,x:(W-cw)/2,y:H*.4-ch/2,s:cw/CW}}
+
+function createRenderer(cv:HTMLCanvasElement){
+ const ctx=cv.getContext("2d")!,layer=document.createElement("canvas"),lx=layer.getContext("2d")!;
+ const lv=[0,1,2,3].map(()=>{const c=document.createElement("canvas");return{c,x:c.getContext("2d")!}});
+ const list=prepare();let W=0,H=0,k=1;
+ const resize=()=>{k=Math.min(window.devicePixelRatio||1,2);W=cv.clientWidth;H=cv.clientHeight;cv.width=layer.width=Math.round(W*k);cv.height=layer.height=Math.round(H*k)};
+ const draw=(t:number)=>{
+  if(!W)return;const b=crestBox(W,H);
+  lx.setTransform(1,0,0,1,0,0);lx.clearRect(0,0,layer.width,layer.height);
+  lx.setTransform(b.s*k,0,0,b.s*k,b.x*k,b.y*k);lx.lineJoin="round";
+  const gr=lx.createLinearGradient(CW*.3,0,CW*.7,CH);gr.addColorStop(.04,"#ff2b4e");gr.addColorStop(.48,"#c03cff");gr.addColorStop(.86,"#2b7bff");
+  const tube=Math.max(1.6,b.cw/150)/b.s,heads:[Stroke,number,number][]=[];
+  for(const s of list){const p=io(seg(t,s.t0,s.t0+s.d)),len=s.L*p,ga=cl(len/(tube*14));if(len<tube*.6)continue;
+   lx.beginPath();trace(lx,s,0,len);lx.lineCap=p<1?"butt":"round";
+   lx.strokeStyle=gr;lx.lineWidth=tube*s.w;lx.globalAlpha=ga;lx.stroke();
+   lx.strokeStyle="rgba(255,240,250,.55)";lx.lineWidth=tube*s.w*.34;lx.stroke();
+   const fade=p<1?1:1-seg(t,s.t0+s.d,s.t0+s.d+.3);if(fade>0)heads.push([s,len,fade*ga])}
+  /* fine glints at the drawing tips */
+  lx.lineCap="butt";
+  for(const[s,len,fade]of heads){const hl=Math.min(len,s.L*.12,90);
+   lx.beginPath();trace(lx,s,len-hl,len);lx.globalAlpha=.9*fade;lx.strokeStyle="#ffe8f4";lx.lineWidth=tube*s.w*.55;lx.stroke();
+   lx.beginPath();trace(lx,s,len-hl*.35,len);lx.globalAlpha=fade;lx.strokeStyle="#fff";lx.lineWidth=tube*s.w*.4;lx.stroke()}
+  lx.globalAlpha=1;
+  let src:HTMLCanvasElement=layer;
+  for(const L of lv){const w=Math.max(1,src.width>>1),h=Math.max(1,src.height>>1);if(L.c.width!==w||L.c.height!==h){L.c.width=w;L.c.height=h}
+   L.x.clearRect(0,0,w,h);L.x.imageSmoothingQuality="high";L.x.drawImage(src,0,0,w,h);src=L.c}
+  ctx.setTransform(1,0,0,1,0,0);
+  const cx=W*k/2,cy=(b.y+b.ch*.45)*k,g=ctx.createRadialGradient(cx,cy,0,cx,cy,Math.max(W,H)*k*.8);
+  g.addColorStop(0,"#0d1226");g.addColorStop(1,"#020308");ctx.fillStyle=g;ctx.fillRect(0,0,cv.width,cv.height);
+  const fl=[1,.25,1,.5,.15,1,.7,1],ft=seg(t,3.45,3.95),flick=ft>0&&ft<1?fl[Math.floor(ft*fl.length)]:1;
+  const on=out(seg(t,3.8,4.3)),base=(.82+.18*on)*flick;
+  ctx.globalCompositeOperation="lighter";
+  ctx.globalAlpha=.8*base*(.7+.5*on);ctx.drawImage(lv[3].c,0,0,cv.width,cv.height);
+  ctx.globalAlpha=.8*base;ctx.drawImage(lv[2].c,0,0,cv.width,cv.height);
+  ctx.globalAlpha=.6*base;ctx.drawImage(lv[1].c,0,0,cv.width,cv.height);
+  ctx.globalAlpha=base;ctx.drawImage(layer,0,0);
+  ctx.globalCompositeOperation="source-over";ctx.globalAlpha=1;
+ };
+ return{resize,draw,size:()=>({W,H})};
+}
+
+export default function AppSplash({ready,onDone}:{ready:boolean;onDone:()=>void}){
+ const canvas=useRef<HTMLCanvasElement>(null),root=useRef<HTMLDivElement>(null);
+ const [phase,setPhase]=useState<"play"|"name"|"prompt">("play");
+ const [wantEnter,setWantEnter]=useState(false),[leaving,setLeaving]=useState(false);
+ const [wordTop,setWordTop]=useState<number|null>(null);
+ useEffect(()=>{
+  const cv=canvas.current;if(!cv)return;
+  const r=createRenderer(cv),reduce=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  let t=reduce?END:0,start=0,raf=0,named=false,prompted=false;
+  const place=()=>{r.resize();const{W,H}=r.size(),b=crestBox(W,H);setWordTop(b.y+b.ch+Math.min(W*.115,H*.064)*.85);r.draw(Math.min(t,DRAW_END+.6))};
+  const tick=(now:number)=>{if(!start)start=now;t=(now-start)/1000;r.draw(Math.min(t,DRAW_END+.6));
+   if(!named&&t>=DRAW_END){named=true;setPhase("name")}
+   if(!prompted&&t>=4.6){prompted=true;setPhase("prompt")}
+   if(t<DRAW_END+.6)raf=requestAnimationFrame(tick)};
+  place();
+  if(reduce){setPhase("prompt")}else raf=requestAnimationFrame(tick);
+  const ro=new ResizeObserver(place);ro.observe(cv);
+  return()=>{cancelAnimationFrame(raf);ro.disconnect()};
+ },[]);
+ useEffect(()=>{if(!wantEnter||!ready)return;setLeaving(true);const id=window.setTimeout(onDone,420);return()=>window.clearTimeout(id)},[wantEnter,ready,onDone]);
+ const enter=()=>setWantEnter(true);
+ return <div ref={root} className={"qdNeonIntro"+(leaving?" is-leaving":"")} role="button" tabIndex={0} aria-label="QuiniDerio. Toca para empezar"
+  onClick={enter} onKeyDown={e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();enter()}}}>
+  <canvas ref={canvas} aria-hidden="true"/>
+  <div className={"qdNeonWord "+montserrat.className+(phase!=="play"?" is-on":"")} style={{top:wordTop??undefined,visibility:wordTop===null?"hidden":undefined}} aria-hidden="true">
+   <b>{"QUINI".split("").map((ch,i)=><i key={i} style={{"--k":i} as CSSProperties}>{ch}</i>)}<span>{"DERIO".split("").map((ch,i)=><i key={i} style={{"--k":i+5} as CSSProperties}>{ch}</i>)}</span></b>
+   <small className={phase==="prompt"?"is-on":""}>{wantEnter&&!ready?"Cargando…":"Toca para empezar"}</small>
+  </div>
+ </div>;
 }
