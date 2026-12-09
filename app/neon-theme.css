@@ -64,23 +64,33 @@ html:not([data-theme="light"]) body.qdModern .brandBar .avatar.userChip>span{
  box-shadow:0 0 10px rgba(184,51,255,.35),inset 0 0 8px rgba(184,51,255,.18)!important;
 }
 
-/* ---------- Bottom dock: dark glass, neon edge, the active tab lit ---------- */
+/* ---------- Bottom dock, opción A «tubo bajo el icono»: navy glass; the active tab lights its icon
+   and a short red → violet → blue tube slides under it. ---------- */
 html:not([data-theme="light"]) body.qdModern > nav.liquidNav.qdMotionNav{
- background:rgba(8,28,60,.86)!important;
+ border-radius:22px!important;
+ background:rgba(8,28,60,.84)!important;
  -webkit-backdrop-filter:blur(18px) saturate(1.2)!important;backdrop-filter:blur(18px) saturate(1.2)!important;
- border:1px solid rgba(150,165,255,.16)!important;
- box-shadow:0 14px 34px rgba(0,0,0,.55),-14px 0 30px -18px rgba(255,36,72,.55),14px 0 30px -18px rgba(36,112,255,.6),inset 0 1px rgba(255,255,255,.06)!important;
+ border:1px solid rgba(130,175,255,.2)!important;
+ box-shadow:0 14px 34px rgba(0,0,0,.45),inset 0 1px rgba(255,255,255,.05)!important;
 }
-html:not([data-theme="light"]) body.qdModern > nav.liquidNav.qdMotionNav .navIndicator{
- background:rgba(184,51,255,.09)!important;
- border:1px solid rgba(214,150,255,.75)!important;
- box-shadow:0 0 10px rgba(184,51,255,.55),0 0 22px rgba(184,51,255,.22),inset 0 0 12px rgba(184,51,255,.22)!important;
+html:not([data-theme="light"]) body.qdModern > nav.liquidNav.qdMotionNav::before{background:none!important}
+html:not([data-theme="light"]) body.qdModern > nav.liquidNav.qdMotionNav .navIndicator{background:transparent!important;border:0!important;box-shadow:none!important;border-radius:0!important}
+html:not([data-theme="light"]) body.qdModern > nav.liquidNav.qdMotionNav .navIndicator::after{
+ content:""!important;position:absolute!important;left:50%!important;bottom:1px!important;width:26px!important;height:3px!important;margin-left:-13px!important;
+ border-radius:3px!important;background:var(--neon-grad)!important;
+ box-shadow:0 0 8px rgba(184,51,255,.9),0 0 16px rgba(36,112,255,.6)!important;
 }
-html:not([data-theme="light"]) body.qdModern > nav.liquidNav.qdMotionNav button{color:#9db3d4!important;background:transparent!important}
+html:not([data-theme="light"]) body.qdModern > nav.liquidNav.qdMotionNav button{color:#9fb3d6!important;background:transparent!important;border-radius:16px!important;padding:3px 1px 8px!important;gap:3px!important}
 html:not([data-theme="light"]) body.qdModern > nav.liquidNav.qdMotionNav button.active{color:#fff!important}
-html:not([data-theme="light"]) body.qdModern > nav.liquidNav.qdMotionNav button.active .navIcon svg{filter:drop-shadow(0 0 4px rgba(219,163,255,.9)) drop-shadow(0 0 10px rgba(184,51,255,.6))!important}
-html:not([data-theme="light"]) body.qdModern > nav.liquidNav.qdMotionNav small{font-family:var(--font-display)!important;font-weight:600!important;letter-spacing:-.01em!important}
-html:not([data-theme="light"]) body.qdModern > nav.liquidNav.qdMotionNav button.active small{font-weight:700!important;text-shadow:0 0 8px rgba(219,163,255,.7)!important}
+html:not([data-theme="light"]) body.qdModern > nav.liquidNav.qdMotionNav .navIcon svg{width:22px!important;height:22px!important;transition:filter .2s ease!important}
+html:not([data-theme="light"]) body.qdModern > nav.liquidNav.qdMotionNav button.active .navIcon svg{filter:drop-shadow(0 0 6px rgba(184,51,255,.9))!important}
+html:not([data-theme="light"]) body.qdModern > nav.liquidNav.qdMotionNav small{font-family:var(--font-display)!important;font-weight:600!important;font-size:9.5px!important;letter-spacing:-.02em!important;color:inherit!important}
+html:not([data-theme="light"]) body.qdModern > nav.liquidNav.qdMotionNav button.active small{font-weight:700!important;text-shadow:none!important}
+/* Narrow phones: every label fits whole, «Clasificación» included. */
+@media (max-width:370px){
+ html:not([data-theme="light"]) body.qdModern > nav.liquidNav.qdMotionNav small{font-size:8.6px!important;letter-spacing:-.035em!important;text-overflow:clip!important}
+ html:not([data-theme="light"]) body.qdModern > nav.liquidNav.qdMotionNav button.active small{font-weight:650!important}
+}
 
 /* ---------- Inicio · portada de la jornada ---------- */
 html:not([data-theme="light"]) body.qdModern .qdHome .qdOverviewFeature.qdHeroSport{

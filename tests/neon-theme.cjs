@@ -33,7 +33,9 @@ assert.match(css, /\.qdOverviewStat-pot\{--stat:255,36,72\}/);
 assert.match(css, /\.qdOverviewStat-leader\{--stat:184,51,255\}/);
 assert.match(css, /\.qdOverviewStat-rank\{--stat:36,112,255\}/);
 assert.match(css, /\.qdRoundTabs button\.active\{[^}]*box-shadow/);
-assert.match(css, /\.navIndicator\{[^}]*box-shadow/);
+// Bottom dock (opción A): the indicator is a short neon tube under the active icon, no lit pill.
+assert.match(css, /\.navIndicator\{background:transparent!important;border:0!important;box-shadow:none/);
+assert.match(css, /\.navIndicator::after\{[^}]*width:26px!important;height:3px!important[^}]*background:var\(--neon-grad\)/);
 // Quiniela (opción C, botones cuadrados): 1 red, X violet, 2 blue; the backed team (or the VS on a draw) lights up.
 assert.match(css, /\.oneXtwo button\{[^}]*--pick:184,51,255;[^}]*border-radius:14px/);
 assert.match(css, /\.oneXtwo button\.pick1\{--pick:255,36,72\}/);
