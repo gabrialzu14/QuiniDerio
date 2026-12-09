@@ -14,7 +14,6 @@ import "./mobile-interactions.css";
 import "./engagement.css";
 import "./dynamic-motion.css";
 import "./quiniela-visual.css";
-import "./neon-theme.css";
 import {roundNeedsRefresh} from "./lib/live-window";
 import MatchScore from "./components/MatchScore";
 import RoundRail from "./components/RoundRail";
