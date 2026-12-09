@@ -41,42 +41,61 @@ function trace(c:CanvasRenderingContext2D,s:Stroke,from:number,to:number){
 }
 export function crestBox(W:number,H:number){const cw=Math.min(W*.74,H*.56*CW/CH),ch=cw*CH/CW;return{cw,ch,x:(W-cw)/2,y:H*.4-ch/2,s:cw/CW}}
 
+/* Neon colours from the CD Derio crest: saturated glass at the edge, pastel body and a hot white centre. */
+const TUBE:[number,string][]=[[.04,"#ff2448"],[.48,"#b833ff"],[.86,"#2470ff"]];
+const CORE:[number,string][]=[[.04,"#ffd6dd"],[.48,"#f3d9ff"],[.86,"#d5e3ff"]];
+function grad(c:CanvasRenderingContext2D,stops:[number,string][]){const g=c.createLinearGradient(CW*.3,0,CW*.7,CH);for(const[o,col]of stops)g.addColorStop(o,col);return g}
+function layer(){const c=document.createElement("canvas");return{c,x:c.getContext("2d")!}}
+type Vis=[Stroke,number,number,boolean,number];
+
 function createRenderer(cv:HTMLCanvasElement){
- const ctx=cv.getContext("2d")!,layer=document.createElement("canvas"),lx=layer.getContext("2d")!;
- const lv=[0,1,2,3].map(()=>{const c=document.createElement("canvas");return{c,x:c.getContext("2d")!}});
- const list=prepare();let W=0,H=0,k=1;
- const resize=()=>{k=Math.min(window.devicePixelRatio||1,2);W=cv.clientWidth;H=cv.clientHeight;cv.width=layer.width=Math.round(W*k);cv.height=layer.height=Math.round(H*k)};
+ const ctx=cv.getContext("2d")!,list=prepare(),tube=layer(),mask=layer();
+ /* Light around the tubes at three radii (in tube widths): tight halo, wide halo and the light falling on the wall. */
+ const LV=[{q:.5,r:3.2,a:1.1},{q:.25,r:9,a:.85},{q:.125,r:26,a:.6}].map(o=>({...o,...layer()}));
+ const settle=Math.max(...list.map(s=>s.t0+s.d))+.4;
+ let W=0,H=0,k=1,cached=false;
+ const resize=()=>{k=Math.min(window.devicePixelRatio||1,3);W=cv.clientWidth;H=cv.clientHeight;
+  cv.width=tube.c.width=Math.round(W*k);cv.height=tube.c.height=Math.round(H*k);
+  mask.c.width=Math.round(W*k*.5);mask.c.height=Math.round(H*k*.5);
+  for(const L of LV){L.c.width=Math.max(1,Math.round(W*k*L.q));L.c.height=Math.max(1,Math.round(H*k*L.q))}
+  cached=false};
+ const paint=(t:number,b:ReturnType<typeof crestBox>)=>{
+  const tw=cl(b.cw/118,2,3.4)/b.s,vis:Vis[]=[];
+  for(const s of list){const p=io(seg(t,s.t0,s.t0+s.d)),len=s.L*p;if(len<tw*.6)continue;
+   /* a line fades in from nothing while it starts, so no dot appears where it begins */
+   vis.push([s,len,p<1?cl(len/(tw*3)):1,p<1,p<1?1:1-seg(t,s.t0+s.d,s.t0+s.d+.35)])}
+  const setT=(c:CanvasRenderingContext2D,q:number)=>c.setTransform(b.s*k*q,0,0,b.s*k*q,b.x*k*q,b.y*k*q);
+  /* 1) light mask: white strokes slightly wider than the glass */
+  const m=mask.x;m.setTransform(1,0,0,1,0,0);m.clearRect(0,0,mask.c.width,mask.c.height);setT(m,.5);m.lineJoin="round";m.strokeStyle="#fff";
+  for(const[s,len,ga,drawing]of vis){m.beginPath();trace(m,s,0,len);m.lineCap=drawing?"butt":"round";m.globalAlpha=ga;m.lineWidth=tw*s.w*1.35;m.stroke()}
+  m.globalAlpha=1;
+  /* 2) real gaussian light: the shadow of an off-canvas copy of the mask (works in Safari too), then tinted red→violet→blue */
+  for(const L of LV){const x=L.x,w=L.c.width,h=L.c.height,off=w+h+200;x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,w,h);
+   x.shadowColor="#fff";x.shadowBlur=L.r*tw*b.s*k*L.q;x.shadowOffsetX=off;x.drawImage(mask.c,-off,0,w,h);
+   x.shadowColor="transparent";x.shadowBlur=0;x.shadowOffsetX=0;
+   x.globalCompositeOperation="source-in";setT(x,L.q);x.fillStyle=grad(x,TUBE);x.fillRect(-CW,-CH,CW*3,CH*3);x.globalCompositeOperation="source-over"}
+  /* 3) the glass tube, pass by pass so where tubes meet the bright cores stay on top and no dark seams appear */
+  const c=tube.x;c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,tube.c.width,tube.c.height);setT(c,1);c.lineJoin="round";
+  for(const[style,wk,ak]of[[grad(c,TUBE),1,1],[grad(c,CORE),.5,1],["#fff",.2,.75]]as[CanvasGradient|string,number,number][]){c.strokeStyle=style;
+   for(const[s,len,ga,drawing]of vis){c.beginPath();trace(c,s,0,len);c.lineCap=drawing?"butt":"round";c.globalAlpha=ga*ak;c.lineWidth=tw*s.w*wk;c.stroke()}}
+  /* fine glints at the drawing tips */
+  c.lineCap="round";c.strokeStyle="#fff";
+  for(const[s,len,ga,,fade]of vis){if(fade<=0)continue;const hl=Math.min(len,s.L*.1,70);c.beginPath();trace(c,s,len-hl*.5,len);c.globalAlpha=ga*fade;c.lineWidth=tw*s.w*.55;c.stroke()}
+  c.globalAlpha=1;
+ };
  const draw=(t:number)=>{
   if(!W)return;const b=crestBox(W,H);
-  lx.setTransform(1,0,0,1,0,0);lx.clearRect(0,0,layer.width,layer.height);
-  lx.setTransform(b.s*k,0,0,b.s*k,b.x*k,b.y*k);lx.lineJoin="round";
-  const gr=lx.createLinearGradient(CW*.3,0,CW*.7,CH);gr.addColorStop(.04,"#ff2b4e");gr.addColorStop(.48,"#c03cff");gr.addColorStop(.86,"#2b7bff");
-  const tube=Math.max(1.6,b.cw/150)/b.s,heads:[Stroke,number,number][]=[];
-  for(const s of list){const p=io(seg(t,s.t0,s.t0+s.d)),len=s.L*p,ga=cl(len/(tube*14));if(len<tube*.6)continue;
-   lx.beginPath();trace(lx,s,0,len);lx.lineCap=p<1?"butt":"round";
-   lx.strokeStyle=gr;lx.lineWidth=tube*s.w;lx.globalAlpha=ga;lx.stroke();
-   lx.strokeStyle="rgba(255,240,250,.55)";lx.lineWidth=tube*s.w*.34;lx.stroke();
-   const fade=p<1?1:1-seg(t,s.t0+s.d,s.t0+s.d+.3);if(fade>0)heads.push([s,len,fade*ga])}
-  /* fine glints at the drawing tips */
-  lx.lineCap="butt";
-  for(const[s,len,fade]of heads){const hl=Math.min(len,s.L*.12,90);
-   lx.beginPath();trace(lx,s,len-hl,len);lx.globalAlpha=.9*fade;lx.strokeStyle="#ffe8f4";lx.lineWidth=tube*s.w*.55;lx.stroke();
-   lx.beginPath();trace(lx,s,len-hl*.35,len);lx.globalAlpha=fade;lx.strokeStyle="#fff";lx.lineWidth=tube*s.w*.4;lx.stroke()}
-  lx.globalAlpha=1;
-  let src:HTMLCanvasElement=layer;
-  for(const L of lv){const w=Math.max(1,src.width>>1),h=Math.max(1,src.height>>1);if(L.c.width!==w||L.c.height!==h){L.c.width=w;L.c.height=h}
-   L.x.clearRect(0,0,w,h);L.x.imageSmoothingQuality="high";L.x.drawImage(src,0,0,w,h);src=L.c}
+  /* once every line is lit the layers no longer change: only the switch-on flicker is recomposed */
+  if(!(cached&&t>=settle)){paint(t,b);cached=t>=settle}
+  const fl=[1,.25,1,.5,.15,1,.7,1],ft=seg(t,3.45,3.95),flick=ft>0&&ft<1?fl[Math.floor(ft*fl.length)]:1;
+  const on=out(seg(t,3.8,4.3)),lit=(.8+.2*on)*flick,glow=(.72+.28*on)*flick;
+  /* 4) dark wall, light spill, halos and the glass on top */
   ctx.setTransform(1,0,0,1,0,0);
   const cx=W*k/2,cy=(b.y+b.ch*.45)*k,g=ctx.createRadialGradient(cx,cy,0,cx,cy,Math.max(W,H)*k*.8);
-  g.addColorStop(0,"#0d1226");g.addColorStop(1,"#020308");ctx.fillStyle=g;ctx.fillRect(0,0,cv.width,cv.height);
-  const fl=[1,.25,1,.5,.15,1,.7,1],ft=seg(t,3.45,3.95),flick=ft>0&&ft<1?fl[Math.floor(ft*fl.length)]:1;
-  const on=out(seg(t,3.8,4.3)),base=(.82+.18*on)*flick;
-  ctx.globalCompositeOperation="lighter";
-  ctx.globalAlpha=.8*base*(.7+.5*on);ctx.drawImage(lv[3].c,0,0,cv.width,cv.height);
-  ctx.globalAlpha=.8*base;ctx.drawImage(lv[2].c,0,0,cv.width,cv.height);
-  ctx.globalAlpha=.6*base;ctx.drawImage(lv[1].c,0,0,cv.width,cv.height);
-  ctx.globalAlpha=base;ctx.drawImage(layer,0,0);
-  ctx.globalCompositeOperation="source-over";ctx.globalAlpha=1;
+  g.addColorStop(0,"#0b0f22");g.addColorStop(1,"#020308");ctx.fillStyle=g;ctx.fillRect(0,0,cv.width,cv.height);
+  ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality="high";ctx.globalCompositeOperation="lighter";
+  for(let i=LV.length-1;i>=0;i--){ctx.globalAlpha=LV[i].a*glow;ctx.drawImage(LV[i].c,0,0,cv.width,cv.height)}
+  ctx.globalCompositeOperation="source-over";ctx.globalAlpha=lit;ctx.drawImage(tube.c,0,0);ctx.globalAlpha=1;
  };
  return{resize,draw,size:()=>({W,H})};
 }

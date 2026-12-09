@@ -6,17 +6,29 @@ const tsx = read('app/components/AppSplash.tsx'), css = read('app/components/app
 
 // Neon intro: crest strokes from the vectorized crest, drawn from zero, red→violet→blue tubes, transparent fill.
 const crest = JSON.parse(read('app/components/neon-crest.json'));
-assert.ok(Array.isArray(crest) && crest.length > 60, 'Crest strokes present');
+assert.ok(Array.isArray(crest) && crest.length >= 40, 'Crest strokes present');
 for (const s of crest) {
   assert.equal(s.length, 6, 'Stroke = [start, duration, width, group, length, points]');
   assert.ok(s[0] >= 0 && s[0] + s[1] <= 4, 'Every line is drawn before the sign switches on');
   assert.ok(s[5].length >= 4 && s[5].length % 2 === 0, 'Polyline points');
 }
+// Church and tree redrawn as clean single tubes; nothing inside the tree crown (old leftover line at y≈470 gone).
 assert.ok(!crest.some(s => s[3] === 3 && s[2] === 0.6), 'No drawing inside the tree crown');
-assert.match(tsx, /addColorStop\(\.04,"#ff2b4e"\)[\s\S]*addColorStop\(\.48,"#c03cff"\)[\s\S]*addColorStop\(\.86,"#2b7bff"\)/, 'Red to blue neon');
+const inCrown = s => { const f = s[5]; for (let i = 0; i < f.length; i += 2) if (f[i] > 900 && f[i] < 1230 && f[i+1] > 230 && f[i+1] < 470) return true; return false; };
+assert.ok(!crest.some(s => s[3] === 3 && s[5].length < 200 && inCrown(s)), 'No leftover marks inside the crown');
+assert.ok(crest.filter(s => s[3] === 2).length <= 20 && crest.filter(s => s[3] === 3).length <= 12, 'Clean tubes, not sketch fragments');
+assert.match(tsx, /TUBE:\[number,string\]\[\]=\[\[\.04,"#ff2448"\],\[\.48,"#b833ff"\],\[\.86,"#2470ff"\]\]/, 'Red to blue neon glass');
+assert.match(tsx, /CORE:\[number,string\]\[\]=/, 'Pastel body inside the glass');
+// Real light: gaussian halos (shadow blur, Safari-safe) at three radii incl. light on the wall, tinted with the tube gradient.
+assert.match(tsx, /\{q:\.5,r:3\.2,a:1\.1\},\{q:\.25,r:9,a:\.85\},\{q:\.125,r:26,a:\.6\}/);
+assert.match(tsx, /x\.shadowBlur=L\.r\*tw\*b\.s\*k\*L\.q/);
+assert.match(tsx, /globalCompositeOperation="source-in"/);
+// The glass is drawn over the light (not added on top), so straight lines keep their colour instead of washing out to white.
+assert.match(tsx, /ctx\.globalCompositeOperation="source-over";ctx\.globalAlpha=lit;ctx\.drawImage\(tube\.c,0,0\)/);
+assert.match(tsx, /pass by pass so where tubes meet the bright cores stay on top/);
 assert.doesNotMatch(tsx, /\.arc\(/, 'No white dots at the drawing tips');
 assert.match(tsx, /fine glints at the drawing tips/);
-assert.match(tsx, /ga=cl\(len\/\(tube\*14\)\)/, 'Lines fade in from nothing, no start dots');
+assert.match(tsx, /p<1\?cl\(len\/\(tw\*3\)\):1/, 'Lines fade in from nothing, no start dots; finished lines at full light');
 
 // Wordmark: QUINI bold + DERIO light, white, Montserrat like the Derio Cup, letter by letter.
 // Self-hosted official Google Fonts Montserrat (variable 100-900, normal + italic): no fetch at build time.
