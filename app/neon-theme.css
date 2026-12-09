@@ -283,6 +283,76 @@ html:not([data-theme="light"]) body.qdModern .qdTab-quiniela .roundDock .savePre
 }
 html:not([data-theme="light"]) body.qdModern .qdTab-quiniela .roundDock .savePrediction:disabled{background:rgba(5,20,45,.6)!important;border-color:rgba(130,175,255,.18)!important;color:#6f86ab!important}
 
+/* ---------- Pronósticos · opción D «marcador luminoso» ---------- */
+/* Round selector (shared by every tab that uses it): navy chips, the chosen round lit in blue. */
+html:not([data-theme="light"]) body.qdModern .qdRoundTrack>button{
+ font-family:var(--font-display)!important;font-weight:700!important;
+ background:rgba(13,40,81,.7)!important;border-color:rgba(130,175,255,.25)!important;color:#c6d6ef!important;
+}
+html:not([data-theme="light"]) body.qdModern .qdRoundTrack>button.active{
+ background:rgba(36,112,255,.22)!important;border-color:var(--neon-blue-soft)!important;color:#fff!important;
+ box-shadow:0 0 10px rgba(36,112,255,.6),0 0 24px rgba(36,112,255,.22),inset 0 0 10px rgba(36,112,255,.3)!important;
+}
+html:not([data-theme="light"]) body.qdModern .qdRoundTrain{background:var(--neon-blue-soft)!important;box-shadow:0 0 9px rgba(36,112,255,.8)!important}
+html:not([data-theme="light"]) body.qdModern .predictionsPage :is(.unifiedRoundPredictions,.predictionSessionNotice){
+ background:linear-gradient(180deg,var(--night-2),var(--night-1))!important;border-color:var(--night-line)!important;
+}
+html:not([data-theme="light"]) body.qdModern .predictionsPage .predictionSectionTitle h2,html:not([data-theme="light"]) body.qdModern .predictionsPage .predictionSessionNotice b{font-family:var(--font-display)!important;font-weight:800!important;color:#fff!important}
+html:not([data-theme="light"]) body.qdModern .predictionsPage .predictionSectionTitle small{font-family:var(--font-display)!important;color:var(--night-muted)!important}
+html:not([data-theme="light"]) body.qdModern .predictionsPage .matchRivalsCard{
+ display:flex!important;flex-direction:column!important;gap:10px!important;
+ background:linear-gradient(180deg,var(--night-2),var(--night-1))!important;border:1px solid var(--night-line)!important;border-radius:20px!important;
+ box-shadow:0 14px 30px rgba(0,0,0,.25),inset 0 1px rgba(255,255,255,.05)!important;
+}
+/* The result as a stadium light board. */
+html:not([data-theme="light"]) body.qdModern .predictionsPage .matchRivalsCard .matchRivalsFixture{
+ order:1;border-radius:16px!important;background:#030c1f!important;border:1px solid rgba(130,175,255,.2)!important;
+ box-shadow:inset 0 0 24px rgba(0,0,0,.6)!important;
+}
+html:not([data-theme="light"]) body.qdModern .predictionsPage .matchRivalsCard .matchRivalsFixture .matchRivalsTeamName{font-family:var(--font-display)!important;font-weight:700!important;color:#fff!important}
+html:not([data-theme="light"]) body.qdModern .predictionsPage .matchRivalsCard .matchRivalsFixture :is(.matchRivalsDate,.matchRivalsVenue){font-family:var(--font-display)!important;font-weight:600!important;color:var(--night-muted)!important}
+html:not([data-theme="light"]) body.qdModern .predictionsPage .matchRivalsCard .matchRivalsFixture .matchRivalsScore{
+ font-family:var(--font-display)!important;font-weight:800!important;font-size:28px!important;letter-spacing:.04em!important;color:#fff!important;
+ text-shadow:0 0 6px #fff,0 0 16px rgba(184,51,255,.9),0 0 34px rgba(36,112,255,.7)!important;
+}
+/* Picks in two columns; the 1/X/2 chip keeps the Quiniela colours. */
+html:not([data-theme="light"]) body.qdModern .predictionsPage .matchRivalsCard .matchRivalsPlayers{order:2;row-gap:6px!important;column-gap:6px!important;padding:0!important;border:0!important}
+html:not([data-theme="light"]) body.qdModern .predictionsPage .matchRivalsCard .matchRivalsPlayers>li:not(.matchRivalsEmpty){
+ padding:5px 6px!important;border-radius:12px!important;
+ background:rgba(5,20,45,.45)!important;border:1px solid rgba(130,175,255,.12)!important;
+ transition:opacity .25s ease!important;
+}
+html:not([data-theme="light"]) body.qdModern .predictionsPage .matchRivalsCard .matchRivalsPlayers>li>b{font-family:var(--font-display)!important;font-weight:600!important;color:#fff!important}
+html:not([data-theme="light"]) body.qdModern .predictionsPage .matchRivalsCard .matchRivalsPlayers .rankingAvatar{border:1px solid rgba(130,175,255,.35)!important}
+html:not([data-theme="light"]) body.qdModern .predictionsPage .matchRivalsCard .matchRivalsPlayers .rankingAvatar.currentUserAvatar{background:linear-gradient(135deg,#ff2448,#b833ff 55%,#2470ff)!important;border:0!important;color:#fff!important}
+html:not([data-theme="light"]) body.qdModern .predictionsPage .matchRivalsCard .matchRivalsPlayers .pickResult.hasPick{
+ --pick:184,51,255;
+ border:1.5px solid rgb(var(--pick))!important;border-radius:8px!important;background:rgba(var(--pick),.22)!important;
+ color:#fff!important;font-family:var(--font-display)!important;font-weight:800!important;
+ box-shadow:0 0 8px rgba(var(--pick),.55),inset 0 0 8px rgba(var(--pick),.35)!important;
+}
+html:not([data-theme="light"]) body.qdModern .predictionsPage .matchRivalsCard .matchRivalsPlayers .pickResult.hasPick.pick1{--pick:255,36,72}
+html:not([data-theme="light"]) body.qdModern .predictionsPage .matchRivalsCard .matchRivalsPlayers .pickResult.hasPick.pick2{--pick:36,112,255}
+/* Once the match is over: hits stay lit with a green edge, misses switch off. */
+html:not([data-theme="light"]) body.qdModern .predictionsPage .matchRivalsCard .matchRivalsPlayers>li:has(.pickResult.predictionCorrect){border-color:rgba(43,245,180,.55)!important;box-shadow:0 0 10px rgba(43,245,180,.18)!important}
+html:not([data-theme="light"]) body.qdModern .predictionsPage .matchRivalsCard .matchRivalsPlayers>li:has(.pickResult.resultKnown:not(.predictionCorrect)){opacity:.42!important}
+html:not([data-theme="light"]) body.qdModern .predictionsPage .matchRivalsCard .matchRivalsPlayers .pickResult.hasPick.resultKnown:not(.predictionCorrect){box-shadow:none!important}
+html:not([data-theme="light"]) body.qdModern .predictionsPage .matchRivalsCard .matchRivalsEmpty{order:2;color:var(--night-muted)!important}
+/* Trends under the picks: three tube segments, each label right under its own segment. */
+html:not([data-theme="light"]) body.qdModern .predictionsPage .matchRivalsCard .qdVoteTrend{order:3;margin:0!important;background:rgba(5,20,45,.45)!important;border-color:rgba(130,175,255,.14)!important}
+html:not([data-theme="light"]) body.qdModern .predictionsPage .matchRivalsCard .qdVoteTrendTop{font-family:var(--font-display)!important;color:#9fb3d6!important}
+html:not([data-theme="light"]) body.qdModern .predictionsPage .matchRivalsCard .qdVoteBar{height:8px!important;overflow:visible!important;background:transparent!important;filter:drop-shadow(0 0 5px rgba(184,51,255,.45))!important}
+html:not([data-theme="light"]) body.qdModern .predictionsPage .matchRivalsCard .qdVoteBarPart{border-radius:99px!important}
+html:not([data-theme="light"]) body.qdModern .predictionsPage .matchRivalsCard .qdVoteBarPart+.qdVoteBarPart{border-left:3px solid var(--night-1)!important}
+html:not([data-theme="light"]) body.qdModern .predictionsPage .matchRivalsCard .qdVoteBar0{background:var(--neon-red)!important}
+html:not([data-theme="light"]) body.qdModern .predictionsPage .matchRivalsCard .qdVoteBar1{background:var(--neon-violet)!important}
+html:not([data-theme="light"]) body.qdModern .predictionsPage .matchRivalsCard .qdVoteBar2{background:var(--neon-blue)!important}
+html:not([data-theme="light"]) body.qdModern .predictionsPage .matchRivalsCard .qdVoteLabel{font-family:var(--font-display)!important;font-weight:700!important;color:#c6d6ef!important}
+html:not([data-theme="light"]) body.qdModern .predictionsPage .matchRivalsCard .qdVoteLabel b{color:#fff!important}
+html:not([data-theme="light"]) body.qdModern .predictionsPage .matchRivalsCard .qdVoteLabel0:before{background:var(--neon-red)!important}
+html:not([data-theme="light"]) body.qdModern .predictionsPage .matchRivalsCard .qdVoteLabel1:before{background:var(--neon-violet)!important}
+html:not([data-theme="light"]) body.qdModern .predictionsPage .matchRivalsCard .qdVoteLabel2:before{background:var(--neon-blue)!important}
+
 @media (prefers-reduced-motion:reduce){
  html:not([data-theme="light"]) body.qdModern .qdHome .qdOverviewSummary .qdOverviewCta.qdHeroSportCta:active{transform:none!important}
  html:not([data-theme="light"]) body.qdModern .qdHome .qdOverviewSummary .qdOverviewCta.qdHeroSportCta::before{animation:none!important;transform:translate(-50%,-50%) rotate(.2turn)!important}

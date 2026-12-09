@@ -47,6 +47,18 @@ assert.match(css, /\.oneXtwo button\.active:is\(\.pick1,\.pickX,\.pick2\) b\{col
 // Confirm button is the same «letrero vivo», only when it can be pressed, and still under reduced motion.
 assert.match(css, /\.savePrediction:not\(:disabled\)::before\{[^}]*conic-gradient[^}]*animation:qdNeonRun/);
 assert.match(css, /prefers-reduced-motion:reduce\)\{[\s\S]*\.savePrediction:not\(:disabled\)::before\{animation:none!important/);
+// Pronósticos (opción D): light-board score, two-column picks in Quiniela colours, hits lit, misses off.
+assert.match(css, /\.matchRivalsCard \.matchRivalsFixture\{[^}]*background:#030c1f/);
+assert.match(css, /\.matchRivalsCard \.matchRivalsPlayers \.pickResult\.hasPick\.pick1\{--pick:255,36,72\}/);
+assert.match(css, /\.matchRivalsCard \.matchRivalsPlayers \.pickResult\.hasPick\.pick2\{--pick:36,112,255\}/);
+assert.match(css, /li:has\(\.pickResult\.predictionCorrect\)\{border-color:rgba\(43,245,180/);
+assert.match(css, /li:has\(\.pickResult\.resultKnown:not\(\.predictionCorrect\)\)\{opacity:\.42/);
+assert.match(css, /\.qdRoundTrack>button\.active\{[^}]*box-shadow/);
+// Each trend label sits under its own bar segment (same width) and is left out when nobody chose it.
+const voteTrend = fs.readFileSync(path.join(__dirname, '..', 'app', 'components', 'VoteTrend.tsx'), 'utf8');
+assert.match(voteTrend, /percent>0&&<i key=\{index\}/);
+assert.match(voteTrend, /percent>0&&<span[^>]*className=\{"qdVoteLabel qdVoteLabel"\+index\} style=\{\{width:percent\+"%"\}\}/);
+assert.match(fs.readFileSync(path.join(__dirname, '..', 'app', 'engagement.css'), 'utf8'), /\.qdVoteLegend\{display:flex;/);
 // Text stays white: no neon-coloured body text.
 assert.doesNotMatch(css, /[^-]color:var\(--neon-(red|violet|blue)\)/);
-console.log('Passed neon theme: dark-only, intro palette, Montserrat headings, Inicio and Quiniela lit with restraint.');
+console.log('Passed neon theme: dark-only, intro palette, Montserrat headings, Inicio, Quiniela and Pronósticos lit with restraint.');
