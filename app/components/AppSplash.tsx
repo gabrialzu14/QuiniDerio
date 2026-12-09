@@ -4,11 +4,11 @@ import localFont from "next/font/local";
 import CREST from "./neon-crest.json";
 import "./app-splash.css";
 
-/* Montserrat va incluida en el proyecto (app/fonts) para que la build no dependa de descargarla de Google Fonts. */
+/* Montserrat oficial de Google Fonts (v9, variable 100–900, normal y cursiva), incluida en app/fonts
+   para que la build no dependa de descargarla. El navegador solo baja la cursiva si se usa. */
 const montserrat=localFont({src:[
-  {path:"../fonts/montserrat-latin-300-normal.woff2",weight:"300",style:"normal"},
-  {path:"../fonts/montserrat-latin-500-normal.woff2",weight:"500",style:"normal"},
-  {path:"../fonts/montserrat-latin-800-normal.woff2",weight:"800",style:"normal"},
+  {path:"../fonts/Montserrat-latin-var.woff2",weight:"100 900",style:"normal"},
+  {path:"../fonts/Montserrat-latin-var-italic.woff2",weight:"100 900",style:"italic"},
 ],display:"swap"});
 
 /* Pantalla de carga inicial: intro de neón. Cada línea del escudo vectorizado del CD Derio se dibuja desde cero
