@@ -146,14 +146,6 @@ html body.qdModern .authForm h1 {font-size:30px!important;letter-spacing:-1px!im
 html body.qdModern .authForm input:not([type="checkbox"]):not([type="file"]) {min-height:50px!important;border-radius:11px!important;border:1px solid var(--qd-border)!important;background:var(--qd-bg)!important;color:var(--qd-text)!important;font-size:16px!important;}
 html body.qdModern .authLogo {margin:12px auto 24px!important;}
 .qdLaunch {position:fixed;inset:0;z-index:100000;min-width:100%;max-width:none;min-height:100dvh;margin:0;padding:24px;display:flex;flex-direction:column;align-items:center;justify-content:center;background:var(--qd-bg);color:var(--qd-text);}
-.qdLaunchEmblem {position:relative;display:grid;place-items:center;width:80px;height:90px;border-radius:22px 22px 36px 36px;background:linear-gradient(140deg,#ef4961,#be2346);box-shadow:0 14px 40px #e43d5025;margin-bottom:26px;}
-.qdLaunchEmblem span {font-size:28px;font-weight:850;color:#fff;letter-spacing:-1px;}
-.qdLaunchEmblem i {position:absolute;inset:-18px;border:1px solid var(--qd-border);border-radius:50%;animation:qdLaunchPulse 1.8s ease-out infinite;}
-.qdLaunchWordmark {font-size:30px;letter-spacing:-1.5px;}
-.qdLaunchWordmark>span {color:var(--qd-red);}
-.qdLaunch>small {font-size:10px;color:var(--qd-muted);margin-top:15px;}
-.qdLaunchTrack {height:3px;width:160px;margin-top:28px;border-radius:8px;background:var(--qd-border);overflow:hidden;}
-.qdLaunchTrack i {display:block;height:100%;width:40%;background:var(--qd-blue);border-radius:8px;animation:qdLoadingSweep 1.3s ease-in-out infinite;}
 .qdDataLoading {display:flex;align-items:center;gap:10px;position:relative;overflow:hidden;padding:13px 16px;margin-bottom:22px;border:1px solid var(--qd-border);border-radius:12px;background:var(--qd-surface);font-size:11px;color:var(--qd-muted);}
 .qdLoadingDot {height:6px;width:6px;flex:0 0 6px;border-radius:50%;background:var(--qd-blue);}
 .qdLoadingLine {position:absolute;bottom:0;left:0;height:2px;width:25%;background:var(--qd-blue);animation:qdLoadingSweep 1.5s ease-in-out infinite;}
@@ -170,7 +162,6 @@ html body.qdModern button:disabled {cursor:default!important;}
   html body.qdModern .qdSide>button:hover {background:var(--qd-surface)!important;color:var(--qd-text)!important;}
 }
 @keyframes qdModernEnter {from{opacity:.5;transform:translateY(8px)}to{opacity:1;transform:none}}
-@keyframes qdLaunchPulse {0%{transform:scale(.9);opacity:.8}100%{transform:scale(1.15);opacity:0}}
 @keyframes qdLoadingSweep {0%{transform:translateX(-110%)}100%{transform:translateX(410%)}}
 @media(max-width:800px) {
   html body.qdModern main.dashboard {width:100%!important;max-width:600px!important;padding:0 max(18px,env(safe-area-inset-left)) calc(110px + env(safe-area-inset-bottom)) max(18px,env(safe-area-inset-right))!important;}
@@ -215,7 +206,7 @@ html body.qdModern button:disabled {cursor:default!important;}
   html body.qdModern .qdOverviewSummary .qdOverviewStat {padding:14px 10px;}
 }
 @media(prefers-reduced-motion:reduce) {
-  html body.qdModern *,html body.qdModern *::before,html body.qdModern *::after {animation:none!important;transition:none!important;scroll-behavior:auto!important;}
+  html body.qdModern :not(.qdSplash,.qdSplash *),html body.qdModern :not(.qdSplash,.qdSplash *)::before,html body.qdModern :not(.qdSplash,.qdSplash *)::after {animation:none!important;transition:none!important;scroll-behavior:auto!important;}
   html body.qdModern .qdTabEnter,
   html body.qdModern .qdMotionNav .navIndicator,
   html body.qdModern button:not(:disabled) {animation:none!important;transition:none!important;}

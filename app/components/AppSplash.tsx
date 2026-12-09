@@ -6,7 +6,11 @@ import "./app-splash.css";
 
 const montserrat=Montserrat({subsets:["latin"],weight:["300","500","800"],display:"swap"});
 
-/* Neon intro: the CD Derio crest drawn line by line as red-to-blue neon tubes, then QUINIDERIO. */
+/* Pantalla de carga inicial: intro de neón. Cada línea del escudo vectorizado del CD Derio se dibuja desde cero
+   como un tubo de neón rojo-azul, el letrero se enciende y QUINIDERIO aparece letra a letra (Montserrat, como la Derio Cup).
+   Se entra tocando la pantalla, en cualquier momento; mientras tanto la app carga datos e imágenes por detrás. */
+/** Espera máxima extra, tras tocar, a que lleguen los datos y las imágenes de la primera pantalla. */
+export const SPLASH_EXTRA_MS = 2500;
 type Raw=[number,number,number,number,number,number[]];
 type Stroke={t0:number;d:number;w:number;L:number;f:number[];cum:Float32Array;n:number};
 const CW=1460,CH=2000,DRAW_END=4.0,END=5.2;
@@ -72,12 +76,17 @@ function createRenderer(cv:HTMLCanvasElement){
  return{resize,draw,size:()=>({W,H})};
 }
 
-export default function AppSplash({ready,onDone}:{ready:boolean;onDone:()=>void}){
- const canvas=useRef<HTMLCanvasElement>(null),root=useRef<HTMLDivElement>(null);
+let tapped=false;
+const waiters:(()=>void)[]=[];
+function tapIntro(){if(tapped)return;tapped=true;waiters.splice(0).forEach(fn=>fn())}
+
+export default function AppSplash({ready}:{ready:boolean}){
+ const canvas=useRef<HTMLCanvasElement>(null);
  const [phase,setPhase]=useState<"play"|"name"|"prompt">("play");
- const [wantEnter,setWantEnter]=useState(false),[leaving,setLeaving]=useState(false);
+ const [entering,setEntering]=useState(false);
  const [wordTop,setWordTop]=useState<number|null>(null);
  useEffect(()=>{
+  tapped=false;
   const cv=canvas.current;if(!cv)return;
   const r=createRenderer(cv),reduce=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   let t=reduce?END:0,start=0,raf=0,named=false,prompted=false;
@@ -87,18 +96,40 @@ export default function AppSplash({ready,onDone}:{ready:boolean;onDone:()=>void}
    if(!prompted&&t>=4.6){prompted=true;setPhase("prompt")}
    if(t<DRAW_END+.6)raf=requestAnimationFrame(tick)};
   place();
-  if(reduce){setPhase("prompt")}else raf=requestAnimationFrame(tick);
+  if(reduce)setPhase("prompt");else raf=requestAnimationFrame(tick);
   const ro=new ResizeObserver(place);ro.observe(cv);
   return()=>{cancelAnimationFrame(raf);ro.disconnect()};
  },[]);
- useEffect(()=>{if(!wantEnter||!ready)return;setLeaving(true);const id=window.setTimeout(onDone,420);return()=>window.clearTimeout(id)},[wantEnter,ready,onDone]);
- const enter=()=>setWantEnter(true);
- return <div ref={root} className={"qdNeonIntro"+(leaving?" is-leaving":"")} role="button" tabIndex={0} aria-label="QuiniDerio. Toca para empezar"
+ const enter=()=>{setEntering(true);tapIntro()};
+ return <div className={"qdNeonIntro qdSplash"+(ready?" is-ready":"")} role="button" tabIndex={0} aria-label="QuiniDerio. Toca para empezar"
   onClick={enter} onKeyDown={e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();enter()}}}>
   <canvas ref={canvas} aria-hidden="true"/>
   <div className={"qdNeonWord "+montserrat.className+(phase!=="play"?" is-on":"")} style={{top:wordTop??undefined,visibility:wordTop===null?"hidden":undefined}} aria-hidden="true">
    <b>{"QUINI".split("").map((ch,i)=><i key={i} style={{"--k":i} as CSSProperties}>{ch}</i>)}<span>{"DERIO".split("").map((ch,i)=><i key={i} style={{"--k":i+5} as CSSProperties}>{ch}</i>)}</span></b>
-   <small className={phase==="prompt"?"is-on":""}>{wantEnter&&!ready?"Cargando…":"Toca para empezar"}</small>
+   <small className={phase==="prompt"||entering?"is-on":""}>{entering?"Cargando…":"Toca para empezar"}</small>
   </div>
  </div>;
+}
+
+/** Se resuelve cuando se toca la intro (o al momento si no hay intro en pantalla). */
+export function whenIntroDone():Promise<void>{
+ if(typeof document==="undefined"||tapped||!document.querySelector(".qdNeonIntro:not(.is-leaving)"))return Promise.resolve();
+ return new Promise(resolve=>waiters.push(resolve));
+}
+
+/** Sustituye la intro por una copia (con el neón ya pintado) que se desvanece encima de la app y luego se borra. */
+export function releaseSplash(){
+ if(typeof document==="undefined")return;
+ const live=document.querySelector<HTMLElement>(".qdNeonIntro:not(.is-leaving)");
+ if(!live)return;
+ const ghost=live.cloneNode(true) as HTMLElement;
+ ghost.classList.add("is-leaving");
+ ghost.setAttribute("aria-hidden","true");
+ ghost.removeAttribute("role");ghost.removeAttribute("aria-label");ghost.removeAttribute("tabindex");
+ const from=live.querySelector("canvas"),to=ghost.querySelector("canvas");
+ if(from&&to){to.width=from.width;to.height=from.height;to.getContext("2d")?.drawImage(from,0,0)}
+ document.body.appendChild(ghost);
+ const done=()=>ghost.remove();
+ ghost.addEventListener("animationend",event=>{if(event.target===ghost)done()});
+ window.setTimeout(done,900);
 }
