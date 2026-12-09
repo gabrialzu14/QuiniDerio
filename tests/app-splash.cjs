@@ -2,7 +2,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const read = p => fs.readFileSync(path.resolve(__dirname, '..', p), 'utf8');
-const tsx = read('app/components/AppSplash.tsx'), css = read('app/components/app-splash.css'), page = read('app/page.tsx'), layout = read('app/layout.tsx');
+const tsx = read('app/components/AppSplash.tsx'), fontModule = read('app/fonts/montserrat.ts'), css = read('app/components/app-splash.css'), page = read('app/page.tsx'), layout = read('app/layout.tsx');
 
 // Neon intro: crest strokes from the vectorized crest, drawn from zero, red→violet→blue tubes, transparent fill.
 const crest = JSON.parse(read('app/components/neon-crest.json'));
@@ -32,10 +32,12 @@ assert.match(tsx, /p<1\?cl\(len\/\(tw\*3\)\):1/, 'Lines fade in from nothing, no
 
 // Wordmark: QUINI bold + DERIO light, white, Montserrat like the Derio Cup, letter by letter.
 // Self-hosted official Google Fonts Montserrat (variable 100-900, normal + italic): no fetch at build time.
-assert.match(tsx, /import localFont from "next\/font\/local"/);
-assert.doesNotMatch(tsx, /next\/font\/google/);
+assert.match(tsx, /import \{montserrat\} from "\.\.\/fonts\/montserrat"/);
+assert.match(fontModule, /import localFont from "next\/font\/local"/);
+assert.match(fontModule, /variable:"--font-montserrat"/);
+assert.doesNotMatch(tsx + fontModule, /next\/font\/google/);
 for (const [file, style] of [["Montserrat-latin-var.woff2","normal"],["Montserrat-latin-var-italic.woff2","italic"]]) {
-  assert.ok(tsx.includes(`${file}",weight:"100 900",style:"${style}"`), file);
+  assert.ok(fontModule.includes(`./${file}",weight:"100 900",style:"${style}"`), file);
   assert.ok(fs.existsSync(path.join(__dirname, "..", "app", "fonts", file)), file);
 }
 assert.match(tsx, /"QUINI"\.split\(""\)[\s\S]*<span>\{"DERIO"\.split\(""\)/);

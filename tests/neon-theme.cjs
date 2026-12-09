@@ -1,0 +1,32 @@
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const read = p => fs.readFileSync(path.resolve(__dirname, '..', p), 'utf8');
+const css = read('app/neon-theme.css'), page = read('app/page.tsx'), layout = read('app/layout.tsx');
+
+// Loaded after the other page styles, dark theme only (light theme keeps its own surfaces).
+assert.match(page, /import "\.\/quiniela-visual\.css";\nimport "\.\/neon-theme\.css";/);
+const rules = css.replace(/\/\*[\s\S]*?\*\//g, '').split('}').map(r => r.trim()).filter(r => r.includes('{'));
+for (const r of rules) {
+  const sel = r.slice(0, r.indexOf('{')).trim();
+  if (/^(:root|body|@media|@keyframes|from|to)\b/.test(sel) || /^\s*$/.test(sel)) continue;
+  assert.match(sel, /html:not\(\[data-theme="light"\]\)/, 'Neon only in the dark theme: ' + sel.slice(0, 80));
+}
+// Palette from the intro and the Montserrat display face (defined on body, where next/font puts its variable).
+assert.match(css, /--neon-grad:linear-gradient\(100deg,#ff2448 0%,#b833ff 50%,#2470ff 100%\)/);
+assert.match(css, /body\{--font-display:var\(--font-montserrat\)/);
+assert.match(layout, /montserrat\.variable/);
+// Header wordmark as in the intro: QUINI heavy, DERIO light, white.
+assert.match(css, /\.logo \.qd-quini\{font-weight:800!important\}/);
+assert.match(css, /\.logo :is\(\.qd-de,\.qd-rio\)\{font-weight:300!important\}/);
+// Inicio: hero in a red→blue tube, one lit main action, one colour per stat, lit active round and nav tab.
+assert.match(css, /\.qdHeroSport\{[^}]*var\(--neon-grad\) border-box/);
+assert.match(css, /\.qdHeroSportCta\{[^}]*background:var\(--neon-grad\)/);
+assert.match(css, /\.qdOverviewStat-pot\{--stat:255,36,72\}/);
+assert.match(css, /\.qdOverviewStat-leader\{--stat:184,51,255\}/);
+assert.match(css, /\.qdOverviewStat-rank\{--stat:36,112,255\}/);
+assert.match(css, /\.qdRoundTabs button\.active\{[^}]*box-shadow/);
+assert.match(css, /\.navIndicator\{[^}]*box-shadow/);
+// Text stays white: no neon-coloured body text.
+assert.doesNotMatch(css, /[^-]color:var\(--neon-(red|violet|blue)\)/);
+console.log('Passed neon theme: dark-only, intro palette, Montserrat headings, Inicio hero/stats/rounds/nav lit with restraint.');
