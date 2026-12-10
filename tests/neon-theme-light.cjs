@@ -39,4 +39,5 @@ const motion = read('app/dynamic-motion.css');
 assert.match(motion, /\.qdRoundNavigator\{position:relative;min-width:0;max-width:100%;overflow:visible;display:flow-root\}/);
 assert.match(motion, /mask-image:linear-gradient\(90deg,transparent 0,#000 10px/);
 assert.match(motion, /\.qdRoundNavigator::after\{content:none!important\}/);
+assert.match(extra, /nav.liquidNav.qdMotionNav.qdMotionNav .navIndicator\{background:transparent!important;background-image:none!important/);
 console.log('Passed neon light theme: generated from the dark neon theme, readable text, night photo cards, hand-tuned extras and an unclipped round rail.');

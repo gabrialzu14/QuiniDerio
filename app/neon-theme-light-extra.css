@@ -37,3 +37,10 @@ html[data-theme="light"] body.qdModern.qdModern :is(.choice .choiceHead em,.visu
 html[data-theme="light"] body.qdModern.qdModern :is(.choice,.visualChoice) .optionCards button{background:rgba(255,255,255,.75)!important;border:1px solid var(--night-line)!important;color:#0c1745!important}
 html[data-theme="light"] body.qdModern.qdModern :is(.choice,.visualChoice) .optionCards button :is(strong,b,span){color:#0c1745!important}
 html[data-theme="light"] body.qdModern.qdModern :is(.choice,.visualChoice) .optionCards button.active{background:rgba(36,112,255,.14)!important;border-color:#2470ff!important;box-shadow:0 0 10px rgba(36,112,255,.35),inset 0 0 8px rgba(36,112,255,.15)!important}
+/* Bottom menu: same as the dark theme, no square highlight; the active tab is navy with its neon tube under the icon. */
+html[data-theme="light"] body.qdModern > nav.liquidNav.qdMotionNav.qdMotionNav{background:linear-gradient(170deg,rgba(255,255,255,.94),rgba(236,242,252,.92))!important;border-color:rgba(27,86,190,.22)!important;box-shadow:inset 0 1px rgba(255,255,255,.95),0 10px 28px rgba(20,45,100,.16)!important}
+html[data-theme="light"] body.qdModern > nav.liquidNav.qdMotionNav.qdMotionNav .navIndicator{background:transparent!important;background-image:none!important;border-color:transparent!important;box-shadow:none!important}
+html[data-theme="light"] body.qdModern > nav.liquidNav.qdMotionNav.qdMotionNav button{color:#3a5788!important}
+html[data-theme="light"] body.qdModern > nav.liquidNav.qdMotionNav.qdMotionNav button.active{color:#0c1745!important}
+html[data-theme="light"] body.qdModern > nav.liquidNav.qdMotionNav.qdMotionNav button.active small{color:#0c1745!important;font-weight:700!important}
+html[data-theme="light"] body.qdModern > nav.liquidNav.qdMotionNav.qdMotionNav button.active .navIcon svg{filter:drop-shadow(0 0 5px rgba(184,51,255,.45))!important}
