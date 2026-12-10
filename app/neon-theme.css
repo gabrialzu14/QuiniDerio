@@ -618,6 +618,57 @@ html:not([data-theme="light"]) body.qdModern.qdModern .yesno button.active{color
 html:not([data-theme="light"]) body.qdModern.qdModern :is(.confirmDock .submit,.surprise>button,.surprise .confirm){color:#fff!important;background:linear-gradient(180deg,#143c80,#0c2656) padding-box,var(--neon-grad) border-box!important;border:1.5px solid transparent!important;box-shadow:var(--glow-tube)!important;font-family:var(--font-display)!important;font-weight:800!important;text-shadow:0 0 8px rgba(255,255,255,.35)!important}
 html:not([data-theme="light"]) body.qdModern.qdModern :is(.confirmDock .submit,.surprise .confirm):disabled{color:#7f95b8!important;background:rgba(5,20,45,.55)!important;border:1px solid rgba(130,175,255,.18)!important;box-shadow:none!important;text-shadow:none!important}
 
+/* ===== Avisos, botones sueltos y estados de carga ===== */
+/* Avisos flotantes (guardado, envío, juego): cristal marino con borde verde neón, no relleno verde. */
+html:not([data-theme="light"]) body.qdModern.qdModern :is(.qdSaveToast,.submitSuccessToast,.gameToast){background:linear-gradient(170deg,rgba(15,45,98,.96),rgba(10,31,71,.96))!important;background-image:linear-gradient(170deg,rgba(15,45,98,.96),rgba(10,31,71,.96))!important;border:1.5px solid rgba(43,245,180,.75)!important;color:#fff!important;box-shadow:0 0 18px rgba(43,245,180,.35),inset 0 0 12px rgba(43,245,180,.12),0 14px 34px rgba(0,3,18,.55)!important;-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px)}
+html:not([data-theme="light"]) body.qdModern.qdModern :is(.qdSaveToast strong,.submitSuccessToast b,.gameToast){font-family:var(--font-display)!important;font-weight:800!important;text-shadow:0 0 8px rgba(255,255,255,.3)}
+html:not([data-theme="light"]) body.qdModern.qdModern :is(.qdSaveToastTick,.submitSuccessToast span){background:rgba(43,245,180,.16)!important;color:#7dffd0!important;box-shadow:0 0 10px rgba(43,245,180,.45)!important}
+/* Sin conexión: marino con brillo rojo. */
+html:not([data-theme="light"]) body.qdModern.qdModern .offlineBanner{background:rgba(10,31,71,.96)!important;border:1px solid rgba(255,36,72,.65)!important;color:#ffd3db!important;box-shadow:0 0 14px rgba(255,36,72,.4),0 10px 28px rgba(0,3,18,.5)!important}
+/* Tirar para recargar: cristal marino con borde azul. */
+html:not([data-theme="light"]) body.qdModern.qdModern .qdPullNotice{background:linear-gradient(170deg,rgba(15,45,98,.95),rgba(10,31,71,.95))!important;border:1px solid rgba(143,178,255,.6)!important;color:#eaf1ff!important;box-shadow:0 0 16px rgba(36,112,255,.4),0 12px 30px rgba(0,3,18,.5)!important}
+html:not([data-theme="light"]) body.qdModern.qdModern .qdPullNotice b{font-family:var(--font-display)!important}
+html:not([data-theme="light"]) body.qdModern.qdModern .qdPullNoticeOrb{border-color:rgba(143,178,255,.28)!important;border-top-color:#8fb2ff!important}
+html:not([data-theme="light"]) body.qdModern.qdModern .qdPullNoticeOrb i{background:#b8ccff!important;box-shadow:0 0 12px #2470ff!important}
+/* Cargas y esqueletos. */
+html:not([data-theme="light"]) body.qdModern.qdModern .qdDataLoading{background:rgba(5,20,45,.45)!important;border:1px solid rgba(130,175,255,.14)!important;color:#9fb4d6!important}
+html:not([data-theme="light"]) body.qdModern.qdModern .qdLoadingDot{background:#8fb2ff!important;box-shadow:0 0 8px rgba(36,112,255,.8)!important}
+html:not([data-theme="light"]) body.qdModern.qdModern .qdLoadingLine{background:var(--neon-grad)!important;box-shadow:0 0 8px rgba(184,51,255,.6)!important}
+html:not([data-theme="light"]) body.qdModern.qdModern :is(.rankingSkeletonRow,.predictionsSkeletonRow){background:rgba(5,20,45,.45)!important;border:1px solid rgba(130,175,255,.14)!important}
+html:not([data-theme="light"]) body.qdModern.qdModern :is(.rankingSkeletonRow i,.rankingSkeletonRow b,.predictionsSkeletonRow>i,.predictionsSkeletonRow>em){background:rgba(130,175,255,.1)!important}
+html:not([data-theme="light"]) body.qdModern.qdModern :is(.rankingSkeletonRow span,.predictionsSkeletonRow>span>b){background-image:linear-gradient(90deg,rgba(130,175,255,.08),rgba(143,178,255,.22),rgba(130,175,255,.08))!important}
+/* Ventana de jornada pendiente y asistente de predicciones. */
+html:not([data-theme="light"]) body.qdModern.qdModern .roundPendingFixture{background:rgba(5,20,45,.45)!important;border:1px solid rgba(130,175,255,.14)!important}
+html:not([data-theme="light"]) body.qdModern.qdModern .roundPendingFixture b{color:#eaf1ff!important}
+html:not([data-theme="light"]) body.qdModern.qdModern .roundPendingFixture>span{background:rgba(184,51,255,.16)!important;border:1px solid rgba(184,51,255,.55)!important;color:#e2b8ff!important;box-shadow:0 0 8px rgba(184,51,255,.35)!important}
+html:not([data-theme="light"]) body.qdModern.qdModern .assistantPredictionField button{background:rgba(5,20,45,.45)!important;border-color:rgba(130,175,255,.18)!important}
+html:not([data-theme="light"]) body.qdModern.qdModern .assistantPredictionField button.active{background:rgba(36,112,255,.22)!important;border-color:#8fb2ff!important;color:#fff!important;box-shadow:0 0 10px rgba(36,112,255,.55),inset 0 0 8px rgba(36,112,255,.3)!important}
+html:not([data-theme="light"]) body.qdModern.qdModern .assistantPredictionField button.active small{color:#b8ccff!important}
+/* Aviso de notificaciones. */
+html:not([data-theme="light"]) body.qdModern.qdModern .pushPromptBackdrop{background:rgba(2,8,20,.82)!important}
+html:not([data-theme="light"]) body.qdModern.qdModern .pushPrompt{background:linear-gradient(170deg,#0f2d62,#0a1f47 70%) padding-box,var(--neon-grad) border-box!important;border:1.5px solid transparent!important;box-shadow:-14px 0 34px -20px rgba(255,36,72,.9),14px 0 34px -20px rgba(36,112,255,.9),0 24px 80px rgba(0,3,18,.6)!important}
+html:not([data-theme="light"]) body.qdModern.qdModern .pushPrompt h2{font-family:var(--font-display)!important;font-weight:800!important;color:#fff!important}
+html:not([data-theme="light"]) body.qdModern.qdModern .pushPrompt p{color:#9fb4d6!important}
+html:not([data-theme="light"]) body.qdModern.qdModern .pushBell{background:rgba(184,51,255,.14)!important;border-color:rgba(184,51,255,.6)!important;color:#e2b8ff!important;box-shadow:0 0 16px rgba(184,51,255,.45),inset 0 0 10px rgba(184,51,255,.25)!important}
+html:not([data-theme="light"]) body.qdModern.qdModern .pushPrompt.pushSuccess .pushBell{background:rgba(43,245,180,.14)!important;border-color:rgba(43,245,180,.7)!important;color:#7dffd0!important;box-shadow:0 0 18px rgba(43,245,180,.45)!important}
+html:not([data-theme="light"]) body.qdModern.qdModern :is(.pushPrompt>button:not(.later),.pushPrompt .pushOpenChrome){color:#fff!important;background:linear-gradient(180deg,#143c80,#0c2656) padding-box,var(--neon-grad) border-box!important;border:1.5px solid transparent!important;box-shadow:var(--glow-tube)!important;font-family:var(--font-display)!important;font-weight:800!important;text-shadow:0 0 8px rgba(255,255,255,.35)}
+html:not([data-theme="light"]) body.qdModern.qdModern .pushPrompt .later{color:#8fb2ff!important}
+/* Botones secundarios sueltos: brillo azul. */
+html:not([data-theme="light"]) body.qdModern.qdModern :is(.pushTestActions .pushTestButton,.predictionSessionNotice button,.rivalsEmpty button,.adminSessionNotice button){background:rgba(36,112,255,.18)!important;border:1px solid #8fb2ff!important;color:#fff!important;box-shadow:0 0 10px rgba(36,112,255,.45),inset 0 0 8px rgba(36,112,255,.25)!important;font-family:var(--font-display)!important;font-weight:700!important}
+html:not([data-theme="light"]) body.qdModern.qdModern .adminSessionNotice{display:grid;gap:6px;margin:0 0 10px;padding:12px 14px;border-radius:14px;background:rgba(5,20,45,.45);border:1px solid rgba(255,36,72,.4);box-shadow:0 0 12px rgba(255,36,72,.18)}
+html:not([data-theme="light"]) body.qdModern.qdModern .adminSessionNotice b{color:#ff8ea2}
+html:not([data-theme="light"]) body.qdModern.qdModern .adminSessionNotice p{margin:0;color:#9fb4d6;font-size:12px;line-height:1.45}
+html:not([data-theme="light"]) body.qdModern.qdModern .adminSessionNotice button{min-height:40px;border-radius:12px;font:inherit;font-size:13px}
+html:not([data-theme="light"]) body.qdModern.qdModern .rivalsEmpty{border-color:rgba(130,175,255,.22)!important;background:rgba(5,20,45,.45)!important}
+/* Jornada de descanso: marino apagado. */
+html:not([data-theme="light"]) body.qdModern.qdModern .matchCard.restCard{background:rgba(5,20,45,.38)!important;border:1px dashed rgba(130,175,255,.2)!important;box-shadow:none!important}
+html:not([data-theme="light"]) body.qdModern.qdModern .restNotice{background:rgba(5,20,45,.5)!important;border:1px solid rgba(130,175,255,.14);color:#9fb4d6!important}
+/* "Ir a la J…": píldora con brillo azul; roja mientras la jornada está en juego. */
+html:not([data-theme="light"]) body.qdModern.qdModern .qdRoundJump .qdAdvanceRound{--g:36,112,255;background:linear-gradient(180deg,rgba(var(--g),.3),rgba(var(--g),.16))!important;border:1.5px solid rgba(var(--g),.9)!important;box-shadow:0 0 14px rgba(var(--g),.55),inset 0 0 10px rgba(var(--g),.3)!important;color:#fff!important;font-family:var(--font-display)!important;font-weight:800!important;text-shadow:0 0 8px rgba(255,255,255,.35)}
+html:not([data-theme="light"]) body.qdModern.qdModern .qdRoundJump .qdAdvanceRound[data-live="true"]{--g:255,36,72}
+html:not([data-theme="light"]) body.qdModern.qdModern .qdRoundJump .qdAdvanceRound .qdAdvanceRoundLabel{font-weight:800!important}
+html:not([data-theme="light"]) body.qdModern.qdModern .qdRoundJump .qdAdvanceRound .qdAdvanceRoundDot{box-shadow:0 0 0 3px rgba(255,255,255,.25),0 0 8px #fff!important}
+
 @media (prefers-reduced-motion:reduce){
  html:not([data-theme="light"]) body.qdModern .qdHome .qdOverviewSummary .qdOverviewCta.qdHeroSportCta:active{transform:none!important}
  html:not([data-theme="light"]) body.qdModern .qdHome .qdOverviewSummary .qdOverviewCta.qdHeroSportCta::before{animation:none!important;transform:translate(-50%,-50%) rotate(.2turn)!important}

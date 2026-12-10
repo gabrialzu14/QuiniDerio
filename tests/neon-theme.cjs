@@ -91,6 +91,14 @@ assert.match(css, /\.authForm\{[^}]*var\(--neon-grad\) border-box/);
 assert.match(css, /\.authTabs button\.active\{[^}]*rgba\(36,112,255,\.55\)/);
 assert.match(css, /\.predictionsPage \.teamSticker \.stickerPhoto\{[^}]*rgba\(184,51,255,\.6\)/);
 assert.match(css, /\.progressTrack i\{background:var\(--neon-grad\)/);
+// Notices, loose buttons and loading states: glass toasts with a green edge, blue-glow buttons, tube actions.
+assert.match(css, /:is\(\.qdSaveToast,\.submitSuccessToast,\.gameToast\)\{[^}]*rgba\(43,245,180,\.75\)/);
+assert.match(css, /\.offlineBanner\{[^}]*rgba\(255,36,72,\.65\)/);
+assert.match(css, /\.qdLoadingLine\{background:var\(--neon-grad\)/);
+assert.match(css, /\.assistantPredictionField button\.active\{[^}]*rgba\(36,112,255,\.55\)/);
+assert.match(css, /\.pushPrompt\{[^}]*var\(--neon-grad\) border-box/);
+assert.match(css, /:is\(\.pushPrompt>button:not\(\.later\),\.pushPrompt \.pushOpenChrome\)\{[^}]*box-shadow:var\(--glow-tube\)/);
+assert.match(css, /\.qdRoundJump \.qdAdvanceRound\[data-live="true"\]\{--g:255,36,72\}/);
 // Text stays white: no neon-coloured body text.
 assert.doesNotMatch(css, /[^-]color:var\(--neon-(red|violet|blue)\)/);
-console.log('Passed neon theme: dark-only, intro palette, Montserrat headings, Inicio, Quiniela, Pronósticos, Clasificación, Mi cuenta, the player sheet, windows, sign-in and season stickers lit with restraint.');
+console.log('Passed neon theme: dark-only, intro palette, Montserrat headings, Inicio, Quiniela, Pronósticos, Clasificación, Mi cuenta, the player sheet, windows, sign-in, season stickers and notices lit with restraint.');
