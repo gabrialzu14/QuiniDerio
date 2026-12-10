@@ -26,9 +26,7 @@ assert.match(css, /\.logo :is\(\.qd-de,\.qd-rio\)\{font-weight:300!important\}/)
 // Inicio: hero in a red→blue tube, one lit main action, one colour per stat, lit active round and nav tab.
 assert.match(css, /\.qdHeroSport\{[^}]*var\(--neon-grad\) border-box/);
 // Main action «letrero vivo»: navy fill, dim tube edge and a light running around it; still under reduced motion.
-assert.match(css, /\.qdRunLight \.qdRunLightDash\{[^}]*stroke-dasharray:24 76;animation:qdRunLight 3\.2s linear infinite/);
 assert.match(css, /\.qdHeroSportCta\{[^}]*background:linear-gradient\(180deg,#0b2550,#081d40\)/);
-assert.match(css, /prefers-reduced-motion:reduce\)\{[\s\S]*\.qdRunLight :is\(\.qdRunLightDash,\.qdRunLightCore\)\{animation:none!important/);
 assert.match(css, /\.qdOverviewStat-pot\{--stat:255,36,72\}/);
 assert.match(css, /\.qdOverviewStat-leader\{--stat:184,51,255\}/);
 assert.match(css, /\.qdOverviewStat-rank\{--stat:36,112,255\}/);
@@ -105,10 +103,9 @@ assert.match(css, /\.adm :is\(\.adminPrimary,\.admBtnPrimary,\.fedImportActions 
 assert.match(css, /\.adm :is\(\.admRounds button\.is-on,\.admTabs button\.is-on\)\{[^}]*rgba\(36,112,255,\.55\)/);
 const adminPage = fs.readFileSync(path.join(__dirname, '..', 'app', 'admin', 'page.tsx'), 'utf8');
 assert.match(adminPage, /import "\.\.\/neon-theme\.css";/);
-// The «letrero vivo» light runs round the whole edge at an even speed (SVG dash with pathLength=100).
-assert.match(css, /@keyframes qdRunLight\{from\{stroke-dashoffset:0\}to\{stroke-dashoffset:-100\}\}/);
+// The main buttons keep a still neon tube: no moving light.
+assert.doesNotMatch(css, /qdRunLightDash|@keyframes qdRunLight/);
 const runLight = fs.readFileSync(path.join(__dirname, '..', 'app', 'components', 'RunLight.tsx'), 'utf8');
-assert.match(runLight, /pathLength=\{100\}/);
 assert.match(fs.readFileSync(path.join(__dirname, '..', 'app', 'components', 'HomeSummary.tsx'), 'utf8'), /<RunLight id="qdRunLightHome"\/>/);
 assert.match(fs.readFileSync(path.join(__dirname, '..', 'app', 'page.tsx'), 'utf8'), /<RunLight id="qdRunLightSave"\/>/);
 // Picking 1 or 2 leaves no coloured shadow behind the crests.
