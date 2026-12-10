@@ -699,6 +699,25 @@ html:not([data-theme="light"]) body.qdModern.qdModern .qdResultModal .qdResultOu
 html:not([data-theme="light"]) body.qdModern.qdModern .qdResultModal .qdResultPoints article{background:rgba(5,20,45,.45)!important;border-color:rgba(43,245,180,.35)!important}
 html:not([data-theme="light"]) body.qdModern.qdModern .qdIbarluControls button{background:rgba(36,112,255,.22)!important;border:1px solid #8fb2ff!important;box-shadow:0 0 10px rgba(36,112,255,.45)!important}
 
+/* ===== Panel Admin ===== */
+/* Los tokens del panel pasan a la noche marina: superficies, líneas y acento azul neón. */
+html:not([data-theme="light"]) body.qdModern.qdModern .adm{--ad-bg:#061a3b;--ad-surface:#0a2145;--ad-surface-2:#0d2851;--ad-surface-3:#12315f;--ad-line:rgba(130,175,255,.14);--ad-line-strong:rgba(130,175,255,.26);--ad-text:#f4f6ff;--ad-text-2:#c3d2ec;--ad-text-3:#a7bcdc;--ad-accent:#2470ff;--ad-accent-soft:rgba(36,112,255,.2);--ad-accent-glow:0 0 12px rgba(36,112,255,.6),inset 0 0 8px rgba(36,112,255,.3);--ad-live:#ff2448;--ad-live-soft:rgba(255,36,72,.16);--ad-ok:#2bf5b4;--ad-ok-soft:rgba(43,245,180,.13);--ad-red:#ff2448;--ad-shadow:inset 0 0 0 1px rgba(130,175,255,.14),0 10px 30px -18px rgba(0,3,18,.8)}
+html:not([data-theme="light"]):has(.adm),html:not([data-theme="light"]):has(.adm) body.qdModern{background:#061a3b!important}
+html:not([data-theme="light"]) body.qdModern.qdModern .adm :is(h1,h2,h3,.admBarTitle b){font-family:var(--font-display)!important;font-weight:800!important}
+html:not([data-theme="light"]) body.qdModern.qdModern .adm .admBarTitle small{color:#8fb2ff!important;font-family:var(--font-display)!important;letter-spacing:.16em!important;text-transform:uppercase}
+/* Acción principal: tubo neón. */
+html:not([data-theme="light"]) body.qdModern.qdModern .adm :is(.adminPrimary,.admBtnPrimary,.fedImportActions .primary){color:#fff!important;background:linear-gradient(180deg,#143c80,#0c2656) padding-box,var(--neon-grad) border-box!important;border:1.5px solid transparent!important;box-shadow:var(--glow-tube)!important;font-family:var(--font-display)!important;font-weight:800!important;text-shadow:0 0 8px rgba(255,255,255,.35)}
+html:not([data-theme="light"]) body.qdModern.qdModern .adm :is(.adminPrimary,.admBtnPrimary,.fedImportActions .primary):disabled{color:#7f95b8!important;background:rgba(5,20,45,.55)!important;border:1px solid rgba(130,175,255,.18)!important;box-shadow:none!important;text-shadow:none}
+/* Estados activos: brillo azul. */
+html:not([data-theme="light"]) body.qdModern.qdModern .adm :is(.admRounds button.is-on,.admTabs button.is-on){background:rgba(36,112,255,.22)!important;color:#fff!important;box-shadow:0 0 10px rgba(36,112,255,.55),inset 0 0 0 1px #8fb2ff,inset 0 0 8px rgba(36,112,255,.3)!important}
+html:not([data-theme="light"]) body.qdModern.qdModern .adm .admActionCard.is-accent{background:linear-gradient(170deg,#0f2d62,#0a1f47 70%) padding-box,var(--neon-grad) border-box!important;border:1.5px solid transparent!important;box-shadow:-14px 0 34px -22px rgba(255,36,72,.9),14px 0 34px -22px rgba(36,112,255,.9)!important}
+html:not([data-theme="light"]) body.qdModern.qdModern .adm .admLivePill{box-shadow:0 0 10px rgba(255,36,72,.4),inset 0 0 0 1px rgba(255,36,72,.6)!important}
+html:not([data-theme="light"]) body.qdModern.qdModern .adm progress::-webkit-progress-value{background:var(--neon-grad)!important}
+/* Crear jornada e importación de la federación. */
+html:not([data-theme="light"]) body.qdModern.qdModern .adm :is(.qdCreateRoundMatch,.qdNewCrestBlock,.qdCreateRestHint,.qdCreateRoundSummary span,.qdFedDraftNotice){background:rgba(5,20,45,.45)!important;border-color:rgba(130,175,255,.16)!important}
+html:not([data-theme="light"]) body.qdModern.qdModern .adm .qdNewField :is(input,select){background:rgba(3,12,31,.7)!important;border-color:rgba(130,175,255,.22)!important}
+html:not([data-theme="light"]) body.qdModern.qdModern .adm .qdNewField :is(input,select):focus{border-color:#8fb2ff!important;box-shadow:0 0 10px rgba(36,112,255,.45)!important}
+
 @media (prefers-reduced-motion:reduce){
  html:not([data-theme="light"]) body.qdModern .qdHome .qdOverviewSummary .qdOverviewCta.qdHeroSportCta:active{transform:none!important}
  html:not([data-theme="light"]) body.qdModern .qdHome .qdOverviewSummary .qdOverviewCta.qdHeroSportCta::before{animation:none!important;transform:translate(-50%,-50%) rotate(.2turn)!important}

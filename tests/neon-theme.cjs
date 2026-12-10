@@ -103,6 +103,12 @@ assert.match(css, /\.qdRoundJump \.qdAdvanceRound\[data-live="true"\]\{--g:255,3
 assert.match(css, /:is\(\.qdRecapModal,\.qdCoachModal,\.qdFirstCoachModal,\.qdResultModal,\.qdFwModal,\.qdIbarluPopup,\.qdPlenoPopup\)\{[^}]*var\(--neon-grad\) border-box/);
 assert.match(css, /:is\(\.qdCoachAction,\.qdFirstCoachAction,[^)]*\.qdPlenoBtn[^)]*\)\{[^}]*box-shadow:var\(--glow-tube\)/);
 assert.match(css, /\.qdRecapProgress i\{background:var\(--neon-grad\)/);
+// Admin panel: night tokens, tube primary action, blue-glow active states.
+assert.match(css, /body\.qdModern\.qdModern \.adm\{--ad-bg:#061a3b;[^}]*--ad-accent:#2470ff/);
+assert.match(css, /\.adm :is\(\.adminPrimary,\.admBtnPrimary,\.fedImportActions \.primary\)\{[^}]*box-shadow:var\(--glow-tube\)/);
+assert.match(css, /\.adm :is\(\.admRounds button\.is-on,\.admTabs button\.is-on\)\{[^}]*rgba\(36,112,255,\.55\)/);
+const adminPage = fs.readFileSync(path.join(__dirname, '..', 'app', 'admin', 'page.tsx'), 'utf8');
+assert.match(adminPage, /import "\.\.\/neon-theme\.css";/);
 // Text stays white: no neon-coloured body text.
 assert.doesNotMatch(css, /[^-]color:var\(--neon-(red|violet|blue)\)/);
-console.log('Passed neon theme: dark-only, intro palette, Montserrat headings, Inicio, Quiniela, Pronósticos, Clasificación, Mi cuenta, the player sheet, windows, sign-in, season stickers, notices and event windows lit with restraint.');
+console.log('Passed neon theme: dark-only, intro palette, Montserrat headings, Inicio, Quiniela, Pronósticos, Clasificación, Mi cuenta, the player sheet, windows, sign-in, season stickers, notices, event windows and the admin panel lit with restraint.');
