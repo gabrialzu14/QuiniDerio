@@ -1,0 +1,39 @@
+/* Hand-tuned rules for the neon theme in light mode (loaded after the generated neon-theme-light.css). */
+/* Scope switch (General / Jornada actual): the lit thumb is pale blue, so the active label is navy. */
+html[data-theme="light"] body.qdModern .qdRoundNavigator .qdScopeSwitch{--sw-on:#0c1745}
+/* Inicio stat icons: on white the dark theme's brightness boost washes them out. */
+html[data-theme="light"] body.qdModern .qdHome .qdOverviewSummary .qdOverviewStat .qdOverviewStatHead>svg{filter:drop-shadow(0 0 4px rgba(var(--stat),.35))!important}
+/* Toasts: navy text on the pale glass. */
+html[data-theme="light"] body.qdModern.qdModern :is(.qdSaveToast,.submitSuccessToast,.gameToast),
+html[data-theme="light"] body.qdModern.qdModern :is(.qdSaveToast strong,.submitSuccessToast b){color:#0c1745!important;text-shadow:none!important}
+/* Round recap: secondary figures and captions in muted navy, not the dark theme's pale blues. */
+html[data-theme="light"] body.qdModern.qdModern .qdRecapHero>strong em{color:#4a6385!important;opacity:1!important}
+html[data-theme="light"] body.qdModern.qdModern :is(.qdRecapHero>small,.qdRecapCard>span){color:#4a6385!important;opacity:1!important}
+html[data-theme="light"] body.qdModern.qdModern .qdRecapGrid .qdRecapCard>strong:not(.qdRecapUp,.qdRecapDown,.qdRecapPot){color:#0c1745!important;text-shadow:none!important}
+html[data-theme="light"] body.qdModern.qdModern .qdRecapPot{color:#0c1745!important}
+html[data-theme="light"] body.qdModern.qdModern :is(.qdRecapHero>strong,.qdRecapUp){color:#067a52!important;text-shadow:0 0 12px rgba(43,245,180,.35)!important}
+html[data-theme="light"] body.qdModern.qdModern .qdRecapDown{color:#b3122f!important}
+/* Season setup: the header card and progress bar join the light glass; positions sit on a faint blue panel. */
+html[data-theme="light"] body.qdModern.qdModern .setupProgress{background:rgba(255,255,255,.9)!important;border:1px solid var(--night-line)!important;box-shadow:0 8px 24px rgba(20,45,100,.1)!important}
+html[data-theme="light"] body.qdModern.qdModern .seasonHead{background:linear-gradient(170deg,#ffffff,#edf2fb 70%) padding-box,var(--neon-grad) border-box!important;border:1.5px solid transparent!important;box-shadow:-14px 0 34px -22px rgba(255,36,72,.6),14px 0 34px -22px rgba(36,112,255,.6)!important}
+html[data-theme="light"] body.qdModern.qdModern .seasonHead :is(h1,h2){color:#0c1745!important}
+html[data-theme="light"] body.qdModern.qdModern .seasonHead p{color:#345382!important}
+html[data-theme="light"] body.qdModern.qdModern .seasonHead .eyebrow{color:#1a3f92!important}
+html[data-theme="light"] body.qdModern.qdModern .positionPicker{background:rgba(36,112,255,.05)!important;border-color:var(--night-line)!important}
+html[data-theme="light"] body.qdModern.qdModern .positionPicker>span{color:#345382!important}
+html[data-theme="light"] body.qdModern.qdModern .zoneLegend{color:#4a6385!important}
+html[data-theme="light"] body.qdModern.qdModern .positionCard .clubInfo small{color:#1a4fb0!important}
+html[data-theme="light"] body.qdModern.qdModern .positionCard .clubInfo p{color:#4a6385!important}
+html[data-theme="light"] body.qdModern.qdModern .choiceVisual.up{color:#067a52!important}
+html[data-theme="light"] body.qdModern.qdModern .choiceVisual.down{color:#b3122f!important}
+/* Admin: status colours as text need darker shades on white. */
+html[data-theme="light"] body.qdModern.qdModern .adm.adm{--ad-ok:#067a52;--ad-live:#c4102f;--ad-accent:#1f5fe0}
+html[data-theme="light"] body.qdModern.qdModern .positionCard .clubInfo p{opacity:1!important}
+html[data-theme="light"] body.qdModern.qdModern main.gameScreen>.confirmDock:before{background:linear-gradient(180deg,rgba(242,246,253,0),rgba(242,246,253,.92) 45%)!important}
+html[data-theme="light"] body.qdModern.qdModern .lockedBackdrop{background:rgba(226,234,248,.72)!important}
+/* Point pills (+20, +10, +5 puntos extra): violet light on white instead of dark capsules. */
+html[data-theme="light"] body.qdModern.qdModern :is(.choice .choiceHead em,.visualChoice .choiceHead em,.surprise .extra){background:rgba(184,51,255,.1)!important;border:1px solid rgba(184,51,255,.45)!important;color:#5a1786!important;text-shadow:none!important}
+/* Every season choice: pale option cards with navy names; the chosen one lit in blue. */
+html[data-theme="light"] body.qdModern.qdModern :is(.choice,.visualChoice) .optionCards button{background:rgba(255,255,255,.75)!important;border:1px solid var(--night-line)!important;color:#0c1745!important}
+html[data-theme="light"] body.qdModern.qdModern :is(.choice,.visualChoice) .optionCards button :is(strong,b,span){color:#0c1745!important}
+html[data-theme="light"] body.qdModern.qdModern :is(.choice,.visualChoice) .optionCards button.active{background:rgba(36,112,255,.14)!important;border-color:#2470ff!important;box-shadow:0 0 10px rgba(36,112,255,.35),inset 0 0 8px rgba(36,112,255,.15)!important}

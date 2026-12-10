@@ -4,6 +4,8 @@ import {supabase} from "../lib/supabase";
 import {publishedQuiniRounds} from "../lib/quiz-fixtures";
 import "./admin.css";
 import "../neon-theme.css";
+import "../neon-theme-light.css";
+import "../neon-theme-light-extra.css";
 import MatchEditor from "./MatchEditor";
 import usePageScrollLock from "../components/usePageScrollLock";
 import CreateRound from "./CreateRound";
