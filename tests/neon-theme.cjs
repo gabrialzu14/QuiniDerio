@@ -99,6 +99,10 @@ assert.match(css, /\.assistantPredictionField button\.active\{[^}]*rgba\(36,112,
 assert.match(css, /\.pushPrompt\{[^}]*var\(--neon-grad\) border-box/);
 assert.match(css, /:is\(\.pushPrompt>button:not\(\.later\),\.pushPrompt \.pushOpenChrome\)\{[^}]*box-shadow:var\(--glow-tube\)/);
 assert.match(css, /\.qdRoundJump \.qdAdvanceRound\[data-live="true"\]\{--g:255,36,72\}/);
+// Round recap and event windows: neon card and neon-tube action.
+assert.match(css, /:is\(\.qdRecapModal,\.qdCoachModal,\.qdFirstCoachModal,\.qdResultModal,\.qdFwModal,\.qdIbarluPopup,\.qdPlenoPopup\)\{[^}]*var\(--neon-grad\) border-box/);
+assert.match(css, /:is\(\.qdCoachAction,\.qdFirstCoachAction,[^)]*\.qdPlenoBtn[^)]*\)\{[^}]*box-shadow:var\(--glow-tube\)/);
+assert.match(css, /\.qdRecapProgress i\{background:var\(--neon-grad\)/);
 // Text stays white: no neon-coloured body text.
 assert.doesNotMatch(css, /[^-]color:var\(--neon-(red|violet|blue)\)/);
-console.log('Passed neon theme: dark-only, intro palette, Montserrat headings, Inicio, Quiniela, Pronósticos, Clasificación, Mi cuenta, the player sheet, windows, sign-in, season stickers and notices lit with restraint.');
+console.log('Passed neon theme: dark-only, intro palette, Montserrat headings, Inicio, Quiniela, Pronósticos, Clasificación, Mi cuenta, the player sheet, windows, sign-in, season stickers, notices and event windows lit with restraint.');

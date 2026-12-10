@@ -669,6 +669,36 @@ html:not([data-theme="light"]) body.qdModern.qdModern .qdRoundJump .qdAdvanceRou
 html:not([data-theme="light"]) body.qdModern.qdModern .qdRoundJump .qdAdvanceRound .qdAdvanceRoundLabel{font-weight:800!important}
 html:not([data-theme="light"]) body.qdModern.qdModern .qdRoundJump .qdAdvanceRound .qdAdvanceRoundDot{box-shadow:0 0 0 3px rgba(255,255,255,.25),0 0 8px #fff!important}
 
+/* ===== Resumen de jornada y ventanas de eventos ===== */
+html:not([data-theme="light"]) body.qdModern.qdModern :is(.qdRecapOverlay,.qdCoachOverlay,.qdFirstCoachOverlay,.qdResultOverlay,.qdFwOverlay,.qdDavidExpulsionOverlay,.qdCardCorrectionOverlay,.qdIbarluBackdrop,.qdPlenoBackdrop){background:rgba(2,8,20,.84)!important}
+html:not([data-theme="light"]) body.qdModern.qdModern :is(.qdRecapModal,.qdCoachModal,.qdFirstCoachModal,.qdResultModal,.qdFwModal,.qdIbarluPopup,.qdPlenoPopup){background:linear-gradient(170deg,#0f2d62,#0a1f47 70%) padding-box,var(--neon-grad) border-box!important;border:1.5px solid transparent!important;box-shadow:-14px 0 34px -20px rgba(255,36,72,.9),14px 0 34px -20px rgba(36,112,255,.9),0 24px 80px rgba(0,3,18,.6)!important}
+/* Las tarjetas rojas (expulsión y corrección) conservan su rojo, con borde neón. */
+html:not([data-theme="light"]) body.qdModern.qdModern :is(.qdDavidExpulsionModal,.qdCardCorrectionModal){background:radial-gradient(ellipse at 50% 33%,rgba(255,36,72,.24),transparent 59%) padding-box,linear-gradient(170deg,#0f2d62,#0a1f47 70%) padding-box,var(--neon-grad) border-box!important;border:1.5px solid transparent!important;box-shadow:0 0 34px rgba(255,36,72,.35),0 24px 80px rgba(0,3,18,.6)!important}
+html:not([data-theme="light"]) body.qdModern.qdModern :is(.qdRecapEyebrow,.qdCoachEyebrow,.qdFirstCoachEyebrow,.qdResultModal .qdResultEyebrow,.qdFwEyebrow,.qdIbarluEyebrow,.qdDavidExpulsionEyebrow,.qdCardCorrectionEyebrow,.qdPlenoJornada){color:#8fb2ff!important;font-family:var(--font-display)!important;font-weight:700!important;letter-spacing:.16em!important}
+html:not([data-theme="light"]) body.qdModern.qdModern :is(.qdRecapStage h2,.qdCoachHeading h2,.qdFirstCoachModal h2,.qdResultModal h2,.qdFwTitle,.qdIbarluIntro h2,.qdPlenoTitle,.qdDavidExpulsionModal h2,.qdCardCorrectionModal h2){font-family:var(--font-display)!important;color:#fff!important;text-shadow:var(--text-glow)}
+html:not([data-theme="light"]) body.qdModern.qdModern :is(.qdRecapClose,.qdDavidExpulsionClose,.qdIbarluClose){background:rgba(255,255,255,.08)!important;border:1px solid rgba(130,175,255,.25)!important;color:#dbe7ff!important}
+/* Acción principal: tubo neón. */
+html:not([data-theme="light"]) body.qdModern.qdModern :is(.qdCoachAction,.qdFirstCoachAction,.qdResultModal .qdResultAction,.qdFwButton,.qdIbarluNext,.qdPlenoBtn,.qdDavidExpulsionAction,.qdCardCorrectionAction){color:#fff!important;background:linear-gradient(180deg,#143c80,#0c2656) padding-box,var(--neon-grad) border-box!important;border:1.5px solid transparent!important;box-shadow:var(--glow-tube)!important;font-family:var(--font-display)!important;font-weight:800!important;text-shadow:0 0 8px rgba(255,255,255,.35)}
+/* Resumen de jornada. */
+html:not([data-theme="light"]) body.qdModern.qdModern .qdRecapUsername{color:#9fb4d6!important}
+html:not([data-theme="light"]) body.qdModern.qdModern .qdRecapCard{background:rgba(5,20,45,.45)!important;border:1px solid rgba(130,175,255,.14)!important;box-shadow:none!important}
+html:not([data-theme="light"]) body.qdModern.qdModern .qdRecapHero{border-color:rgba(43,245,180,.35)!important;box-shadow:0 0 18px rgba(43,245,180,.12),inset 0 0 14px rgba(43,245,180,.06)!important}
+html:not([data-theme="light"]) body.qdModern.qdModern :is(.qdRecapHero>span,.qdRecapGrid small){color:#8fb2ff!important;font-family:var(--font-display)!important}
+html:not([data-theme="light"]) body.qdModern.qdModern .qdRecapHero>strong{color:#7dffd0!important;font-family:var(--font-display)!important;text-shadow:0 0 18px rgba(43,245,180,.55)}
+html:not([data-theme="light"]) body.qdModern.qdModern .qdRecapProgress{background:rgba(130,175,255,.12)!important}
+html:not([data-theme="light"]) body.qdModern.qdModern .qdRecapProgress i{background:var(--neon-grad)!important;box-shadow:0 0 10px rgba(184,51,255,.6)}
+html:not([data-theme="light"]) body.qdModern.qdModern .qdRecapGrid strong{font-family:var(--font-display)!important}
+html:not([data-theme="light"]) body.qdModern.qdModern .qdRecapUp{color:#7dffd0!important;text-shadow:0 0 12px rgba(43,245,180,.5)}
+html:not([data-theme="light"]) body.qdModern.qdModern .qdRecapDown{color:#ff8ea2!important;text-shadow:0 0 12px rgba(255,36,72,.5)}
+html:not([data-theme="light"]) body.qdModern.qdModern .qdRecapPot{color:#fff!important;text-shadow:0 0 12px rgba(36,112,255,.6)}
+/* Cambio de entrenador, resultado suspendido, celebraciones: filas marinas. */
+html:not([data-theme="light"]) body.qdModern.qdModern :is(.qdCoachTransfer,.qdResultModal .qdResultOutcome,.qdIbarluControls,.qdPlenoPot){background:rgba(5,20,45,.45)!important;border-color:rgba(130,175,255,.14)!important}
+html:not([data-theme="light"]) body.qdModern.qdModern .qdCoachPortrait{border-color:rgba(130,175,255,.2)!important}
+html:not([data-theme="light"]) body.qdModern.qdModern .qdCoachCurrent{border-color:rgba(184,51,255,.65)!important;box-shadow:0 0 18px rgba(184,51,255,.35)!important}
+html:not([data-theme="light"]) body.qdModern.qdModern .qdResultModal .qdResultOutcome>b{background:rgba(36,112,255,.22)!important;color:#fff!important;border:1px solid #8fb2ff;box-shadow:0 0 10px rgba(36,112,255,.55)!important}
+html:not([data-theme="light"]) body.qdModern.qdModern .qdResultModal .qdResultPoints article{background:rgba(5,20,45,.45)!important;border-color:rgba(43,245,180,.35)!important}
+html:not([data-theme="light"]) body.qdModern.qdModern .qdIbarluControls button{background:rgba(36,112,255,.22)!important;border:1px solid #8fb2ff!important;box-shadow:0 0 10px rgba(36,112,255,.45)!important}
+
 @media (prefers-reduced-motion:reduce){
  html:not([data-theme="light"]) body.qdModern .qdHome .qdOverviewSummary .qdOverviewCta.qdHeroSportCta:active{transform:none!important}
  html:not([data-theme="light"]) body.qdModern .qdHome .qdOverviewSummary .qdOverviewCta.qdHeroSportCta::before{animation:none!important;transform:translate(-50%,-50%) rotate(.2turn)!important}
