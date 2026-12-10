@@ -109,11 +109,13 @@ const runLight = fs.readFileSync(path.join(__dirname, '..', 'app', 'components',
 assert.match(fs.readFileSync(path.join(__dirname, '..', 'app', 'components', 'HomeSummary.tsx'), 'utf8'), /<RunLight id="qdRunLightHome"\/>/);
 assert.match(fs.readFileSync(path.join(__dirname, '..', 'app', 'page.tsx'), 'utf8'), /<RunLight id="qdRunLightSave"\/>/);
 // Picking 1 or 2 leaves no coloured shadow behind the crests.
-assert.match(css, /:has\(\.oneXtwo \.active:is\(\.pick1,\.pickX\)\) \.versus>div:first-child \.crestBox img,/);
+assert.match(css, /:has\(\.oneXtwo \.active\.pick1\) \.versus>div:first-child \.crestBox img,/);
+assert.match(css, /:has\(\.oneXtwo \.active\.pick2\) \.versus>div:last-child \.crestBox img\{filter/);
+assert.doesNotMatch(css, /:has\(\.oneXtwo \.active:is\(/);
 assert.match(css, /:has\(\.oneXtwo \.active\.pick1\)\{--qdPickGlow:255,36,72\}/);
 assert.match(css, /:has\(\.oneXtwo \.active\.pickX\)\{--qdPickGlow:184,51,255\}/);
 assert.match(css, /:has\(\.oneXtwo \.active\.pick2\)\{--qdPickGlow:36,112,255\}/);
-assert.match(css, /:has\(\.oneXtwo \.active\) \.versus>strong\{border-color:rgba\(var\(--qdPickGlow\),\.95\)/);
+assert.match(css, /:has\(\.oneXtwo \.active\.pickX\) \.versus>strong\{border-color:rgba\(var\(--qdPickGlow\),\.95\)/);
 // Text stays white: no neon-coloured body text.
 assert.doesNotMatch(css, /[^-]color:var\(--neon-(red|violet|blue)\)/);
 console.log('Passed neon theme: dark-only, intro palette, Montserrat headings, Inicio, Quiniela, Pronósticos, Clasificación, Mi cuenta, the player sheet, windows, sign-in, season stickers, notices, event windows and the admin panel lit with restraint.');
