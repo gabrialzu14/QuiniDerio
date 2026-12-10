@@ -41,9 +41,6 @@ assert.match(css, /\.oneXtwo button\{[^}]*--pick:184,51,255;[^}]*border-radius:1
 assert.match(css, /\.oneXtwo button\.pick1\{--pick:255,36,72\}/);
 assert.match(css, /\.oneXtwo button\.pick2\{--pick:36,112,255\}/);
 assert.doesNotMatch(css, /\.oneXtwo button[^{]*\{[^}]*border-radius:50%/);
-assert.match(css, /:has\(\.oneXtwo \.active\.pick1\) \.versus>div:first-child \.crestBox img\{filter:drop-shadow/);
-assert.match(css, /:has\(\.oneXtwo \.active\.pick2\) \.versus>div:last-child \.crestBox img\{filter:drop-shadow/);
-assert.match(css, /:has\(\.oneXtwo \.active\.pickX\) \.versus>strong\{/);
 // The chosen pick keeps white text (older rules paint the X dark with -webkit-text-fill-color).
 assert.match(css, /\.oneXtwo button\.active:is\(\.pick1,\.pickX,\.pick2\) b\{color:#fff!important;-webkit-text-fill-color:#fff!important/);
 // Confirm button is the same «letrero vivo», only when it can be pressed, and still under reduced motion.
@@ -109,6 +106,11 @@ assert.match(css, /\.adm :is\(\.adminPrimary,\.admBtnPrimary,\.fedImportActions 
 assert.match(css, /\.adm :is\(\.admRounds button\.is-on,\.admTabs button\.is-on\)\{[^}]*rgba\(36,112,255,\.55\)/);
 const adminPage = fs.readFileSync(path.join(__dirname, '..', 'app', 'admin', 'page.tsx'), 'utf8');
 assert.match(adminPage, /import "\.\.\/neon-theme\.css";/);
+// The «letrero vivo» light really turns: positioned with `translate`, animated on `rotate` (an !important transform froze it).
+assert.match(css, /@keyframes qdNeonRun\{from\{rotate:0turn\}to\{rotate:1turn\}\}/);
+assert.doesNotMatch(css, /transform:translate\(-50%,-50%\)!important;\s*animation:qdNeonRun/);
+// Picking 1 or 2 leaves no coloured shadow behind the crests.
+assert.doesNotMatch(css, /:has\(\.oneXtwo \.active\.pick[12X]\)/);
 // Text stays white: no neon-coloured body text.
 assert.doesNotMatch(css, /[^-]color:var\(--neon-(red|violet|blue)\)/);
 console.log('Passed neon theme: dark-only, intro palette, Montserrat headings, Inicio, Quiniela, Pronósticos, Clasificación, Mi cuenta, the player sheet, windows, sign-in, season stickers, notices, event windows and the admin panel lit with restraint.');

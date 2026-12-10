@@ -157,14 +157,15 @@ html:not([data-theme="light"]) body.qdModern .qdHome .qdOverviewSummary .qdOverv
  content:""!important;position:absolute!important;left:50%!important;top:50%!important;z-index:-2!important;
  width:120%!important;aspect-ratio:1!important;pointer-events:none!important;
  background:conic-gradient(from 0deg,transparent 0 62%,#ff2448 74%,#ffd0da 80%,#b833ff 88%,#2470ff 96%,transparent 100%)!important;
- transform:translate(-50%,-50%)!important;
+ translate:-50% -50%!important;transform:none!important;
  animation:qdNeonRun 2.8s linear infinite!important;
 }
 html:not([data-theme="light"]) body.qdModern .qdHome .qdOverviewSummary .qdOverviewCta.qdHeroSportCta::after{
  content:""!important;position:absolute!important;inset:1.5px!important;z-index:-1!important;pointer-events:none!important;
  border-radius:12.5px!important;background:linear-gradient(180deg,#0b2550,#081d40)!important;
 }
-@keyframes qdNeonRun{to{transform:translate(-50%,-50%) rotate(1turn)}}
+/* `rotate` (not `transform`): an !important transform would freeze the animation. */
+@keyframes qdNeonRun{from{rotate:0turn}to{rotate:1turn}}
 html:not([data-theme="light"]) body.qdModern .qdHome .qdOverviewSummary .qdOverviewCta.qdHeroSportCta:active{transform:scale(.97)!important;box-shadow:0 0 22px rgba(184,51,255,.6)!important}
 
 /* ---------- Inicio · bote, líder y tu posición: one neon colour each ---------- */
@@ -263,10 +264,6 @@ html:not([data-theme="light"]) body.qdModern .qdTab-quiniela .matchCard.qdStadiu
 html:not([data-theme="light"]) body.qdModern .qdTab-quiniela .matchCard.qdStadiumMatch .oneXtwo button.active:is(.pick1,.pickX,.pick2) small{color:#fff!important;-webkit-text-fill-color:#fff!important;text-shadow:none!important}
 html:not([data-theme="light"]) body.qdModern .qdTab-quiniela .matchCard.qdStadiumMatch .oneXtwo button.active:is(.pick1,.pickX,.pick2)::after{content:none!important}
 html:not([data-theme="light"]) body.qdModern .qdTab-quiniela .matchCard.qdStadiumMatch .oneXtwo button:not(:disabled):active{box-shadow:0 0 14px rgba(var(--pick),.5)!important}
-/* The team you back lights up; a draw lights the VS. */
-html:not([data-theme="light"]) body.qdModern .qdTab-quiniela .matchCard.qdStadiumMatch:has(.oneXtwo .active.pick1) .versus>div:first-child .crestBox img{filter:drop-shadow(0 0 10px rgba(255,36,72,.9))!important}
-html:not([data-theme="light"]) body.qdModern .qdTab-quiniela .matchCard.qdStadiumMatch:has(.oneXtwo .active.pick2) .versus>div:last-child .crestBox img{filter:drop-shadow(0 0 10px rgba(36,112,255,.9))!important}
-html:not([data-theme="light"]) body.qdModern .qdTab-quiniela .matchCard.qdStadiumMatch:has(.oneXtwo .active.pickX) .versus>strong{border-color:#dba3ff!important;color:#fff!important;box-shadow:0 0 12px rgba(184,51,255,.7)!important}
 /* Confirm bar: navy glass, and the button becomes the «letrero vivo» once it can be pressed. */
 html:not([data-theme="light"]) body.qdModern .qdTab-quiniela .roundDock{
  background:rgba(8,28,60,.9)!important;border-color:var(--night-line)!important;
@@ -285,7 +282,7 @@ html:not([data-theme="light"]) body.qdModern .qdTab-quiniela .roundDock .savePre
  content:""!important;position:absolute!important;left:50%!important;top:50%!important;z-index:-2!important;
  width:130%!important;aspect-ratio:1!important;pointer-events:none!important;
  background:conic-gradient(from 0deg,transparent 0 62%,#ff2448 74%,#ffd0da 80%,#b833ff 88%,#2470ff 96%,transparent 100%)!important;
- transform:translate(-50%,-50%)!important;animation:qdNeonRun 2.8s linear infinite!important;
+ translate:-50% -50%!important;transform:none!important;animation:qdNeonRun 2.8s linear infinite!important;
 }
 html:not([data-theme="light"]) body.qdModern .qdTab-quiniela .roundDock .savePrediction:not(:disabled)::after{
  content:""!important;position:absolute!important;inset:1.5px!important;z-index:-1!important;pointer-events:none!important;
@@ -720,6 +717,6 @@ html:not([data-theme="light"]) body.qdModern.qdModern .adm .qdNewField :is(input
 
 @media (prefers-reduced-motion:reduce){
  html:not([data-theme="light"]) body.qdModern .qdHome .qdOverviewSummary .qdOverviewCta.qdHeroSportCta:active{transform:none!important}
- html:not([data-theme="light"]) body.qdModern .qdHome .qdOverviewSummary .qdOverviewCta.qdHeroSportCta::before{animation:none!important;transform:translate(-50%,-50%) rotate(.2turn)!important}
- html:not([data-theme="light"]) body.qdModern .qdTab-quiniela .roundDock .savePrediction:not(:disabled)::before{animation:none!important;transform:translate(-50%,-50%) rotate(.2turn)!important}
+ html:not([data-theme="light"]) body.qdModern .qdHome .qdOverviewSummary .qdOverviewCta.qdHeroSportCta::before{animation:none!important;rotate:.2turn!important}
+ html:not([data-theme="light"]) body.qdModern .qdTab-quiniela .roundDock .savePrediction:not(:disabled)::before{animation:none!important;rotate:.2turn!important}
 }
