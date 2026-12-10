@@ -419,3 +419,6 @@ html[data-theme="light"] body.qdModern .qdHome .qdOverviewSummary .qdOverviewSta
  html body.qdModern .qdHeroSportStage,html body.qdModern .qdHeroSportStatus{transition:none!important}
  html body.qdModern .qdHeroSportStatus.submitted .qdHeroSportCheck{animation:none!important;stroke-dashoffset:0!important}
 }
+
+/* The «letrero vivo» light only exists in the dark neon theme. */
+.qdRunLight{display:none}

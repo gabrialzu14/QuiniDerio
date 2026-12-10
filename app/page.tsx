@@ -44,6 +44,7 @@ import useRoundStarted from "./components/useRoundStarted";
 import useBackDismiss from "./components/useBackDismiss";
 import HomeSummary,{type RankingDestination} from "./components/HomeSummary";
 import AppSplash,{SPLASH_EXTRA_MS,releaseSplash,whenIntroDone} from "./components/AppSplash";
+import RunLight from "./components/RunLight";
 import DataLoading from "./components/DataLoading";
 import VoteTrend from "./components/VoteTrend";
 import PlayerRoundSheet from "./components/PlayerRoundSheet";
@@ -414,7 +415,7 @@ function GameQuiniela({picks,setPicks,liveMatches,round,setRound,saved,onSave}:{
     <div className="oneXtwo">{["1","X","2"].map(x=><button disabled={roundClosed||!game.opponent||saving} aria-label={`${x}: ${x==="1"?`gana ${home}`:x==="X"?"empate":`gana ${away}`}`} aria-pressed={currentPick===x} className={currentPick===x?"active pick"+x:"pick"+x} onClick={()=>{if(currentPick!==x)tapHaptic();setPicks(v=>({...v,[pickKey]:x}))}} key={x}><b>{x}</b><small>{x==="1"?"LOCAL":x==="X"?"EMPATE":"VISITANTE"}</small></button>)}</div></div>
    </article>
   })}</div>
-  <div className="roundDock"><div className="roundDockStatus"><b>{roundClosed?"Jornada cerrada":done===playableGames.length?"Pronóstico completo":done+"/"+playableGames.length+" elegidos"}</b><small>{roundClosed?"El primer partido ya ha comenzado":pending?`Pendientes ${pending} rivales por confirmar`:done===playableGames.length?"Puedes revisar tus elecciones antes de enviarlas":"Completa todos los partidos"}</small></div><button className="savePrediction" disabled={done<playableGames.length||playableGames.length===0||roundClosed||pending>0||saving} onClick={async()=>{if(saving)return;setSaving(true);try{await onSave()}finally{setSaving(false)}}}><span>{saving?"Guardando…":saved?"Actualizar pronóstico":"Confirmar pronóstico"}</span></button></div>
+  <div className="roundDock"><div className="roundDockStatus"><b>{roundClosed?"Jornada cerrada":done===playableGames.length?"Pronóstico completo":done+"/"+playableGames.length+" elegidos"}</b><small>{roundClosed?"El primer partido ya ha comenzado":pending?`Pendientes ${pending} rivales por confirmar`:done===playableGames.length?"Puedes revisar tus elecciones antes de enviarlas":"Completa todos los partidos"}</small></div><button className="savePrediction" disabled={done<playableGames.length||playableGames.length===0||roundClosed||pending>0||saving} onClick={async()=>{if(saving)return;setSaving(true);try{await onSave()}finally{setSaving(false)}}}><RunLight id="qdRunLightSave"/><span>{saving?"Guardando…":saved?"Actualizar pronóstico":"Confirmar pronóstico"}</span></button></div>
  </section>
 }
 function DinioImage(){const [failed,setFailed]=useState(false);return failed?<div className="dinioFallback" role="img" aria-label="Imagen de Dinio pendiente"><img src="/api/assets/Escudos/cd_derio.png" alt=""/><strong>DINIO</strong></div>:<img src="/dinio.png" alt="Dinio y CD Derio" onError={()=>setFailed(true)}/>;}

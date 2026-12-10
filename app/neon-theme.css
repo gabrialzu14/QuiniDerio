@@ -147,25 +147,12 @@ html:not([data-theme="light"]) body.qdModern .qdHome .qdHeroSportStage small{fon
 html:not([data-theme="light"]) body.qdModern .qdHome .qdOverviewSummary .qdOverviewCta.qdHeroSportCta{
  position:relative!important;isolation:isolate!important;overflow:hidden!important;
  font-family:var(--font-display)!important;font-weight:700!important;font-size:14px!important;letter-spacing:-.005em!important;
- background:linear-gradient(100deg,rgba(255,36,72,.45),rgba(184,51,255,.45),rgba(36,112,255,.45))!important;
+ background:linear-gradient(180deg,#0b2550,#081d40)!important;
  border:0!important;
  border-radius:14px!important;
  box-shadow:0 0 16px rgba(184,51,255,.35)!important;
  color:#fff!important;
 }
-html:not([data-theme="light"]) body.qdModern .qdHome .qdOverviewSummary .qdOverviewCta.qdHeroSportCta::before{
- content:""!important;position:absolute!important;left:50%!important;top:50%!important;z-index:-2!important;
- width:120%!important;aspect-ratio:1!important;pointer-events:none!important;
- background:conic-gradient(from 0deg,transparent 0 62%,#ff2448 74%,#ffd0da 80%,#b833ff 88%,#2470ff 96%,transparent 100%)!important;
- translate:-50% -50%!important;transform:none!important;
- animation:qdNeonRun 2.8s linear infinite!important;
-}
-html:not([data-theme="light"]) body.qdModern .qdHome .qdOverviewSummary .qdOverviewCta.qdHeroSportCta::after{
- content:""!important;position:absolute!important;inset:1.5px!important;z-index:-1!important;pointer-events:none!important;
- border-radius:12.5px!important;background:linear-gradient(180deg,#0b2550,#081d40)!important;
-}
-/* `rotate` (not `transform`): an !important transform would freeze the animation. */
-@keyframes qdNeonRun{from{rotate:0turn}to{rotate:1turn}}
 html:not([data-theme="light"]) body.qdModern .qdHome .qdOverviewSummary .qdOverviewCta.qdHeroSportCta:active{transform:scale(.97)!important;box-shadow:0 0 22px rgba(184,51,255,.6)!important}
 
 /* ---------- Inicio · bote, líder y tu posición: one neon colour each ---------- */
@@ -275,18 +262,8 @@ html:not([data-theme="light"]) body.qdModern .qdTab-quiniela .roundDock .savePre
 html:not([data-theme="light"]) body.qdModern .qdTab-quiniela .roundDock .savePrediction:not(:disabled){
  position:relative!important;isolation:isolate!important;overflow:hidden!important;
  border:0!important;border-radius:14px!important;color:#fff!important;
- background:linear-gradient(100deg,rgba(255,36,72,.45),rgba(184,51,255,.45),rgba(36,112,255,.45))!important;
+ background:linear-gradient(180deg,#0b2550,#081d40)!important;
  box-shadow:0 0 16px rgba(184,51,255,.35)!important;
-}
-html:not([data-theme="light"]) body.qdModern .qdTab-quiniela .roundDock .savePrediction:not(:disabled)::before{
- content:""!important;position:absolute!important;left:50%!important;top:50%!important;z-index:-2!important;
- width:130%!important;aspect-ratio:1!important;pointer-events:none!important;
- background:conic-gradient(from 0deg,transparent 0 62%,#ff2448 74%,#ffd0da 80%,#b833ff 88%,#2470ff 96%,transparent 100%)!important;
- translate:-50% -50%!important;transform:none!important;animation:qdNeonRun 2.8s linear infinite!important;
-}
-html:not([data-theme="light"]) body.qdModern .qdTab-quiniela .roundDock .savePrediction:not(:disabled)::after{
- content:""!important;position:absolute!important;inset:1.5px!important;z-index:-1!important;pointer-events:none!important;
- border-radius:12.5px!important;background:linear-gradient(180deg,#0b2550,#081d40)!important;
 }
 html:not([data-theme="light"]) body.qdModern .qdTab-quiniela .roundDock .savePrediction:disabled{background:rgba(5,20,45,.6)!important;border-color:rgba(130,175,255,.18)!important;color:#6f86ab!important}
 
@@ -715,8 +692,17 @@ html:not([data-theme="light"]) body.qdModern.qdModern .adm :is(.qdCreateRoundMat
 html:not([data-theme="light"]) body.qdModern.qdModern .adm .qdNewField :is(input,select){background:rgba(3,12,31,.7)!important;border-color:rgba(130,175,255,.22)!important}
 html:not([data-theme="light"]) body.qdModern.qdModern .adm .qdNewField :is(input,select):focus{border-color:#8fb2ff!important;box-shadow:0 0 10px rgba(36,112,255,.45)!important}
 
+/* «Letrero vivo» light (RunLight): a dim tube on the edge and a light running round it at an even speed. */
+html:not([data-theme="light"]) body.qdModern .qdRunLight{display:block;position:absolute;inset:.75px;width:calc(100% - 1.5px);height:calc(100% - 1.5px);z-index:-1;overflow:visible;pointer-events:none;filter:drop-shadow(0 0 3px rgba(184,51,255,.85))}
+html:not([data-theme="light"]) body.qdModern .qdRunLight rect{fill:none;stroke-width:1.5px}
+html:not([data-theme="light"]) body.qdModern .qdRunLight .qdRunLightTrack{opacity:.45}
+html:not([data-theme="light"]) body.qdModern .qdRunLight .qdRunLightDash{stroke-width:2.5px;stroke-linecap:round;stroke-dasharray:24 76;animation:qdRunLight 3.2s linear infinite}
+html:not([data-theme="light"]) body.qdModern .qdRunLight .qdRunLightCore{stroke:#fff;stroke-width:1.2px;stroke-linecap:round;stroke-dasharray:6 94;stroke-dashoffset:-18;animation:qdRunLightCore 3.2s linear infinite;opacity:.9}
+@keyframes qdRunLight{from{stroke-dashoffset:0}to{stroke-dashoffset:-100}}
+@keyframes qdRunLightCore{from{stroke-dashoffset:-18}to{stroke-dashoffset:-118}}
+html:not([data-theme="light"]) body.qdModern .savePrediction:disabled .qdRunLight{display:none}
+
 @media (prefers-reduced-motion:reduce){
  html:not([data-theme="light"]) body.qdModern .qdHome .qdOverviewSummary .qdOverviewCta.qdHeroSportCta:active{transform:none!important}
- html:not([data-theme="light"]) body.qdModern .qdHome .qdOverviewSummary .qdOverviewCta.qdHeroSportCta::before{animation:none!important;rotate:.2turn!important}
- html:not([data-theme="light"]) body.qdModern .qdTab-quiniela .roundDock .savePrediction:not(:disabled)::before{animation:none!important;rotate:.2turn!important}
+  html:not([data-theme="light"]) body.qdModern .qdRunLight :is(.qdRunLightDash,.qdRunLightCore){animation:none!important}
 }

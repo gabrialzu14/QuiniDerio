@@ -2,6 +2,7 @@
 import "./home-summary.css";
 import type {ReactNode} from "react";
 import {AnimatedNumber} from "./DynamicMotion";
+import RunLight from "./RunLight";
 
 export type RankingDestination="pot"|"hits"|"self";
 
@@ -35,7 +36,7 @@ export default function HomeSummary({round,submitted,totalPot,leader,myRank,posi
             </span>;
           })}
         </div>
-        <button type="button" className="qdOverviewCta qdHeroSportCta" onClick={onQuiniela}>{action}<Arrow/></button>
+        <button type="button" className="qdOverviewCta qdHeroSportCta" onClick={onQuiniela}><RunLight id="qdRunLightHome"/>{action}<Arrow/></button>
       </div>
     </article>
     <div className="qdOverviewStats">
