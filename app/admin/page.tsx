@@ -3,6 +3,7 @@ import {useCallback,useEffect,useMemo,useRef,useState} from "react";
 import {supabase} from "../lib/supabase";
 import {publishedQuiniRounds} from "../lib/quiz-fixtures";
 import "./admin.css";
+import "../neon-theme.css";
 import MatchEditor from "./MatchEditor";
 import usePageScrollLock from "../components/usePageScrollLock";
 import CreateRound from "./CreateRound";

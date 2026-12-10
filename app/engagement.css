@@ -6,8 +6,8 @@
 .qdVoteBar{display:flex;gap:0;width:100%;height:7px;overflow:hidden;border-radius:7px;background:rgba(123,161,203,.13)}
 .qdVoteBarPart{display:block;min-width:0;height:100%;flex:0 0 auto;border-radius:0;transform:scaleX(0);transform-origin:left center;backface-visibility:hidden}
 .qdVoteBar0{background:#2878dc}.qdVoteBar1{background:#edf4fd}.qdVoteBar2{background:#d83650}
-.qdVoteLegend{display:grid;grid-template-columns:repeat(3,1fr);align-items:center;margin-top:7px;gap:5px}
-.qdVoteLabel{display:flex;align-items:center;justify-content:center;gap:5px;color:var(--qd-muted,#a6bfd6);font-size:10px}
+.qdVoteLegend{display:flex;align-items:center;margin-top:7px;gap:0}
+.qdVoteLabel{display:flex;flex:none;min-width:0;white-space:nowrap;align-items:center;justify-content:center;gap:5px;color:var(--qd-muted,#a6bfd6);font-size:10px}
 .qdVoteLabel b{color:var(--qd-text,#e9f4ff);font-size:11px;font-variant-numeric:tabular-nums}
 .qdVoteLabel0:before,.qdVoteLabel1:before,.qdVoteLabel2:before{content:"";width:6px;height:6px;border-radius:50%;background:#2878dc}
 .qdVoteLabel1:before{background:#edf4fd}.qdVoteLabel2:before{background:#d83650}
