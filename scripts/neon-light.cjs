@@ -15,7 +15,7 @@ const DARK = 'html:not([data-theme="light"])';
 const LIGHT = 'html[data-theme="light"]';
 const PAGE = [242, 246, 253]; // light page background, used for contrast checks
 /* Photo cards (Inicio's stadium hero and Quiniela's match cards) stay as night scenes in both themes. */
-const KEEP_DARK = /qdHeroSport|qdStadiumMatch/;
+const KEEP_DARK = /qdHeroSport|qdStadiumMatch|stickerPhoto/;
 
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 function rgbToHsl([r, g, b]) {

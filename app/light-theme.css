@@ -58,10 +58,10 @@ html[data-theme="light"] body.qdModern .profileUpload b {background:var(--qd-sur
 @media(max-width:360px) {html[data-theme="light"] body.qdModern .qdMotionNav small {font-size:8.5px!important;}}
 
 /* Keep team captions legible on every coach photo. */
-html[data-theme="light"] body.qdModern .stickerPhoto span {left:0!important;right:0!important;bottom:0!important;max-width:none!important;padding:4px 3px!important;background:#152d4b!important;color:#fff!important;font-size:9px!important;line-height:1.35!important;white-space:normal!important;text-align:center!important;overflow-wrap:anywhere;}
-html[data-theme="light"] body.qdModern .stickerCopy small {font-size:9px!important;line-height:1.4!important;}
-html[data-theme="light"] body.qdModern .seasonSticker b {font-size:11px!important;line-height:1.45!important;white-space:normal!important;overflow-wrap:anywhere;}
-html[data-theme="light"] body.qdModern .seasonSticker>small {font-size:10px!important;line-height:1.4!important;}
+html[data-theme="light"] body.qdModern .stickerPhoto span {left:0!important;right:0!important;bottom:0!important;max-width:none!important;padding:4px 3px!important;color:#fff!important;white-space:normal!important;text-align:center!important;overflow-wrap:anywhere;}
+html[data-theme="light"] body.qdModern .stickerCopy small {}
+html[data-theme="light"] body.qdModern .seasonSticker b {white-space:normal!important;overflow-wrap:anywhere;}
+html[data-theme="light"] body.qdModern .seasonSticker>small {}
 html[data-theme="light"] body.qdModern :is(.avatarCropTop small,.avatarZoom small) {color:var(--qd-muted)!important;}
 html[data-theme="light"] body.qdModern .avatarCropTop b {color:var(--qd-text)!important;}
 html[data-theme="light"] body.qdModern .avatarCropTop button {color:var(--qd-text)!important;background:var(--qd-surface-raised)!important;min-width:44px!important;min-height:44px!important;}

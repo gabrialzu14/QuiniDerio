@@ -16,7 +16,7 @@ assert.match(light, /:is\(\.qdOverviewFeature\.qdHeroSport,\.qdHeroSportCta,\.ma
 const hex = h => [0, 2, 4].map(i => parseInt(h.slice(i, i + 2), 16));
 let checked = 0;
 for (const rule of light.match(/[^{}]+\{[^{}]*\}/g)) {
-  if (/qdHeroSport|qdStadiumMatch/.test(rule)) continue;
+  if (/qdHeroSport|qdStadiumMatch|stickerPhoto/.test(rule)) continue;
   for (const m of rule.matchAll(/(?:^|[;{\s])color:\s*#([0-9a-f]{6})/gi)) {
     const rgb = hex(m[1]);
     if (rgb.every(v => v > 225)) continue; // white on a neon fill
