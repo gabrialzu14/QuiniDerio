@@ -1,0 +1,222 @@
+/*
+ * QuiniDerio · tema neón (modo oscuro).
+ * Nace de la intro: el escudo del CD Derio en tubos de neón rojo → violeta → azul sobre la noche.
+ * Reglas de uso:
+ *  - El neón marca lo importante (jornada, acción principal, lo activo); el resto son superficies oscuras con borde fino.
+ *  - El texto siempre es blanco o gris claro, nunca de neón.
+ *  - Los brillos van alrededor (box-shadow / text-shadow), no dentro del texto.
+ * Fondo: el azul marino de siempre; el neón va encima (no fondo negro).
+ * Paso 1: base común (cabecera, menú, superficies) + pestaña Inicio. El resto de pestañas llegan después.
+ */
+:root{
+ --neon-red:#ff2448;
+ --neon-violet:#b833ff;
+ --neon-blue:#2470ff;
+ --neon-red-soft:#ff8ea2;
+ --neon-violet-soft:#dba3ff;
+ --neon-blue-soft:#8fb2ff;
+ --neon-green:#2bf5b4;
+ --neon-amber:#ffb627;
+ --neon-grad:linear-gradient(100deg,#ff2448 0%,#b833ff 50%,#2470ff 100%);
+ /* Surfaces stay in the app's navy blue; the neon sits on top of it. */
+ --night-0:#061a3b;
+ --night-1:#0a2145;
+ --night-2:#0d2851;
+ --night-3:#12315f;
+ --night-line:rgba(130,175,255,.17);
+ --night-text:#f4f6ff;
+ --night-muted:#a7bcdc;
+ /* Glow levels: subtle (borders at rest), medium (active), strong (the one main action). */
+ --glow-red:0 0 0 1px rgba(255,36,72,.5),0 0 10px rgba(255,36,72,.35),0 0 26px rgba(255,36,72,.16);
+ --glow-violet:0 0 0 1px rgba(184,51,255,.5),0 0 10px rgba(184,51,255,.35),0 0 26px rgba(184,51,255,.16);
+ --glow-blue:0 0 0 1px rgba(36,112,255,.55),0 0 10px rgba(36,112,255,.38),0 0 26px rgba(36,112,255,.18);
+ --glow-tube:-10px 0 26px -10px rgba(255,36,72,.75),10px 0 26px -10px rgba(36,112,255,.8),0 0 18px -6px rgba(184,51,255,.6);
+ --text-glow:0 0 8px rgba(255,255,255,.28),0 0 22px rgba(184,51,255,.45),0 0 44px rgba(36,112,255,.28);
+}
+/* Defined on body: the font variables from next/font live on <body>, not on :root. */
+body{--font-display:var(--font-montserrat),"Montserrat",var(--font-inter),Inter,system-ui,sans-serif}
+
+/* ---------- Header: QUINI bold + DERIO light (same as the intro), neon underline ---------- */
+html:not([data-theme="light"]) body.qdModern .brandBar.glassHeader{
+ position:relative!important;
+ background:transparent!important;
+ border:0!important;
+ box-shadow:none!important;
+}
+html:not([data-theme="light"]) body.qdModern .brandBar.glassHeader:after{
+ content:""!important;position:absolute!important;left:2%!important;right:2%!important;bottom:-1px!important;height:1px!important;
+ background:var(--neon-grad)!important;opacity:.75!important;
+ box-shadow:0 0 8px rgba(184,51,255,.55),0 0 18px rgba(36,112,255,.3)!important;
+ border-radius:1px!important;pointer-events:none!important;
+}
+html:not([data-theme="light"]) body.qdModern .brandMark .logo{
+ font-family:var(--font-display)!important;letter-spacing:-.035em!important;
+ text-shadow:0 0 10px rgba(255,255,255,.22),0 0 24px rgba(184,51,255,.35)!important;
+}
+html:not([data-theme="light"]) body.qdModern .brandMark .logo :is(.qd-quini,.qd-de,.qd-rio){color:#fff!important;-webkit-text-fill-color:#fff!important;background:none!important}
+html:not([data-theme="light"]) body.qdModern .brandMark .logo .qd-quini{font-weight:800!important}
+html:not([data-theme="light"]) body.qdModern .brandMark .logo :is(.qd-de,.qd-rio){font-weight:300!important}
+html:not([data-theme="light"]) body.qdModern .brandMark .logo .qd-de{margin-left:.06em!important}
+html:not([data-theme="light"]) body.qdModern .brandMark small{color:var(--night-muted)!important;font-family:var(--font-display)!important;font-weight:600!important}
+html:not([data-theme="light"]) body.qdModern .brandMark>img{border-radius:12px!important;box-shadow:0 0 0 1px rgba(184,51,255,.35),0 0 14px rgba(184,51,255,.28)!important}
+html:not([data-theme="light"]) body.qdModern .brandBar .avatar.userChip>span{
+ background:var(--night-2)!important;color:#fff!important;border:1px solid rgba(184,51,255,.6)!important;
+ box-shadow:0 0 10px rgba(184,51,255,.35),inset 0 0 8px rgba(184,51,255,.18)!important;
+}
+
+/* ---------- Bottom dock: dark glass, neon edge, the active tab lit ---------- */
+html:not([data-theme="light"]) body.qdModern > nav.liquidNav.qdMotionNav{
+ background:rgba(8,28,60,.86)!important;
+ -webkit-backdrop-filter:blur(18px) saturate(1.2)!important;backdrop-filter:blur(18px) saturate(1.2)!important;
+ border:1px solid rgba(150,165,255,.16)!important;
+ box-shadow:0 14px 34px rgba(0,0,0,.55),-14px 0 30px -18px rgba(255,36,72,.55),14px 0 30px -18px rgba(36,112,255,.6),inset 0 1px rgba(255,255,255,.06)!important;
+}
+html:not([data-theme="light"]) body.qdModern > nav.liquidNav.qdMotionNav .navIndicator{
+ background:rgba(184,51,255,.09)!important;
+ border:1px solid rgba(214,150,255,.75)!important;
+ box-shadow:0 0 10px rgba(184,51,255,.55),0 0 22px rgba(184,51,255,.22),inset 0 0 12px rgba(184,51,255,.22)!important;
+}
+html:not([data-theme="light"]) body.qdModern > nav.liquidNav.qdMotionNav button{color:#9db3d4!important;background:transparent!important}
+html:not([data-theme="light"]) body.qdModern > nav.liquidNav.qdMotionNav button.active{color:#fff!important}
+html:not([data-theme="light"]) body.qdModern > nav.liquidNav.qdMotionNav button.active .navIcon svg{filter:drop-shadow(0 0 4px rgba(219,163,255,.9)) drop-shadow(0 0 10px rgba(184,51,255,.6))!important}
+html:not([data-theme="light"]) body.qdModern > nav.liquidNav.qdMotionNav small{font-family:var(--font-display)!important;font-weight:600!important;letter-spacing:-.01em!important}
+html:not([data-theme="light"]) body.qdModern > nav.liquidNav.qdMotionNav button.active small{font-weight:700!important;text-shadow:0 0 8px rgba(219,163,255,.7)!important}
+
+/* ---------- Inicio · portada de la jornada ---------- */
+html:not([data-theme="light"]) body.qdModern .qdHome .qdOverviewFeature.qdHeroSport{
+ border:1px solid transparent!important;
+ background:linear-gradient(#07234b,#07234b) padding-box,var(--neon-grad) border-box!important;
+ box-shadow:var(--glow-tube),0 18px 40px rgba(0,0,0,.45)!important;
+}
+html:not([data-theme="light"]) body.qdModern .qdHome .qdHeroSportBackdrop{
+ border-radius:22px!important;
+ background-image:
+  radial-gradient(90% 55% at 50% 0%,rgba(184,51,255,.20),transparent 70%),
+  linear-gradient(180deg,rgba(4,16,40,.39) 0%,rgba(6,24,55,.55) 28%,rgba(5,25,58,.86) 57%,rgba(5,22,48,.97) 100%),
+  linear-gradient(90deg,rgba(255,36,72,.10),transparent 40%,transparent 60%,rgba(36,112,255,.12)),
+  url("https://d2ol7oe51mr4n9.cloudfront.net/user_3KbkQHsfzMXuzARrRy7KzJhQi08/d47c0a71-f32a-43c2-9e1f-66f80eaa51cc.webp")!important;
+ background-size:cover!important;background-position:center 53%!important;
+ filter:saturate(.85)!important;
+}
+html:not([data-theme="light"]) body.qdModern .qdHome .qdHeroSportSeason{
+ font-family:var(--font-display)!important;font-weight:600!important;letter-spacing:.32em!important;color:#c9cdf0!important;
+}
+html:not([data-theme="light"]) body.qdModern .qdHome .qdHeroSportTitle{
+ font-family:var(--font-display)!important;font-weight:800!important;letter-spacing:-.035em!important;
+ text-shadow:var(--text-glow)!important;
+}
+/* Status pill: an amber tube while the quiniela is pending, a green one once it is sent. */
+html:not([data-theme="light"]) body.qdModern .qdHome .qdHeroSportStatus{
+ font-family:var(--font-display)!important;font-weight:700!important;letter-spacing:-.01em!important;
+ background:rgba(4,22,18,.55)!important;
+ border:1px solid rgba(43,245,180,.75)!important;
+ box-shadow:0 0 10px rgba(43,245,180,.35),0 0 24px rgba(43,245,180,.14),inset 0 0 10px rgba(43,245,180,.14)!important;
+}
+html:not([data-theme="light"]) body.qdModern .qdHome .qdHeroSportStatus.pending{
+ background:rgba(26,16,2,.55)!important;
+ border-color:rgba(255,182,39,.8)!important;
+ box-shadow:0 0 10px rgba(255,182,39,.38),0 0 24px rgba(255,182,39,.15),inset 0 0 10px rgba(255,182,39,.14)!important;
+}
+html:not([data-theme="light"]) body.qdModern .qdHome .qdHeroSportStatus.pending .qdHeroSportStatusIcon{
+ background:var(--neon-amber)!important;color:#1d1200!important;box-shadow:0 0 8px rgba(255,182,39,.8)!important;
+}
+/* Round stages: thin tubes between dots, the current stage lit. */
+html:not([data-theme="light"]) body.qdModern .qdHome .qdHeroSportStage:not(:first-child)::before{
+ border-top:0!important;height:1px!important;background:linear-gradient(90deg,rgba(150,165,255,.15),rgba(150,165,255,.45),rgba(150,165,255,.15))!important;
+}
+html:not([data-theme="light"]) body.qdModern .qdHome .qdHeroSportStageDot{
+ background:rgba(5,31,70,.82)!important;border:1px solid rgba(145,185,240,.55)!important;color:#b6d7ff!important;
+}
+html:not([data-theme="light"]) body.qdModern .qdHome .qdHeroSportStage:is(.active,.completed) .qdHeroSportStageDot{
+ background:rgba(43,245,180,.16)!important;border-color:var(--neon-green)!important;color:#d8fff1!important;
+ box-shadow:0 0 8px rgba(43,245,180,.65),0 0 20px rgba(43,245,180,.25),inset 0 0 8px rgba(43,245,180,.3)!important;
+}
+html:not([data-theme="light"]) body.qdModern .qdHome .qdHeroSportStage small{font-family:var(--font-display)!important;font-weight:600!important}
+/* The one main action, «letrero vivo» (opción E): navy button with a dim red → blue tube edge
+   and a light that keeps running around it, like a sign switching on. */
+html:not([data-theme="light"]) body.qdModern .qdHome .qdOverviewSummary .qdOverviewCta.qdHeroSportCta{
+ position:relative!important;isolation:isolate!important;overflow:hidden!important;
+ font-family:var(--font-display)!important;font-weight:700!important;font-size:14px!important;letter-spacing:-.005em!important;
+ background:linear-gradient(100deg,rgba(255,36,72,.45),rgba(184,51,255,.45),rgba(36,112,255,.45))!important;
+ border:0!important;
+ border-radius:14px!important;
+ box-shadow:0 0 16px rgba(184,51,255,.35)!important;
+ color:#fff!important;
+}
+html:not([data-theme="light"]) body.qdModern .qdHome .qdOverviewSummary .qdOverviewCta.qdHeroSportCta::before{
+ content:""!important;position:absolute!important;left:50%!important;top:50%!important;z-index:-2!important;
+ width:120%!important;aspect-ratio:1!important;pointer-events:none!important;
+ background:conic-gradient(from 0deg,transparent 0 62%,#ff2448 74%,#ffd0da 80%,#b833ff 88%,#2470ff 96%,transparent 100%)!important;
+ transform:translate(-50%,-50%)!important;
+ animation:qdNeonRun 2.8s linear infinite!important;
+}
+html:not([data-theme="light"]) body.qdModern .qdHome .qdOverviewSummary .qdOverviewCta.qdHeroSportCta::after{
+ content:""!important;position:absolute!important;inset:1.5px!important;z-index:-1!important;pointer-events:none!important;
+ border-radius:12.5px!important;background:linear-gradient(180deg,#0b2550,#081d40)!important;
+}
+@keyframes qdNeonRun{to{transform:translate(-50%,-50%) rotate(1turn)}}
+html:not([data-theme="light"]) body.qdModern .qdHome .qdOverviewSummary .qdOverviewCta.qdHeroSportCta:active{transform:scale(.97)!important;box-shadow:0 0 22px rgba(184,51,255,.6)!important}
+
+/* ---------- Inicio · bote, líder y tu posición: one neon colour each ---------- */
+html:not([data-theme="light"]) body.qdModern .qdHome .qdOverviewSummary .qdOverviewStat{
+ --stat:184,51,255;
+ background:linear-gradient(160deg,rgba(var(--stat),.14),rgba(10,33,69,0) 60%),var(--night-1)!important;
+ border:1px solid rgba(var(--stat),.55)!important;
+ box-shadow:0 0 12px rgba(var(--stat),.18),inset 0 0 14px rgba(var(--stat),.07)!important;
+}
+html:not([data-theme="light"]) body.qdModern .qdHome .qdOverviewSummary .qdOverviewStat-pot{--stat:255,36,72}
+html:not([data-theme="light"]) body.qdModern .qdHome .qdOverviewSummary .qdOverviewStat-leader{--stat:184,51,255}
+html:not([data-theme="light"]) body.qdModern .qdHome .qdOverviewSummary .qdOverviewStat-rank{--stat:36,112,255}
+html:not([data-theme="light"]) body.qdModern .qdHome .qdOverviewSummary .qdOverviewStat .qdOverviewStatHead>svg{
+ color:rgb(var(--stat))!important;filter:brightness(1.6) drop-shadow(0 0 5px rgba(var(--stat),.9))!important;
+}
+html:not([data-theme="light"]) body.qdModern .qdHome .qdOverviewSummary .qdOverviewStat .qdOverviewStatLabel{color:#b9bfe0!important;font-family:var(--font-display)!important;font-weight:700!important;letter-spacing:.06em!important}
+html:not([data-theme="light"]) body.qdModern .qdHome .qdOverviewSummary .qdOverviewStat strong{font-family:var(--font-display)!important;font-weight:800!important;color:#fff!important;letter-spacing:-.03em!important}
+html:not([data-theme="light"]) body.qdModern .qdHome .qdOverviewSummary .qdOverviewStat .qdOverviewStatDetail{color:var(--night-muted)!important}
+
+/* ---------- Inicio · partidos de la jornada ---------- */
+html:not([data-theme="light"]) body.qdModern .qdHome .qdRound,
+html:not([data-theme="light"]) body.qdModern .dashboard .qdCardsTable{
+ background:linear-gradient(180deg,var(--night-2),var(--night-1))!important;
+ border:1px solid var(--night-line)!important;
+ box-shadow:0 18px 40px rgba(0,0,0,.35),inset 0 1px rgba(255,255,255,.04)!important;
+}
+html:not([data-theme="light"]) body.qdModern .qdHome .qdRoundHead h2,
+html:not([data-theme="light"]) body.qdModern .dashboard .qdCardsHead h2{font-family:var(--font-display)!important;font-weight:700!important;letter-spacing:-.025em!important;color:#fff!important}
+html:not([data-theme="light"]) body.qdModern .qdHome .qdMatchdayPill{
+ font-family:var(--font-display)!important;font-weight:600!important;
+ background:rgba(184,51,255,.08)!important;color:#efdcff!important;border:1px solid rgba(184,51,255,.6)!important;
+ box-shadow:0 0 10px rgba(184,51,255,.25)!important;
+}
+html:not([data-theme="light"]) body.qdModern .qdHome .qdRoundTabs button{
+ font-family:var(--font-display)!important;font-weight:700!important;
+ background:var(--night-1)!important;color:#9aa3c7!important;border:1px solid var(--night-line)!important;box-shadow:none!important;
+}
+html:not([data-theme="light"]) body.qdModern .qdHome .qdRoundTabs button.active{
+ background:rgba(36,112,255,.14)!important;color:#fff!important;border-color:rgba(120,165,255,.9)!important;
+ box-shadow:0 0 10px rgba(36,112,255,.55),0 0 22px rgba(36,112,255,.2),inset 0 0 10px rgba(36,112,255,.25)!important;
+ text-shadow:0 0 8px rgba(143,178,255,.8)!important;
+}
+html:not([data-theme="light"]) body.qdModern .qdHome .qdFixture{border-color:rgba(150,165,255,.08)!important}
+html:not([data-theme="light"]) body.qdModern .qdHome .qdFixture .qdKick strong{
+ font-family:var(--font-display)!important;font-weight:700!important;
+ background:var(--night-1)!important;color:#fff!important;
+ border:1px solid rgba(36,112,255,.55)!important;
+ box-shadow:0 0 10px rgba(36,112,255,.25),inset 0 0 8px rgba(36,112,255,.12)!important;
+}
+html:not([data-theme="light"]) body.qdModern .qdHome .qdFixture .qdKick small{color:var(--night-muted)!important}
+html:not([data-theme="light"]) body.qdModern .qdHome .qdFixture .qdClubName b{color:#fff!important}
+/* Live and finished matches keep their own state colours; a live result glows red. */
+html:not([data-theme="light"]) body.qdModern .qdHome .qdFixture.isLive .qdKick strong{
+ border-color:rgba(255,36,72,.85)!important;box-shadow:0 0 10px rgba(255,36,72,.5),0 0 24px rgba(255,36,72,.2),inset 0 0 8px rgba(255,36,72,.2)!important;
+}
+
+/* ---------- Tarjetas (Inicio) ---------- */
+html:not([data-theme="light"]) body.qdModern .dashboard .qdCardsTable .qdCardsRows{background:transparent!important}
+html:not([data-theme="light"]) body.qdModern .dashboard .qdCardsTable .qdCardsHeaderRow{color:var(--night-muted)!important}
+html:not([data-theme="light"]) body.qdModern .dashboard .qdCardsTable .qdCardsRow{border-top-color:rgba(150,165,255,.08)!important}
+
+@media (prefers-reduced-motion:reduce){
+ html:not([data-theme="light"]) body.qdModern .qdHome .qdOverviewSummary .qdOverviewCta.qdHeroSportCta:active{transform:none!important}
+ html:not([data-theme="light"]) body.qdModern .qdHome .qdOverviewSummary .qdOverviewCta.qdHeroSportCta::before{animation:none!important;transform:translate(-50%,-50%) rotate(.2turn)!important}
+}
