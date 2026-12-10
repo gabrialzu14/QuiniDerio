@@ -232,10 +232,13 @@ html:not([data-theme="light"]) body.qdModern .qdTab-quiniela .matchCard.qdStadiu
  transition:border-color .25s ease,box-shadow .25s ease,color .25s ease!important;
 }
 html:not([data-theme="light"]) body.qdModern .qdTab-quiniela .matchCard.qdStadiumMatch .versus .crestBox img{transition:filter .25s ease!important}
-/* Picking 1/X/2 lights the chosen crest (a draw lights both) and the VS in white light. */
+/* Picking 1/X/2 lights the chosen crest (a draw lights both) and the VS in that pick's colour. */
+html:not([data-theme="light"]) body.qdModern .qdTab-quiniela .matchCard.qdStadiumMatch:has(.oneXtwo .active.pick1){--qdPickGlow:255,36,72}
+html:not([data-theme="light"]) body.qdModern .qdTab-quiniela .matchCard.qdStadiumMatch:has(.oneXtwo .active.pickX){--qdPickGlow:184,51,255}
+html:not([data-theme="light"]) body.qdModern .qdTab-quiniela .matchCard.qdStadiumMatch:has(.oneXtwo .active.pick2){--qdPickGlow:36,112,255}
 html:not([data-theme="light"]) body.qdModern .qdTab-quiniela .matchCard.qdStadiumMatch:has(.oneXtwo .active:is(.pick1,.pickX)) .versus>div:first-child .crestBox img,
-html:not([data-theme="light"]) body.qdModern .qdTab-quiniela .matchCard.qdStadiumMatch:has(.oneXtwo .active:is(.pick2,.pickX)) .versus>div:last-child .crestBox img{filter:drop-shadow(0 0 2px rgba(255,255,255,.95)) drop-shadow(0 0 9px rgba(255,255,255,.55))!important}
-html:not([data-theme="light"]) body.qdModern .qdTab-quiniela .matchCard.qdStadiumMatch:has(.oneXtwo .active) .versus>strong{border-color:rgba(255,255,255,.9)!important;color:#fff!important;text-shadow:0 0 6px rgba(255,255,255,.8)!important;box-shadow:0 0 10px rgba(255,255,255,.45),inset 0 0 6px rgba(255,255,255,.2)!important}
+html:not([data-theme="light"]) body.qdModern .qdTab-quiniela .matchCard.qdStadiumMatch:has(.oneXtwo .active:is(.pick2,.pickX)) .versus>div:last-child .crestBox img{filter:drop-shadow(0 0 2px rgba(var(--qdPickGlow),.95)) drop-shadow(0 0 10px rgba(var(--qdPickGlow),.7))!important}
+html:not([data-theme="light"]) body.qdModern .qdTab-quiniela .matchCard.qdStadiumMatch:has(.oneXtwo .active) .versus>strong{border-color:rgba(var(--qdPickGlow),.95)!important;color:#fff!important;text-shadow:0 0 6px rgba(var(--qdPickGlow),.9)!important;box-shadow:0 0 12px rgba(var(--qdPickGlow),.6),inset 0 0 6px rgba(var(--qdPickGlow),.3)!important}
 html:not([data-theme="light"]) body.qdModern .qdTab-quiniela .matchCard.qdStadiumMatch .qdPickPanel{background:linear-gradient(180deg,rgba(6,22,50,.55),rgba(5,20,45,.8))!important;border-top-color:rgba(130,175,255,.16)!important}
 html:not([data-theme="light"]) body.qdModern .qdTab-quiniela .matchCard.qdStadiumMatch .pickHint{font-family:var(--font-display)!important;color:#9fb3d6!important}
 html:not([data-theme="light"]) body.qdModern .qdTab-quiniela .matchCard.qdStadiumMatch .oneXtwo button{
