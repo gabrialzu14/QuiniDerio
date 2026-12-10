@@ -282,7 +282,7 @@ html:not([data-theme="light"]) body.qdModern .qdRoundTrack>button{
 }
 html:not([data-theme="light"]) body.qdModern .qdRoundTrack>button.active{
  background:rgba(36,112,255,.22)!important;border-color:var(--neon-blue-soft)!important;color:#fff!important;
- box-shadow:0 0 10px rgba(36,112,255,.6),0 0 24px rgba(36,112,255,.22),inset 0 0 10px rgba(36,112,255,.3)!important;
+ box-shadow:0 0 8px rgba(36,112,255,.55),0 0 18px rgba(36,112,255,.2),inset 0 0 10px rgba(36,112,255,.3)!important;
 }
 html:not([data-theme="light"]) body.qdModern .qdRoundTrain{background:var(--neon-blue-soft)!important;box-shadow:0 0 9px rgba(36,112,255,.8)!important}
 html:not([data-theme="light"]) body.qdModern .predictionsPage :is(.unifiedRoundPredictions,.predictionSessionNotice){

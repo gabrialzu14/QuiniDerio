@@ -53,7 +53,7 @@ html[data-theme="light"] body.qdModern .predictionsPage .predictionOwnerSection{
 
 
 /* Scrollable season rail, including disabled placeholders for unpublished rounds. */
-html body.qdModern .qdRoundNavigator{position:relative;min-width:0;max-width:100%;overflow:hidden}
+html body.qdModern .qdRoundNavigator{position:relative;min-width:0;max-width:100%;overflow:visible;display:flow-root}
 html body.qdModern .qdRoundRail{
  display:block!important;
  width:100%!important;
@@ -64,7 +64,13 @@ html body.qdModern .qdRoundRail{
  overscroll-behavior-x:contain!important;
  touch-action:pan-y pinch-zoom!important;
  scrollbar-width:none!important;
- padding:2px 0 9px!important;
+ /* Room around the chips so their glow fades out naturally instead of being cut by the scroll box;
+    the negative margin keeps the layout where it was. The edges fade with a mask, not an overlay. */
+ width:calc(100% + 32px)!important;max-width:none!important;
+ margin:-12px -16px -7px!important;padding:14px 16px 16px!important;
+ scroll-padding-inline:16px;
+ -webkit-mask-image:linear-gradient(90deg,transparent 0,#000 10px,#000 calc(100% - 34px),transparent 100%);
+ mask-image:linear-gradient(90deg,transparent 0,#000 10px,#000 calc(100% - 34px),transparent 100%);
 }
 html body.qdModern .qdRoundTrack{width:max-content!important;min-width:100%;flex-wrap:nowrap!important}
 html body.qdModern .qdRoundTrack>button{flex-shrink:0!important;white-space:nowrap}
@@ -72,15 +78,7 @@ html body.qdModern .qdRoundTrack>button.active{
  background:#246dd2!important;border-color:#509ded!important;color:#fff!important;
 }
 html body.qdModern .qdRoundTrack>button:disabled{opacity:.31!important}
-html body.qdModern .qdRoundNavigator::after{
- content:"";position:absolute;right:0;bottom:9px;width:20px;height:51px;
- pointer-events:none;z-index:2;
- background:linear-gradient(90deg,transparent,var(--qd-surface,#11263a));
- opacity:.76;
-}
-html[data-theme="light"] body.qdModern .qdRoundNavigator::after{
- background:linear-gradient(90deg,transparent,#f6f9ff);
-}
+html body.qdModern .qdRoundNavigator::after{content:none!important}
 
 /* Dedicated horizontal rail gesture; keep the page vertically scrollable. */
 html body.qdModern .qdRoundRail{
