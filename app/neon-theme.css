@@ -515,6 +515,109 @@ html:not([data-theme="light"]) body.qdModern.qdModern .qdAvatarZoom figcaption{f
 html:not([data-theme="light"]) body.qdModern.qdModern .qdAvatarZoom figure::after{content:"Toca en cualquier sitio para cerrar";margin-top:22px;font:500 12px/1 Inter,system-ui,sans-serif;color:#8ea4c7}
 html:not([data-theme="light"]) body.qdModern.qdModern .qdAvatarZoom>button{background:rgba(255,255,255,.08)!important;border:1px solid rgba(130,175,255,.25)!important;color:#dbe7ff!important}
 
+/* ---------- Ventanas (Mi cuenta, recorte de foto, avisos): la misma tarjeta de la ficha del jugador ---------- */
+/* Gradient neon border, navy rows, the main action as a neon tube. Only colours, borders and type: sizes stay as tuned. */
+html:not([data-theme="light"]) body.qdModern.qdModern :is(.detailBackdrop,.avatarCropOverlay,.roundPendingOverlay,.assistantPredictionOverlay){background:rgba(2,8,20,.82)!important}
+html:not([data-theme="light"]) body.qdModern.qdModern :is(.detailSheet,.avatarCropModal,.roundPendingModal,.assistantPredictionModal){color:#f4f6ff!important;background:linear-gradient(170deg,#0f2d62,#0a1f47 70%) padding-box,var(--neon-grad) border-box!important;border:1.5px solid transparent!important;box-shadow:-14px 0 34px -20px rgba(255,36,72,.9),14px 0 34px -20px rgba(36,112,255,.9),0 24px 80px rgba(0,3,18,.6)!important}
+html:not([data-theme="light"]) body.qdModern.qdModern :is(.detailSheetHead,.avatarCropTop) small{color:#8fb2ff!important;font-family:var(--font-display)!important;font-weight:700!important;letter-spacing:.16em!important}
+html:not([data-theme="light"]) body.qdModern.qdModern :is(.detailSheetHead h2,.avatarCropTop b){color:#fff!important;font-family:var(--font-display)!important;font-weight:800!important;letter-spacing:-.02em!important}
+html:not([data-theme="light"]) body.qdModern.qdModern :is(.detailSheetHead,.avatarCropTop)>button{border-radius:50%!important;background:rgba(255,255,255,.08)!important;border:1px solid rgba(130,175,255,.25)!important;color:#dbe7ff!important;box-shadow:none!important}
+html:not([data-theme="light"]) body.qdModern.qdModern :is(.detailRow,.classificationFormatRow,.detailExtra,.adminPendingSummary,.adminPendingList>div){background:rgba(5,20,45,.45)!important;border:1px solid rgba(130,175,255,.14)!important;box-shadow:none!important}
+html:not([data-theme="light"]) body.qdModern.qdModern :is(.detailRow span,.classificationFormatRow span){color:#c6d6ef!important}
+html:not([data-theme="light"]) body.qdModern.qdModern .detailRow b{color:#fff!important;font-family:var(--font-display)!important;font-weight:700!important}
+html:not([data-theme="light"]) body.qdModern.qdModern :is(.qdCardTieRule p,.classificationFormat>p,.detailExtra small,.adminPendingSummary>span,.adminPendingList>div>div small){color:#a7bcdc!important}
+html:not([data-theme="light"]) body.qdModern.qdModern .qdCardTieRule>span{color:#fff!important;font-family:var(--font-display)!important;font-weight:700!important}
+html:not([data-theme="light"]) body.qdModern.qdModern .classificationFormatRow b{font-family:var(--font-display)!important;font-weight:800!important;color:#dbe7ff!important}
+html:not([data-theme="light"]) body.qdModern.qdModern .classificationFormatRow b.reduce{color:#7dffd0!important}
+html:not([data-theme="light"]) body.qdModern.qdModern .classificationFormatRow b.increase{color:#ff8ea2!important}
+html:not([data-theme="light"]) body.qdModern.qdModern .detailExtra strong{color:#fff!important;font-family:var(--font-display)!important;font-weight:800!important;text-shadow:var(--text-glow)!important}
+html:not([data-theme="light"]) body.qdModern.qdModern .adminPendingSummary>b{color:#fff!important;font-family:var(--font-display)!important;font-weight:800!important;text-shadow:0 0 12px rgba(255,36,72,.7)!important}
+/* Text fields: dark well, blue glow when focused. */
+html:not([data-theme="light"]) body.qdModern.qdModern .nameEditor label{color:#8fb2ff!important;font-family:var(--font-display)!important;letter-spacing:.16em!important}
+html:not([data-theme="light"]) body.qdModern.qdModern :is(.nameEditor input,.assistantPredictionField input,.assistantPredictionField select,.authForm input){background:#030c1f!important;border:1px solid rgba(130,175,255,.3)!important;color:#fff!important;box-shadow:inset 0 2px 8px rgba(0,0,0,.45)!important}
+html:not([data-theme="light"]) body.qdModern.qdModern :is(.nameEditor input,.assistantPredictionField input,.assistantPredictionField select,.authForm input):focus{border-color:#8fb2ff!important;box-shadow:0 0 0 1px rgba(36,112,255,.55),0 0 14px rgba(36,112,255,.45)!important;outline:none!important}
+html:not([data-theme="light"]) body.qdModern.qdModern .nameEditor>div{color:#8ea4c7!important}
+/* The main action of a window: a neon tube (red-violet-blue border, navy inside). Disabled: dark and quiet. */
+html:not([data-theme="light"]) body.qdModern.qdModern :is(.nameEditor>button,.avatarCropActions .primary,.roundPendingClose,.assistantPredictionSave,.authContinue,.pendingPushAll){color:#fff!important;background:linear-gradient(180deg,#143c80,#0c2656) padding-box,var(--neon-grad) border-box!important;border:1.5px solid transparent!important;box-shadow:var(--glow-tube)!important;font-family:var(--font-display)!important;font-weight:800!important;text-shadow:0 0 8px rgba(255,255,255,.35)!important;opacity:1!important}
+html:not([data-theme="light"]) body.qdModern.qdModern :is(.nameEditor>button,.avatarCropActions .primary,.roundPendingClose,.assistantPredictionSave,.authContinue,.pendingPushAll):disabled{color:#7f95b8!important;background:rgba(5,20,45,.55)!important;border:1px solid rgba(130,175,255,.18)!important;box-shadow:none!important;text-shadow:none!important}
+html:not([data-theme="light"]) body.qdModern.qdModern .avatarCropActions button:not(.primary){background:rgba(5,20,45,.5)!important;border:1px solid rgba(130,175,255,.25)!important;color:#dbe7ff!important;font-family:var(--font-display)!important;box-shadow:none!important}
+/* Photo crop: dark stage, white circle with a violet inner glow, violet zoom slider. */
+html:not([data-theme="light"]) body.qdModern.qdModern .avatarCropStage{background:#030c1f!important;box-shadow:inset 0 0 0 1px rgba(130,175,255,.16),0 8px 28px rgba(0,0,0,.35)!important}
+html:not([data-theme="light"]) body.qdModern.qdModern .avatarCropCircle{box-shadow:0 0 0 80px rgba(2,8,20,.62),inset 0 0 0 2px rgba(255,255,255,.92),inset 0 0 16px rgba(184,51,255,.65)!important}
+html:not([data-theme="light"]) body.qdModern.qdModern .avatarZoom small{color:#a7bcdc!important;font-family:var(--font-display)!important}
+html:not([data-theme="light"]) body.qdModern.qdModern .avatarZoom input{accent-color:#b833ff!important}
+/* Admin · pending: per-player reminder in blue glow, sent in green, progress as a neon line. */
+html:not([data-theme="light"]) body.qdModern.qdModern .pendingPushButton{background:rgba(36,112,255,.2)!important;border:1px solid #8fb2ff!important;color:#fff!important;box-shadow:0 0 10px rgba(36,112,255,.45)!important}
+html:not([data-theme="light"]) body.qdModern.qdModern .pendingPushButton.is-sent{background:rgba(43,245,180,.12)!important;border-color:rgba(43,245,180,.7)!important;color:#dfffee!important;box-shadow:0 0 10px rgba(43,245,180,.35)!important}
+html:not([data-theme="light"]) body.qdModern.qdModern .pendingProgress{background:rgba(130,175,255,.14)!important}
+html:not([data-theme="light"]) body.qdModern.qdModern .pendingProgress>i{background:var(--neon-grad)!important;box-shadow:0 0 6px rgba(184,51,255,.7)!important}
+
+/* ---------- Pronósticos · Predicciones iniciales (cromos) ---------- */
+/* Each sticker is a navy card; coach photos framed in violet light, positions as lit digits, cards in their real colours. */
+html:not([data-theme="light"]) body.qdModern.qdModern .predictionsPage :is(.predictionOwnerSection,.unifiedRivalsSection){background:rgba(8,28,60,.55)!important;border:1px solid rgba(130,175,255,.16)!important;box-shadow:none!important}
+html:not([data-theme="light"]) body.qdModern.qdModern .predictionsPage .predictionSectionTitle small{color:#8fb2ff!important;font-family:var(--font-display)!important;font-weight:700!important;letter-spacing:.16em!important}
+html:not([data-theme="light"]) body.qdModern.qdModern .predictionsPage .predictionSectionTitle h2{color:#fff!important;font-family:var(--font-display)!important;font-weight:800!important;letter-spacing:-.02em!important}
+html:not([data-theme="light"]) body.qdModern.qdModern .predictionsPage .seasonSticker{background:linear-gradient(160deg,#0f2d62,#0a1f47)!important;border:1px solid rgba(130,175,255,.2)!important;box-shadow:inset 0 0 14px rgba(36,112,255,.08)!important;color:#fff!important}
+html:not([data-theme="light"]) body.qdModern.qdModern .predictionsPage .teamSticker .stickerPhoto{border:0!important;background:#030c1f!important;box-shadow:0 0 0 1.5px rgba(184,51,255,.6),0 0 10px rgba(184,51,255,.35)!important}
+html:not([data-theme="light"]) body.qdModern.qdModern .predictionsPage .stickerPhoto span{color:#fff!important;font-family:var(--font-display)!important;font-weight:800!important}
+html:not([data-theme="light"]) body.qdModern.qdModern .predictionsPage :is(.stickerCopy small,.seasonSticker>small,.dinioSticker small){color:#8fb2ff!important;font-family:var(--font-display)!important;font-weight:700!important}
+html:not([data-theme="light"]) body.qdModern.qdModern .predictionsPage .stickerCopy strong,html:not([data-theme="light"]) body.qdModern.qdModern .predictionsPage .miniSticker strong:not([class]){color:#fff!important;font-family:var(--font-display)!important;font-weight:800!important;text-shadow:0 0 6px rgba(255,255,255,.4),0 0 16px rgba(36,112,255,.9)!important}
+html:not([data-theme="light"]) body.qdModern.qdModern .predictionsPage :is(.stickerCopy b,.miniSticker b){color:#dbe7ff!important;font-family:var(--font-display)!important;font-weight:600!important}
+html:not([data-theme="light"]) body.qdModern.qdModern .predictionsPage .redCardMark{background:#ff2448!important;box-shadow:0 0 10px rgba(255,36,72,.7)!important}
+html:not([data-theme="light"]) body.qdModern.qdModern .predictionsPage :is(.twoCardIcons i,.cardsMark:before,.cardsMark:after){background:#ffb627!important;box-shadow:0 0 8px rgba(255,182,39,.6)!important}
+html:not([data-theme="light"]) body.qdModern.qdModern .predictionsPage .dinioSticker{border-color:rgba(184,51,255,.55)!important;box-shadow:inset 0 0 18px rgba(184,51,255,.16),0 0 12px rgba(184,51,255,.2)!important}
+html:not([data-theme="light"]) body.qdModern.qdModern .predictionsPage .dinioSticker b{color:#fff!important;font-family:var(--font-display)!important;font-weight:800!important}
+html:not([data-theme="light"]) body.qdModern.qdModern .predictionsPage .dinioSticker strong{color:#fff!important;font-family:var(--font-display)!important;font-weight:800!important;text-shadow:0 0 8px rgba(255,255,255,.35),0 0 18px rgba(184,51,255,.9)!important}
+/* Other players' season picks: a navy name banner per player. */
+html:not([data-theme="light"]) body.qdModern.qdModern .predictionsPage .rivalPredictionBlock{border-top-color:rgba(130,175,255,.14)!important}
+html:not([data-theme="light"]) body.qdModern.qdModern .predictionsPage .rivalPlayerBanner{background:rgba(5,20,45,.5)!important;border:1px solid rgba(130,175,255,.16)!important}
+html:not([data-theme="light"]) body.qdModern.qdModern .predictionsPage .rivalPlayerBanner small{color:#8fb2ff!important;font-family:var(--font-display)!important;letter-spacing:.16em!important}
+html:not([data-theme="light"]) body.qdModern.qdModern .predictionsPage .rivalPlayerBanner b{color:#fff!important;font-family:var(--font-display)!important;font-weight:800!important}
+
+/* ---------- Entrada (iniciar sesión / registro) y alta de temporada ---------- */
+html:not([data-theme="light"]) body.qdModern.qdModern .authLogo p{color:#c6d6ef!important;font-family:var(--font-display)!important;font-weight:600!important}
+html:not([data-theme="light"]) body.qdModern.qdModern .authForm{background:linear-gradient(170deg,#0f2d62,#0a1f47 70%) padding-box,var(--neon-grad) border-box!important;border:1.5px solid transparent!important;box-shadow:-14px 0 34px -20px rgba(255,36,72,.9),14px 0 34px -20px rgba(36,112,255,.9),0 25px 70px rgba(0,0,0,.35)!important}
+html:not([data-theme="light"]) body.qdModern.qdModern .authForm h1{color:#fff!important;font-family:var(--font-display)!important;font-weight:800!important;letter-spacing:-.02em!important}
+html:not([data-theme="light"]) body.qdModern.qdModern .authForm>p{color:#a7bcdc!important}
+html:not([data-theme="light"]) body.qdModern.qdModern .authForm>label{color:#8fb2ff!important;font-family:var(--font-display)!important;font-weight:700!important;letter-spacing:.14em!important}
+html:not([data-theme="light"]) body.qdModern.qdModern .authTabs{background:rgba(5,20,45,.6)!important;border:1px solid rgba(130,175,255,.2)!important}
+html:not([data-theme="light"]) body.qdModern.qdModern .authTabs button{white-space:nowrap!important;font-size:14px!important;background:transparent!important;border:1px solid transparent!important;color:#9fb3d6!important;font-family:var(--font-display)!important;font-weight:700!important;box-shadow:none!important}
+html:not([data-theme="light"]) body.qdModern.qdModern .authTabs button.active{color:#fff!important;background:rgba(36,112,255,.22)!important;border-color:#8fb2ff!important;box-shadow:0 0 10px rgba(36,112,255,.55),inset 0 0 8px rgba(36,112,255,.3)!important}
+html:not([data-theme="light"]) body.qdModern.qdModern .authForm .later{color:#8fb2ff!important;background:transparent!important}
+html:not([data-theme="light"]) body.qdModern.qdModern .authStatus{color:#dbe7ff!important}
+html:not([data-theme="light"]) body.qdModern.qdModern .profileUpload b{border-color:rgba(130,175,255,.35)!important;color:#8fb2ff!important;background:rgba(5,20,45,.45)!important}
+/* Season setup: progress as a neon line, numbered steps in violet (green when done), picks lit in blue. */
+html:not([data-theme="light"]) body.qdModern.qdModern .setupProgress span{color:#8fb2ff!important;font-family:var(--font-display)!important;letter-spacing:.14em!important}
+html:not([data-theme="light"]) body.qdModern.qdModern .setupProgress b{color:#fff!important;font-family:var(--font-display)!important}
+html:not([data-theme="light"]) body.qdModern.qdModern .progressTrack{background:rgba(130,175,255,.14)!important}
+html:not([data-theme="light"]) body.qdModern.qdModern .progressTrack i{background:var(--neon-grad)!important;box-shadow:0 0 8px rgba(184,51,255,.8)!important}
+html:not([data-theme="light"]) body.qdModern.qdModern .stepBadge{background:rgba(184,51,255,.15)!important;border:1.5px solid rgba(184,51,255,.7)!important;color:#fff!important;font-family:var(--font-display)!important;font-weight:800!important;box-shadow:0 0 10px rgba(184,51,255,.4)!important}
+html:not([data-theme="light"]) body.qdModern.qdModern :is(.categoryLabel,.predictionIntro).completed .stepBadge{background:rgba(43,245,180,.14)!important;border-color:rgba(43,245,180,.75)!important;box-shadow:0 0 10px rgba(43,245,180,.4)!important}
+html:not([data-theme="light"]) body.qdModern.qdModern .positionCard{background:linear-gradient(160deg,#0f2d62,#0a1f47 68%)!important;border:1px solid rgba(130,175,255,.2)!important}
+html:not([data-theme="light"]) body.qdModern.qdModern .positionCard.selected{border-color:rgba(36,112,255,.8)!important;box-shadow:0 0 0 1px rgba(36,112,255,.4),0 0 18px rgba(36,112,255,.3)!important}
+html:not([data-theme="light"]) body.qdModern.qdModern .positionCard.selected:before{background:#2470ff!important;box-shadow:0 0 10px rgba(36,112,255,.9)!important}
+html:not([data-theme="light"]) body.qdModern.qdModern .positionCard :is(.clubInfo h3,.positionPicker>span){font-family:var(--font-display)!important}
+html:not([data-theme="light"]) body.qdModern.qdModern .rankGrid button:not(.champion,.promotion,.playoff,.relegation){background:rgba(5,20,45,.55)!important;border:1px solid rgba(130,175,255,.2)!important;color:#c6d6ef!important}
+html:not([data-theme="light"]) body.qdModern.qdModern .rankGrid button.active{color:#fff!important;background:rgba(36,112,255,.3)!important;border-color:#8fb2ff!important;box-shadow:0 0 12px rgba(36,112,255,.6),inset 0 0 8px rgba(36,112,255,.35)!important}
+html:not([data-theme="light"]) body.qdModern.qdModern .visualChoice{background:rgba(8,28,60,.55)!important;border:1px solid rgba(130,175,255,.16)!important}
+html:not([data-theme="light"]) body.qdModern.qdModern .visualChoice .choiceHead b{color:#fff!important;font-family:var(--font-display)!important;font-weight:700!important}
+html:not([data-theme="light"]) body.qdModern.qdModern .visualChoice .choiceHead em{color:#fff!important;font-family:var(--font-display)!important;font-weight:800!important;text-shadow:0 0 10px rgba(184,51,255,.8)!important}
+html:not([data-theme="light"]) body.qdModern.qdModern .visualChoice .optionCards button{background:rgba(5,20,45,.55)!important;border:1px solid rgba(130,175,255,.16)!important;color:#c6d6ef!important}
+html:not([data-theme="light"]) body.qdModern.qdModern .visualChoice .optionCards button.active{background:rgba(36,112,255,.2)!important;border-color:#8fb2ff!important;box-shadow:0 0 12px rgba(36,112,255,.5),inset 0 0 10px rgba(36,112,255,.25)!important}
+html:not([data-theme="light"]) body.qdModern.qdModern .visualChoice .optionCards button.active i{background:rgba(36,112,255,.35)!important;border-color:#8fb2ff!important;color:#fff!important}
+html:not([data-theme="light"]) body.qdModern.qdModern .confirmDock{background:rgba(8,28,60,.88)!important;border:1px solid rgba(130,175,255,.2)!important;-webkit-backdrop-filter:blur(14px)!important;backdrop-filter:blur(14px)!important}
+html:not([data-theme="light"]) body.qdModern.qdModern .confirmDock b{color:#fff!important;font-family:var(--font-display)!important}
+html:not([data-theme="light"]) body.qdModern.qdModern .confirmDock small{color:#a7bcdc!important}
+/* Dinio's last question: neon card, yes/no in blue glow, confirm as the neon tube. */
+html:not([data-theme="light"]) body.qdModern.qdModern .surprise{background:linear-gradient(170deg,#0f2d62,#0a1f47 70%) padding-box,var(--neon-grad) border-box!important;border:1.5px solid transparent!important;box-shadow:-16px 0 40px -20px rgba(255,36,72,.9),16px 0 40px -20px rgba(36,112,255,.9),0 30px 100px rgba(0,0,0,.5)!important}
+html:not([data-theme="light"]) body.qdModern.qdModern .surprise :is(h1,h2){color:#fff!important;font-family:var(--font-display)!important;font-weight:800!important}
+html:not([data-theme="light"]) body.qdModern.qdModern .surprise .extra{color:#fff!important;text-shadow:0 0 12px rgba(184,51,255,.9)!important}
+html:not([data-theme="light"]) body.qdModern.qdModern .alertMark{background:rgba(255,36,72,.12)!important;border:1.5px solid #ff2448!important;color:#fff!important;box-shadow:0 0 16px rgba(255,36,72,.7),inset 0 0 10px rgba(255,36,72,.35)!important}
+html:not([data-theme="light"]) body.qdModern.qdModern .yesno button{background:rgba(5,20,45,.55)!important;border:1px solid rgba(130,175,255,.25)!important;color:#dbe7ff!important;font-family:var(--font-display)!important;box-shadow:none!important}
+html:not([data-theme="light"]) body.qdModern.qdModern .yesno button.active{color:#fff!important;background:rgba(36,112,255,.3)!important;border-color:#8fb2ff!important;box-shadow:0 0 12px rgba(36,112,255,.6),inset 0 0 8px rgba(36,112,255,.35)!important}
+html:not([data-theme="light"]) body.qdModern.qdModern :is(.confirmDock .submit,.surprise>button,.surprise .confirm){color:#fff!important;background:linear-gradient(180deg,#143c80,#0c2656) padding-box,var(--neon-grad) border-box!important;border:1.5px solid transparent!important;box-shadow:var(--glow-tube)!important;font-family:var(--font-display)!important;font-weight:800!important;text-shadow:0 0 8px rgba(255,255,255,.35)!important}
+html:not([data-theme="light"]) body.qdModern.qdModern :is(.confirmDock .submit,.surprise .confirm):disabled{color:#7f95b8!important;background:rgba(5,20,45,.55)!important;border:1px solid rgba(130,175,255,.18)!important;box-shadow:none!important;text-shadow:none!important}
+
 @media (prefers-reduced-motion:reduce){
  html:not([data-theme="light"]) body.qdModern .qdHome .qdOverviewSummary .qdOverviewCta.qdHeroSportCta:active{transform:none!important}
  html:not([data-theme="light"]) body.qdModern .qdHome .qdOverviewSummary .qdOverviewCta.qdHeroSportCta::before{animation:none!important;transform:translate(-50%,-50%) rotate(.2turn)!important}

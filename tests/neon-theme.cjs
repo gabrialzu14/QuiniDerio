@@ -83,6 +83,14 @@ assert.match(css, /\.qdPlayerRoundModal\.qdPlayerRoundModal \.qdPlayerStatAverag
 assert.match(css, /\.qdAvatarZoom img\{[^}]*rgba\(255,36,72,\.7\)[^}]*rgba\(36,112,255,\.7\)/);
 const sheet = fs.readFileSync(path.join(__dirname, '..', 'app', 'components', 'PlayerRoundSheet.tsx'), 'utf8');
 assert.match(sheet, /"qdPlayerPick qdCompactPick pick"\+\(pick\|\|"None"\)/);
+// Windows, photo crop, sign-in, season setup and season stickers share the neon card and the neon-tube main action.
+assert.match(css, /:is\(\.detailSheet,\.avatarCropModal,\.roundPendingModal,\.assistantPredictionModal\)\{[^}]*var\(--neon-grad\) border-box/);
+assert.match(css, /:is\(\.nameEditor>button,\.avatarCropActions \.primary,[^)]*\.authContinue[^)]*\)\{[^}]*box-shadow:var\(--glow-tube\)/);
+assert.doesNotMatch(css.slice(css.indexOf('Ventanas (Mi cuenta')), /#16d96b/);
+assert.match(css, /\.authForm\{[^}]*var\(--neon-grad\) border-box/);
+assert.match(css, /\.authTabs button\.active\{[^}]*rgba\(36,112,255,\.55\)/);
+assert.match(css, /\.predictionsPage \.teamSticker \.stickerPhoto\{[^}]*rgba\(184,51,255,\.6\)/);
+assert.match(css, /\.progressTrack i\{background:var\(--neon-grad\)/);
 // Text stays white: no neon-coloured body text.
 assert.doesNotMatch(css, /[^-]color:var\(--neon-(red|violet|blue)\)/);
-console.log('Passed neon theme: dark-only, intro palette, Montserrat headings, Inicio, Quiniela, Pronósticos, Clasificación, Mi cuenta and the player sheet lit with restraint.');
+console.log('Passed neon theme: dark-only, intro palette, Montserrat headings, Inicio, Quiniela, Pronósticos, Clasificación, Mi cuenta, the player sheet, windows, sign-in and season stickers lit with restraint.');
