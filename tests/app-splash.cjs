@@ -30,7 +30,7 @@ assert.doesNotMatch(tsx, /\.arc\(/, 'No white dots at the drawing tips');
 assert.match(tsx, /fine glints at the drawing tips/);
 assert.match(tsx, /p<1\?cl\(len\/\(tw\*3\)\):1/, 'Lines fade in from nothing, no start dots; finished lines at full light');
 
-// Wordmark: QUINI bold + DERIO light, white, Montserrat like the Derio Cup, letter by letter.
+// Wordmark: QUINI bold + DERIO light, white light, Montserrat like the Derio Cup; it lights up with the sign's second blink.
 // Self-hosted official Google Fonts Montserrat (variable 100-900, normal + italic): no fetch at build time.
 assert.match(tsx, /import \{montserrat\} from "\.\.\/fonts\/montserrat"/);
 assert.match(fontModule, /import localFont from "next\/font\/local"/);
@@ -40,13 +40,20 @@ for (const [file, style] of [["Montserrat-latin-var.woff2","normal"],["Montserra
   assert.ok(fontModule.includes(`./${file}",weight:"100 900",style:"${style}"`), file);
   assert.ok(fs.existsSync(path.join(__dirname, "..", "app", "fonts", file)), file);
 }
-assert.match(tsx, /"QUINI"\.split\(""\)[\s\S]*<span>\{"DERIO"\.split\(""\)/);
+assert.match(tsx, /<b>QUINI<span>DERIO<\/span><\/b>/);
+assert.match(tsx, /WORD_ON=FL_START\+\(FL_END-FL_START\)\*3\/FLICKER\.length/, 'Word starts on the second blink');
+assert.match(tsx, /const wordLight=\(t:number\)=>t<WORD_ON\?0:flicker\(t\)/);
+assert.match(tsx, /style\.setProperty\("--lit",String\(wordLight\(t\)\)\)/);
+assert.match(css, /\.qdNeonWord b\{[^}]*opacity:var\(--lit,0\)[^}]*text-shadow:0 0 \.04em #fff/);
+assert.doesNotMatch(css, /qdNeonLetter/, 'No letter-by-letter animation any more');
 assert.match(css, /\.qdNeonWord b\{[^}]*font-weight:800/);
 assert.match(css, /\.qdNeonWord b span\{[^}]*font-weight:300/);
 assert.match(css, /\.qdNeonWord\{[^}]*color:#fff/);
-assert.match(tsx, /Toca para empezar/);
+assert.doesNotMatch(tsx, /Toca para empezar/);
 
-// Entry: tap at any moment; the app keeps loading behind; fading copy keeps the painted neon.
+// Entry: automatic when the animation ends (a tap still skips ahead); the app keeps loading behind; fading copy keeps the painted neon.
+assert.match(tsx, /if\(t<DRAW_END\+\.6\)raf=requestAnimationFrame\(tick\);else finish\(\)/);
+assert.match(tsx, /if\(reduce\)auto=window\.setTimeout\(finish,1200\)/);
 assert.match(tsx, /className=\{"qdNeonIntro qdSplash"/, 'Global reduced-motion switches still skip the intro');
 assert.match(tsx, /export function whenIntroDone\(\)[\s\S]*waiters\.push\(resolve\)/);
 assert.match(tsx, /export function releaseSplash\(\)[\s\S]*drawImage\(from,0,0\)[\s\S]*window\.setTimeout\(done,900\)/);
@@ -59,4 +66,4 @@ assert.match(css, /prefers-reduced-motion:reduce/);
 assert.match(layout, /radial-gradient\(circle at 50% 38%,#0d1226,#020308 80%\)/);
 assert.match(layout, /body:has\(\.qdSplash\):before\{opacity:0\}/);
 assert.ok(!fs.existsSync(path.resolve(__dirname, '../app/splash.css')), 'Old splash styles removed');
-console.log('Passed app splash: neon crest drawn from zero, fine glints, QUINIDERIO wordmark, tap to enter, fading copy.');
+console.log('Passed app splash: neon crest drawn from zero, fine glints, QUINIDERIO in white light on the second blink, automatic entry, fading copy.');

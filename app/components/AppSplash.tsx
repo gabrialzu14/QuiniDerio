@@ -6,8 +6,9 @@ import "./app-splash.css";
 
 
 /* Pantalla de carga inicial: intro de neón. Cada línea del escudo vectorizado del CD Derio se dibuja desde cero
-   como un tubo de neón rojo-azul, el letrero se enciende y QUINIDERIO aparece letra a letra (Montserrat, como la Derio Cup).
-   Se entra tocando la pantalla, en cualquier momento; mientras tanto la app carga datos e imágenes por detrás. */
+   como un tubo de neón rojo-azul, el letrero se enciende parpadeando y QUINIDERIO se enciende en luz blanca con el segundo
+   parpadeo (Montserrat, como la Derio Cup). Al terminar entra sola en la app; tocar la pantalla adelanta la entrada.
+   Mientras tanto la app carga datos e imágenes por detrás. */
 /** Espera máxima extra, tras tocar, a que lleguen los datos y las imágenes de la primera pantalla. */
 export const SPLASH_EXTRA_MS = 2500;
 type Raw=[number,number,number,number,number,number[]];
@@ -17,6 +18,11 @@ const cl=(x:number,a=0,b=1)=>Math.min(b,Math.max(a,x));
 const seg=(t:number,a:number,b:number)=>cl((t-a)/(b-a));
 const io=(t:number)=>t<.5?4*t*t*t:1-((-2*t+2)**3)/2;
 const out=(t:number)=>1-(1-t)**3;
+/* Switch-on flicker of the sign (also drives the word): the second blink starts at step 3. */
+const FLICKER=[1,.25,1,.5,.15,1,.7,1],FL_START=3.45,FL_END=3.95,WORD_ON=FL_START+(FL_END-FL_START)*3/FLICKER.length;
+const flicker=(t:number)=>{const ft=seg(t,FL_START,FL_END);return ft>0&&ft<1?FLICKER[Math.floor(ft*FLICKER.length)]:1};
+/** Light of the word: off until the sign's second blink, then it blinks with the sign and stays on. */
+const wordLight=(t:number)=>t<WORD_ON?0:flicker(t);
 let strokes:Stroke[]|null=null;
 function prepare(){
  if(strokes)return strokes;
@@ -81,7 +87,7 @@ function createRenderer(cv:HTMLCanvasElement){
   if(!W)return;const b=crestBox(W,H);
   /* once every line is lit the layers no longer change: only the switch-on flicker is recomposed */
   if(!(cached&&t>=settle)){paint(t,b);cached=t>=settle}
-  const fl=[1,.25,1,.5,.15,1,.7,1],ft=seg(t,3.45,3.95),flick=ft>0&&ft<1?fl[Math.floor(ft*fl.length)]:1;
+  const flick=flicker(t);
   const on=out(seg(t,3.8,4.3)),lit=(.8+.2*on)*flick,glow=(.72+.28*on)*flick;
   /* 4) dark wall, light spill, halos and the glass on top */
   ctx.setTransform(1,0,0,1,0,0);
@@ -99,32 +105,32 @@ const waiters:(()=>void)[]=[];
 function tapIntro(){if(tapped)return;tapped=true;waiters.splice(0).forEach(fn=>fn())}
 
 export default function AppSplash({ready}:{ready:boolean}){
- const canvas=useRef<HTMLCanvasElement>(null);
- const [phase,setPhase]=useState<"play"|"name"|"prompt">("play");
+ const canvas=useRef<HTMLCanvasElement>(null),word=useRef<HTMLDivElement>(null);
  const [entering,setEntering]=useState(false);
  const [wordTop,setWordTop]=useState<number|null>(null);
  useEffect(()=>{
   tapped=false;
   const cv=canvas.current;if(!cv)return;
   const r=createRenderer(cv),reduce=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  let t=reduce?END:0,start=0,raf=0,named=false,prompted=false;
-  const place=()=>{r.resize();const{W,H}=r.size(),b=crestBox(W,H);setWordTop(b.y+b.ch+Math.min(W*.115,H*.064)*.85);r.draw(Math.min(t,DRAW_END+.6))};
-  const tick=(now:number)=>{if(!start)start=now;t=(now-start)/1000;r.draw(Math.min(t,DRAW_END+.6));
-   if(!named&&t>=DRAW_END){named=true;setPhase("name")}
-   if(!prompted&&t>=4.6){prompted=true;setPhase("prompt")}
-   if(t<DRAW_END+.6)raf=requestAnimationFrame(tick)};
+  let t=reduce?END:0,start=0,raf=0,auto=0;
+  const light=()=>word.current?.style.setProperty("--lit",String(wordLight(t)));
+  const place=()=>{r.resize();const{W,H}=r.size(),b=crestBox(W,H);setWordTop(b.y+b.ch+Math.min(W*.115,H*.064)*.85);r.draw(Math.min(t,DRAW_END+.6));light()};
+  /* when the animation ends the app opens by itself, no tap needed */
+  const finish=()=>{setEntering(true);tapIntro()};
+  const tick=(now:number)=>{if(!start)start=now;t=(now-start)/1000;r.draw(Math.min(t,DRAW_END+.6));light();
+   if(t<DRAW_END+.6)raf=requestAnimationFrame(tick);else finish()};
   place();
-  if(reduce)setPhase("prompt");else raf=requestAnimationFrame(tick);
+  if(reduce)auto=window.setTimeout(finish,1200);else raf=requestAnimationFrame(tick);
   const ro=new ResizeObserver(place);ro.observe(cv);
-  return()=>{cancelAnimationFrame(raf);ro.disconnect()};
+  return()=>{cancelAnimationFrame(raf);window.clearTimeout(auto);ro.disconnect()};
  },[]);
  const enter=()=>{setEntering(true);tapIntro()};
- return <div className={"qdNeonIntro qdSplash"+(ready?" is-ready":"")} role="button" tabIndex={0} aria-label="QuiniDerio. Toca para empezar"
+ return <div className={"qdNeonIntro qdSplash"+(ready?" is-ready":"")} role="button" tabIndex={0} aria-label="QuiniDerio. Entrando en la app"
   onClick={enter} onKeyDown={e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();enter()}}}>
   <canvas ref={canvas} aria-hidden="true"/>
-  <div className={"qdNeonWord "+montserrat.className+(phase!=="play"?" is-on":"")} style={{top:wordTop??undefined,visibility:wordTop===null?"hidden":undefined}} aria-hidden="true">
-   <b>{"QUINI".split("").map((ch,i)=><i key={i} style={{"--k":i} as CSSProperties}>{ch}</i>)}<span>{"DERIO".split("").map((ch,i)=><i key={i} style={{"--k":i+5} as CSSProperties}>{ch}</i>)}</span></b>
-   <small className={phase==="prompt"||entering?"is-on":""}>{entering?"Cargando…":"Toca para empezar"}</small>
+  <div ref={word} className={"qdNeonWord "+montserrat.className} style={{top:wordTop??undefined,visibility:wordTop===null?"hidden":undefined,"--lit":0} as CSSProperties} aria-hidden="true">
+   <b>QUINI<span>DERIO</span></b>
+   <small className={entering?"is-on":""}>Cargando…</small>
   </div>
  </div>;
 }
