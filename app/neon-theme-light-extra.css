@@ -44,3 +44,6 @@ html[data-theme="light"] body.qdModern > nav.liquidNav.qdMotionNav.qdMotionNav b
 html[data-theme="light"] body.qdModern > nav.liquidNav.qdMotionNav.qdMotionNav button.active{color:#0c1745!important}
 html[data-theme="light"] body.qdModern > nav.liquidNav.qdMotionNav.qdMotionNav button.active small{color:#0c1745!important;font-weight:700!important}
 html[data-theme="light"] body.qdModern > nav.liquidNav.qdMotionNav.qdMotionNav button.active .navIcon svg{filter:drop-shadow(0 0 5px rgba(184,51,255,.45))!important}
+/* «Ir a la J…» pill: navy label and arrow on the pale blue tube (white arrow vanished on light). */
+html[data-theme="light"] body.qdModern.qdModern .qdRoundJump .qdAdvanceRound{color:#0c1745!important}
+html[data-theme="light"] body.qdModern.qdModern .qdRoundJump .qdAdvanceRound :is(.qdAdvanceRoundLabel,.qdLaunchArrow){color:#0c1745!important;background:transparent!important}

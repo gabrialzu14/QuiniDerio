@@ -465,6 +465,7 @@ html[data-theme="light"] body.qdModern.qdModern .pendingPushButton.is-sent{backg
 html[data-theme="light"] body.qdModern.qdModern .pendingProgress{background:rgba(27,86,190,0.21)!important}
 html[data-theme="light"] body.qdModern.qdModern .pendingProgress>i{background:var(--neon-grad)!important;box-shadow:0 0 6px rgba(184,51,255,0.49)!important}
 html[data-theme="light"] body.qdModern.qdModern .predictionsPage :is(.predictionOwnerSection,.unifiedRivalsSection){background:rgba(230,236,247,0.55)!important;border:1px solid rgba(27,86,190,0.24)!important;box-shadow:none!important}
+html[data-theme="light"] body.qdModern.qdModern .predictionsPage .rivalPredictionBlock{background:transparent!important;box-shadow:none!important}
 html[data-theme="light"] body.qdModern.qdModern .predictionsPage .predictionSectionTitle small{color:#1a3f92!important;font-family:var(--font-display)!important;font-weight:700!important;letter-spacing:.16em!important}
 html[data-theme="light"] body.qdModern.qdModern .predictionsPage .predictionSectionTitle h2{color:#242424!important;font-family:var(--font-display)!important;font-weight:800!important;letter-spacing:-.02em!important}
 html[data-theme="light"] body.qdModern.qdModern .predictionsPage .seasonSticker{background:linear-gradient(160deg,#dce4f4,#e3e9f6)!important;border:1px solid rgba(27,86,190,0.3)!important;box-shadow:inset 0 0 14px rgba(36,112,255,0.056)!important;color:#242424!important}

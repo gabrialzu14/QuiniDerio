@@ -536,6 +536,8 @@ html:not([data-theme="light"]) body.qdModern.qdModern .pendingProgress>i{backgro
 /* ---------- Pronósticos · Predicciones iniciales (cromos) ---------- */
 /* Each sticker is a navy card; coach photos framed in violet light, positions as lit digits, cards in their real colours. */
 html:not([data-theme="light"]) body.qdModern.qdModern .predictionsPage :is(.predictionOwnerSection,.unifiedRivalsSection){background:rgba(8,28,60,.55)!important;border:1px solid rgba(130,175,255,.16)!important;box-shadow:none!important}
+/* Each participant's block sits straight on the section card: no second filled box behind the stickers. */
+html:not([data-theme="light"]) body.qdModern.qdModern .predictionsPage .rivalPredictionBlock{background:transparent!important;box-shadow:none!important}
 html:not([data-theme="light"]) body.qdModern.qdModern .predictionsPage .predictionSectionTitle small{color:#8fb2ff!important;font-family:var(--font-display)!important;font-weight:700!important;letter-spacing:.16em!important}
 html:not([data-theme="light"]) body.qdModern.qdModern .predictionsPage .predictionSectionTitle h2{color:#fff!important;font-family:var(--font-display)!important;font-weight:800!important;letter-spacing:-.02em!important}
 html:not([data-theme="light"]) body.qdModern.qdModern .predictionsPage .seasonSticker{background:linear-gradient(160deg,#0f2d62,#0a1f47)!important;border:1px solid rgba(130,175,255,.2)!important;box-shadow:inset 0 0 14px rgba(36,112,255,.08)!important;color:#fff!important}
