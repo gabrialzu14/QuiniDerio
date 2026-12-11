@@ -49,12 +49,13 @@ html[data-theme="light"] body.qdModern .brandBar .avatar.userChip>span{
  box-shadow:0 0 10px rgba(184,51,255,0.245),inset 0 0 8px rgba(184,51,255,0.126)!important;
 }
 html[data-theme="light"] body.qdModern > nav.liquidNav.qdMotionNav{
- border-radius:22px!important;
- background:rgba(230,236,247,0.84)!important;
- -webkit-backdrop-filter:blur(18px) saturate(1.2)!important;backdrop-filter:blur(18px) saturate(1.2)!important;
- border:1px solid rgba(27,86,190,0.3)!important;
- box-shadow:0 14px 34px rgba(20,45,100,0.135),inset 0 1px rgba(255,255,255,0.03)!important;
+ border-radius:26px!important;
+ background:linear-gradient(160deg,rgba(11,31,69,0.12),rgba(30,80,207,0.15) 45%,rgba(11,31,69,0.048)),rgba(226,232,245,0.42)!important;
+ -webkit-backdrop-filter:blur(30px) saturate(1.9) brightness(1.2)!important;backdrop-filter:blur(30px) saturate(1.9) brightness(1.2)!important;
+ border:1px solid rgba(11,31,69,0.132)!important;
+ box-shadow:inset 0 1px 0 rgba(255,255,255,0.27),inset 0 -1px 0 rgba(255,255,255,0.048),inset 0 0 18px rgba(255,255,255,0.036),0 18px 40px rgba(20,45,100,0.135)!important;
 }
+html[data-theme="light"] body.qdModern > nav.liquidNav.qdMotionNav::after{content:""!important;position:absolute!important;inset:0!important;border-radius:inherit!important;background:radial-gradient(120% 60% at 50% -10%,rgba(11,31,69,0.132),transparent 55%)!important;pointer-events:none!important}
 html[data-theme="light"] body.qdModern > nav.liquidNav.qdMotionNav::before{background:none!important}
 html[data-theme="light"] body.qdModern > nav.liquidNav.qdMotionNav .navIndicator{background:transparent!important;border:0!important;box-shadow:none!important;border-radius:0!important}
 html[data-theme="light"] body.qdModern > nav.liquidNav.qdMotionNav .navIndicator::after{
@@ -62,7 +63,7 @@ html[data-theme="light"] body.qdModern > nav.liquidNav.qdMotionNav .navIndicator
  border-radius:3px!important;background:var(--neon-grad)!important;
  box-shadow:0 0 8px rgba(184,51,255,0.63),0 0 16px rgba(36,112,255,0.42)!important;
 }
-html[data-theme="light"] body.qdModern > nav.liquidNav.qdMotionNav button{color:#3a5788!important;background:transparent!important;border-radius:16px!important;padding:3px 1px 8px!important;gap:3px!important}
+html[data-theme="light"] body.qdModern > nav.liquidNav.qdMotionNav button{color:#10255a!important;background:transparent!important;border-radius:16px!important;padding:3px 1px 8px!important;gap:3px!important}
 html[data-theme="light"] body.qdModern > nav.liquidNav.qdMotionNav button.active{color:#242424!important}
 html[data-theme="light"] body.qdModern > nav.liquidNav.qdMotionNav .navIcon svg{width:22px!important;height:22px!important;transition:filter .2s ease!important}
 html[data-theme="light"] body.qdModern > nav.liquidNav.qdMotionNav button.active .navIcon svg{filter:drop-shadow(0 0 6px rgba(184,51,255,0.63))!important}
