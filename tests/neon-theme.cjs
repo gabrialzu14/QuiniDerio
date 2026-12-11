@@ -119,4 +119,5 @@ assert.match(css, /:has\(\.oneXtwo \.active\.pickX\) \.versus>strong\{border-col
 // Text stays white: no neon-coloured body text.
 assert.doesNotMatch(css, /[^-]color:var\(--neon-(red|violet|blue)\)/);
 assert.match(css, /\.predictionsPage \.rivalPredictionBlock\{background:transparent!important;box-shadow:none!important\}/);
+assert.match(css, /\.rankingMissingTag\{font-family:var\(--font-display\)/);
 console.log('Passed neon theme: dark-only, intro palette, Montserrat headings, Inicio, Quiniela, Pronósticos, Clasificación, Mi cuenta, the player sheet, windows, sign-in, season stickers, notices, event windows and the admin panel lit with restraint.');

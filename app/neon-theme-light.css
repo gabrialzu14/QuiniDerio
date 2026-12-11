@@ -604,6 +604,8 @@ html[data-theme="light"] body.qdModern .qdRunLight{display:block;position:absolu
 html[data-theme="light"] body.qdModern .qdRunLight rect{fill:none;stroke-width:1.5px}
 html[data-theme="light"] body.qdModern .qdRunLight .qdRunLightTrack{opacity:.45}
 html[data-theme="light"] body.qdModern .savePrediction:disabled .qdRunLight{display:none}
+html[data-theme="light"] body.qdModern.qdModern.qdModern .dashboard .rankingRows .rankingRowButton.rankingRowButton.rankingRowButton.rankingRowButton>strong.rankingMissingValue{display:inline-flex!important;align-items:center!important;justify-content:flex-end!important;gap:7px!important;white-space:nowrap!important}
+html[data-theme="light"] body.qdModern.qdModern.qdModern .dashboard .rankingRows .rankingRowButton.rankingRowButton.rankingRowButton.rankingRowButton .rankingMissingTag{font-family:var(--font-display)!important;font-size:9.5px!important;font-weight:800!important;letter-spacing:.06em!important;text-transform:uppercase!important;line-height:1!important;padding:4px 8px!important;border-radius:999px!important;color:#771526!important;background:rgba(255,36,72,0.126)!important;border:1px solid rgba(255,36,72,0.54)!important;box-shadow:0 0 8px rgba(255,36,72,0.21)!important}
 @media (prefers-reduced-motion:reduce){
  html[data-theme="light"] body.qdModern .qdHome .qdOverviewSummary .qdOverviewCta.qdHeroSportCta:active{transform:none!important}
  }
