@@ -51,7 +51,7 @@ html[data-theme="light"] body.qdModern .brandBar .avatar.userChip>span{
 html[data-theme="light"] body.qdModern > nav.liquidNav.qdMotionNav{
  border-radius:26px!important;
  background:linear-gradient(160deg,rgba(11,31,69,0.12),rgba(30,80,207,0.15) 45%,rgba(11,31,69,0.048)),rgba(226,232,245,0.42)!important;
- -webkit-backdrop-filter:blur(30px) saturate(1.9) brightness(1.2)!important;backdrop-filter:blur(30px) saturate(1.9) brightness(1.2)!important;
+ -webkit-backdrop-filter:blur(30px)!important;backdrop-filter:blur(30px)!important;
  border:1px solid rgba(11,31,69,0.132)!important;
  box-shadow:inset 0 1px 0 rgba(255,255,255,0.27),inset 0 -1px 0 rgba(255,255,255,0.048),inset 0 0 18px rgba(255,255,255,0.036),0 18px 40px rgba(20,45,100,0.135)!important;
 }

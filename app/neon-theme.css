@@ -69,11 +69,12 @@ html:not([data-theme="light"]) body.qdModern .brandBar .avatar.userChip>span{
 html:not([data-theme="light"]) body.qdModern > nav.liquidNav.qdMotionNav{
  border-radius:26px!important;
  background:linear-gradient(160deg,rgba(255,255,255,.2),rgba(150,180,255,.1) 45%,rgba(255,255,255,.08)),rgba(14,34,74,.42)!important;
- -webkit-backdrop-filter:blur(30px) saturate(1.9) brightness(1.2)!important;backdrop-filter:blur(30px) saturate(1.9) brightness(1.2)!important;
+ -webkit-backdrop-filter:blur(30px)!important;backdrop-filter:blur(30px)!important;
  border:1px solid rgba(255,255,255,.22)!important;
  box-shadow:inset 0 1px 0 rgba(255,255,255,.45),inset 0 -1px 0 rgba(255,255,255,.08),inset 0 0 18px rgba(255,255,255,.06),0 18px 40px rgba(0,0,0,.45)!important;
 }
-/* Liquid glass: specular highlight on the top edge of the dock. */
+/* Liquid glass: specular highlight on the top edge of the dock. The backdrop is blur only: saturate()/brightness()
+   tinted the square corners blue while the page repainted during a tab change. */
 html:not([data-theme="light"]) body.qdModern > nav.liquidNav.qdMotionNav::after{content:""!important;position:absolute!important;inset:0!important;border-radius:inherit!important;background:radial-gradient(120% 60% at 50% -10%,rgba(255,255,255,.22),transparent 55%)!important;pointer-events:none!important}
 html:not([data-theme="light"]) body.qdModern > nav.liquidNav.qdMotionNav::before{background:none!important}
 html:not([data-theme="light"]) body.qdModern > nav.liquidNav.qdMotionNav .navIndicator{background:transparent!important;border:0!important;box-shadow:none!important;border-radius:0!important}
