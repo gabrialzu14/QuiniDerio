@@ -48,3 +48,7 @@ html[data-theme="light"] body.qdModern > nav.liquidNav.qdMotionNav.qdMotionNav b
 /* «Ir a la J…» pill: navy label and arrow on the pale blue tube (white arrow vanished on light). */
 html[data-theme="light"] body.qdModern.qdModern .qdRoundJump .qdAdvanceRound{color:#0c1745!important}
 html[data-theme="light"] body.qdModern.qdModern .qdRoundJump .qdAdvanceRound :is(.qdAdvanceRoundLabel,.qdLaunchArrow){color:#0c1745!important;background:transparent!important}
+html[data-theme="light"] body.qdModern.qdModern .predictionsPage .seasonSticker.is-hit{border:1.5px solid #17a356!important;box-shadow:inset 0 0 14px rgba(23,163,86,.12)!important}
+html[data-theme="light"] body.qdModern.qdModern .predictionsPage .seasonSticker.is-miss{border:1.5px solid rgba(200,30,55,.45)!important}
+html[data-theme="light"] body.qdModern.qdModern .predictionsPage .seasonOutcome.hit{background:#17a356!important;color:#fff!important}
+html[data-theme="light"] body.qdModern.qdModern .predictionsPage .seasonOutcome.miss{background:rgba(200,30,55,.1)!important;color:#a3132b!important;border-color:rgba(200,30,55,.4)!important}
