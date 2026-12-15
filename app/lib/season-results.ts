@@ -2,7 +2,6 @@
  * the points are added by hand when the season ends. */
 export const SEASON_RESULTS: Partial<Record<"firstCoach"|"assistantCoachExpulsions"|"firstDelegate"|"dinio", string>> = {
   firstCoach: "Peio Garcia",
-  assistantCoachExpulsions: "David Perez",
   dinio: "SI",
 };
 
