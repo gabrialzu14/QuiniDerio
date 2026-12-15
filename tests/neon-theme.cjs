@@ -83,7 +83,7 @@ assert.match(css, /:is\(\.nameEditor>button,\.avatarCropActions \.primary,[^)]*\
 assert.doesNotMatch(css.slice(css.indexOf('Ventanas (Mi cuenta')), /#16d96b/);
 assert.match(css, /\.authForm\{[^}]*var\(--neon-grad\) border-box/);
 assert.match(css, /\.authTabs button\.active\{[^}]*rgba\(36,112,255,\.55\)/);
-assert.match(css, /\.predictionsPage \.teamSticker \.stickerPhoto\{[^}]*rgba\(184,51,255,\.6\)/);
+assert.match(css, /\.predictionsPage \.teamSticker \.stickerPhoto\{[^}]*box-shadow:none/); // sin aro morado en los cromos
 assert.match(css, /\.progressTrack i\{background:var\(--neon-grad\)/);
 // Notices, loose buttons and loading states: glass toasts with a green edge, blue-glow buttons, tube actions.
 assert.match(css, /:is\(\.qdSaveToast,\.submitSuccessToast,\.gameToast\)\{[^}]*rgba\(43,245,180,\.75\)/);

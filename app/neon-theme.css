@@ -255,8 +255,10 @@ html:not([data-theme="light"]) body.qdModern .qdTab-quiniela .matchCard.qdStadiu
 html:not([data-theme="light"]) body.qdModern .qdTab-quiniela .matchCard.qdStadiumMatch .oneXtwo button small{font-family:var(--font-display)!important;font-weight:600!important;color:#a9bbdb!important}
 html:not([data-theme="light"]) body.qdModern .qdTab-quiniela .matchCard.qdStadiumMatch .oneXtwo button.active:is(.pick1,.pickX,.pick2){
  border-width:1.5px!important;border-color:rgb(var(--pick))!important;background:rgba(var(--pick),.28)!important;color:#fff!important;
- box-shadow:0 0 12px rgba(var(--pick),.8),0 0 30px rgba(var(--pick),.35),inset 0 0 14px rgba(var(--pick),.45)!important;
+ box-shadow:0 0 10px rgba(var(--pick),.75),0 0 18px rgba(var(--pick),.3),inset 0 0 14px rgba(var(--pick),.45)!important;
 }
+/* Room under the 1·X·2 row so the selected glow fades out before the card edge instead of being cut. */
+html:not([data-theme="light"]) body.qdModern .qdTab-quiniela .matchCard.qdStadiumMatch .qdPickPanel{padding-bottom:16px!important}
 html:not([data-theme="light"]) body.qdModern .qdTab-quiniela .matchCard.qdStadiumMatch .oneXtwo button.active:is(.pick1,.pickX,.pick2) b{color:#fff!important;-webkit-text-fill-color:#fff!important;text-shadow:0 0 10px #fff!important}
 html:not([data-theme="light"]) body.qdModern .qdTab-quiniela .matchCard.qdStadiumMatch .oneXtwo button.active:is(.pick1,.pickX,.pick2) small{color:#fff!important;-webkit-text-fill-color:#fff!important;text-shadow:none!important}
 html:not([data-theme="light"]) body.qdModern .qdTab-quiniela .matchCard.qdStadiumMatch .oneXtwo button.active:is(.pick1,.pickX,.pick2)::after{content:none!important}
@@ -349,7 +351,7 @@ html:not([data-theme="light"]) body.qdModern .predictionsPage .matchRivalsCard .
 
 /* ---------- Clasificación · modelo A «filas con tubo» ---------- */
 /* Aciertos / Bote: the chosen tab is a red → blue tube. */
-html:not([data-theme="light"]) body.qdModern .rankingTabs{background:rgba(5,20,45,.6)!important;border:1px solid rgba(130,175,255,.2)!important}
+html:not([data-theme="light"]) body.qdModern .rankingTabs{background:#06173a!important;border:1px solid rgba(130,175,255,.2)!important}
 html:not([data-theme="light"]) body.qdModern .rankingTabs button{font-family:var(--font-display)!important;font-weight:700!important;color:#9fb3d6!important;background:transparent!important;border:1.5px solid transparent!important}
 html:not([data-theme="light"]) body.qdModern .rankingTabs button.active{
  color:#fff!important;background:linear-gradient(#10306a,#0c2656) padding-box,var(--neon-grad) border-box!important;
@@ -402,7 +404,7 @@ html:not([data-theme="light"]) body.qdModern .rankingSelfBadge{font-family:var(-
 
 /* ---------- Mi cuenta · lista sencilla (opción D) ---------- */
 /* Profile as one row (photo, name, photo links), then cardless lists: thin lines, glowing icons, no descriptions. */
-html:not([data-theme="light"]) body.qdModern .porraAccount.porraAccount .accountProfileCard{display:grid!important;grid-template-columns:52px minmax(0,1fr)!important;column-gap:14px!important;row-gap:4px!important;align-items:center!important;padding:6px 4px 0!important;background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important}
+html:not([data-theme="light"]) body.qdModern .porraAccount.porraAccount .accountProfileCard{overflow:visible!important;display:grid!important;grid-template-columns:52px minmax(0,1fr)!important;column-gap:14px!important;row-gap:4px!important;align-items:center!important;padding:6px 4px 0!important;background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important}
 html:not([data-theme="light"]) body.qdModern .porraAccount.porraAccount .accountProfileCard::before{content:none!important}
 html:not([data-theme="light"]) body.qdModern .porraAccount.porraAccount .accountIdentity{display:contents!important}
 html:not([data-theme="light"]) body.qdModern .porraAccount.porraAccount .bigAvatar{grid-column:1!important;grid-row:1/span 2!important;width:52px!important;height:52px!important;min-width:52px!important;font:800 22px/1 Montserrat,Inter,sans-serif!important;color:#fff!important;background:linear-gradient(135deg,#1c4486,#122e5e)!important;border:1px solid rgba(130,175,255,.35)!important;box-shadow:0 0 14px rgba(184,51,255,.35)!important}
@@ -544,14 +546,14 @@ html:not([data-theme="light"]) body.qdModern.qdModern .predictionsPage .rivalPre
 html:not([data-theme="light"]) body.qdModern.qdModern .predictionsPage .predictionSectionTitle small{color:#8fb2ff!important;font-family:var(--font-display)!important;font-weight:700!important;letter-spacing:.16em!important}
 html:not([data-theme="light"]) body.qdModern.qdModern .predictionsPage .predictionSectionTitle h2{color:#fff!important;font-family:var(--font-display)!important;font-weight:800!important;letter-spacing:-.02em!important}
 html:not([data-theme="light"]) body.qdModern.qdModern .predictionsPage .seasonSticker{background:linear-gradient(160deg,#0f2d62,#0a1f47)!important;border:1px solid rgba(130,175,255,.2)!important;box-shadow:inset 0 0 14px rgba(36,112,255,.08)!important;color:#fff!important}
-html:not([data-theme="light"]) body.qdModern.qdModern .predictionsPage .teamSticker .stickerPhoto{border:0!important;background:#030c1f!important;box-shadow:0 0 0 1.5px rgba(184,51,255,.6),0 0 10px rgba(184,51,255,.35)!important}
+html:not([data-theme="light"]) body.qdModern.qdModern .predictionsPage .teamSticker .stickerPhoto{border:0!important;background:#030c1f!important;box-shadow:none!important}
 html:not([data-theme="light"]) body.qdModern.qdModern .predictionsPage .stickerPhoto span{color:#fff!important;font-family:var(--font-display)!important;font-weight:800!important}
 html:not([data-theme="light"]) body.qdModern.qdModern .predictionsPage :is(.stickerCopy small,.seasonSticker>small,.dinioSticker small){color:#8fb2ff!important;font-family:var(--font-display)!important;font-weight:700!important}
 html:not([data-theme="light"]) body.qdModern.qdModern .predictionsPage .stickerCopy strong,html:not([data-theme="light"]) body.qdModern.qdModern .predictionsPage .miniSticker strong:not([class]){color:#fff!important;font-family:var(--font-display)!important;font-weight:800!important;text-shadow:0 0 6px rgba(255,255,255,.4),0 0 16px rgba(36,112,255,.9)!important}
 html:not([data-theme="light"]) body.qdModern.qdModern .predictionsPage :is(.stickerCopy b,.miniSticker b){color:#dbe7ff!important;font-family:var(--font-display)!important;font-weight:600!important}
 html:not([data-theme="light"]) body.qdModern.qdModern .predictionsPage .redCardMark{background:#ff2448!important;box-shadow:0 0 10px rgba(255,36,72,.7)!important}
 html:not([data-theme="light"]) body.qdModern.qdModern .predictionsPage :is(.twoCardIcons i,.cardsMark:before,.cardsMark:after){background:#ffb627!important;box-shadow:0 0 8px rgba(255,182,39,.6)!important}
-html:not([data-theme="light"]) body.qdModern.qdModern .predictionsPage .dinioSticker{border-color:rgba(184,51,255,.55)!important;box-shadow:inset 0 0 18px rgba(184,51,255,.16),0 0 12px rgba(184,51,255,.2)!important}
+html:not([data-theme="light"]) body.qdModern.qdModern .predictionsPage .dinioSticker{border-color:rgba(130,175,255,.2)!important;box-shadow:inset 0 0 18px rgba(184,51,255,.12)!important}
 html:not([data-theme="light"]) body.qdModern.qdModern .predictionsPage .dinioSticker b{color:#fff!important;font-family:var(--font-display)!important;font-weight:800!important}
 html:not([data-theme="light"]) body.qdModern.qdModern .predictionsPage .dinioSticker strong{color:#fff!important;font-family:var(--font-display)!important;font-weight:800!important;text-shadow:0 0 8px rgba(255,255,255,.35),0 0 18px rgba(184,51,255,.9)!important}
 /* Other players' season picks: a navy name banner per player. */

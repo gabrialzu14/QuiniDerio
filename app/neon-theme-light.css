@@ -218,8 +218,9 @@ html[data-theme="light"] body.qdModern .qdTab-quiniela .matchCard.qdStadiumMatch
 html[data-theme="light"] body.qdModern .qdTab-quiniela .matchCard.qdStadiumMatch .oneXtwo button small{font-family:var(--font-display)!important;font-weight:600!important;color:#a9bbdb!important}
 html[data-theme="light"] body.qdModern .qdTab-quiniela .matchCard.qdStadiumMatch .oneXtwo button.active:is(.pick1,.pickX,.pick2){
  border-width:1.5px!important;border-color:rgb(var(--pick))!important;background:rgba(var(--pick),.28)!important;color:#fff!important;
- box-shadow:0 0 12px rgba(var(--pick),.8),0 0 30px rgba(var(--pick),.35),inset 0 0 14px rgba(var(--pick),.45)!important;
+ box-shadow:0 0 10px rgba(var(--pick),.75),0 0 18px rgba(var(--pick),.3),inset 0 0 14px rgba(var(--pick),.45)!important;
 }
+html[data-theme="light"] body.qdModern .qdTab-quiniela .matchCard.qdStadiumMatch .qdPickPanel{padding-bottom:16px!important}
 html[data-theme="light"] body.qdModern .qdTab-quiniela .matchCard.qdStadiumMatch .oneXtwo button.active:is(.pick1,.pickX,.pick2) b{color:#fff!important;-webkit-text-fill-color:#fff!important;text-shadow:0 0 10px #fff!important}
 html[data-theme="light"] body.qdModern .qdTab-quiniela .matchCard.qdStadiumMatch .oneXtwo button.active:is(.pick1,.pickX,.pick2) small{color:#fff!important;-webkit-text-fill-color:#fff!important;text-shadow:none!important}
 html[data-theme="light"] body.qdModern .qdTab-quiniela .matchCard.qdStadiumMatch .oneXtwo button.active:is(.pick1,.pickX,.pick2)::after{content:none!important}
@@ -301,7 +302,7 @@ html[data-theme="light"] body.qdModern .predictionsPage .matchRivalsCard .qdVote
 html[data-theme="light"] body.qdModern .predictionsPage .matchRivalsCard .qdVoteLabel0:before{background:var(--neon-red)!important}
 html[data-theme="light"] body.qdModern .predictionsPage .matchRivalsCard .qdVoteLabel1:before{background:var(--neon-violet)!important}
 html[data-theme="light"] body.qdModern .predictionsPage .matchRivalsCard .qdVoteLabel2:before{background:var(--neon-blue)!important}
-html[data-theme="light"] body.qdModern .rankingTabs{background:rgba(233,239,249,0.6)!important;border:1px solid rgba(27,86,190,0.3)!important}
+html[data-theme="light"] body.qdModern .rankingTabs{background:#e6ecf8!important;border:1px solid rgba(27,86,190,0.3)!important}
 html[data-theme="light"] body.qdModern .rankingTabs button{font-family:var(--font-display)!important;font-weight:700!important;color:#3a5788!important;background:transparent!important;border:1.5px solid transparent!important}
 html[data-theme="light"] body.qdModern .rankingTabs button.active{
  color:#242424!important;background:linear-gradient(#dae3f3,#dfe7f5) padding-box,var(--neon-grad) border-box!important;
@@ -347,7 +348,7 @@ html[data-theme="light"] body.qdModern.qdModern.qdModern .dashboard .rankingRows
 }
 html[data-theme="light"] body.qdModern.qdModern.qdModern .dashboard .rankingRows .rankingRowButton.rankingRowButton.rankingRowButton.rankingRowButton.rankingLeader.rankingSelf{background:linear-gradient(#dee7f5,#e0e8f6) padding-box,var(--neon-grad) border-box!important}
 html[data-theme="light"] body.qdModern .rankingSelfBadge{font-family:var(--font-display)!important;font-weight:700!important;border-radius:99px!important;background:rgba(184,51,255,0.225)!important;border:1px solid rgba(184,51,255,0.63)!important;color:#242424!important}
-html[data-theme="light"] body.qdModern .porraAccount.porraAccount .accountProfileCard{display:grid!important;grid-template-columns:52px minmax(0,1fr)!important;column-gap:14px!important;row-gap:4px!important;align-items:center!important;padding:6px 4px 0!important;background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important}
+html[data-theme="light"] body.qdModern .porraAccount.porraAccount .accountProfileCard{overflow:visible!important;display:grid!important;grid-template-columns:52px minmax(0,1fr)!important;column-gap:14px!important;row-gap:4px!important;align-items:center!important;padding:6px 4px 0!important;background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important}
 html[data-theme="light"] body.qdModern .porraAccount.porraAccount .accountProfileCard::before{content:none!important}
 html[data-theme="light"] body.qdModern .porraAccount.porraAccount .accountIdentity{display:contents!important}
 html[data-theme="light"] body.qdModern .porraAccount.porraAccount .bigAvatar{grid-column:1!important;grid-row:1/span 2!important;width:52px!important;height:52px!important;min-width:52px!important;font:800 22px/1 Montserrat,Inter,sans-serif!important;color:#242424!important;background:linear-gradient(135deg,#d2ddee,#dde5f3)!important;border:1px solid rgba(27,86,190,0.525)!important;box-shadow:0 0 14px rgba(184,51,255,0.245)!important}
@@ -470,14 +471,14 @@ html[data-theme="light"] body.qdModern.qdModern .predictionsPage .rivalPredictio
 html[data-theme="light"] body.qdModern.qdModern .predictionsPage .predictionSectionTitle small{color:#1a3f92!important;font-family:var(--font-display)!important;font-weight:700!important;letter-spacing:.16em!important}
 html[data-theme="light"] body.qdModern.qdModern .predictionsPage .predictionSectionTitle h2{color:#242424!important;font-family:var(--font-display)!important;font-weight:800!important;letter-spacing:-.02em!important}
 html[data-theme="light"] body.qdModern.qdModern .predictionsPage .seasonSticker{background:linear-gradient(160deg,#dce4f4,#e3e9f6)!important;border:1px solid rgba(27,86,190,0.3)!important;box-shadow:inset 0 0 14px rgba(36,112,255,0.056)!important;color:#242424!important}
-html[data-theme="light"] body.qdModern.qdModern .predictionsPage .teamSticker .stickerPhoto{border:0!important;background:#030c1f!important;box-shadow:0 0 0 1.5px rgba(184,51,255,.6),0 0 10px rgba(184,51,255,.35)!important}
+html[data-theme="light"] body.qdModern.qdModern .predictionsPage .teamSticker .stickerPhoto{border:0!important;background:#030c1f!important;box-shadow:none!important}
 html[data-theme="light"] body.qdModern.qdModern .predictionsPage .stickerPhoto span{color:#fff!important;font-family:var(--font-display)!important;font-weight:800!important}
 html[data-theme="light"] body.qdModern.qdModern .predictionsPage :is(.stickerCopy small,.seasonSticker>small,.dinioSticker small){color:#1a3f92!important;font-family:var(--font-display)!important;font-weight:700!important}
 html[data-theme="light"] body.qdModern.qdModern .predictionsPage .stickerCopy strong,html[data-theme="light"] body.qdModern.qdModern .predictionsPage .miniSticker strong:not([class]){color:#242424!important;font-family:var(--font-display)!important;font-weight:800!important;text-shadow:0 0 6px rgba(255,255,255,0.24),0 0 16px rgba(36,112,255,0.36)!important}
 html[data-theme="light"] body.qdModern.qdModern .predictionsPage :is(.stickerCopy b,.miniSticker b){color:#102858!important;font-family:var(--font-display)!important;font-weight:600!important}
 html[data-theme="light"] body.qdModern.qdModern .predictionsPage .redCardMark{background:#ff2448!important;box-shadow:0 0 10px rgba(255,36,72,0.49)!important}
 html[data-theme="light"] body.qdModern.qdModern .predictionsPage :is(.twoCardIcons i,.cardsMark:before,.cardsMark:after){background:#ffb627!important;box-shadow:0 0 8px rgba(255,182,39,0.42)!important}
-html[data-theme="light"] body.qdModern.qdModern .predictionsPage .dinioSticker{border-color:rgba(184,51,255,0.495)!important;box-shadow:inset 0 0 18px rgba(184,51,255,0.112),0 0 12px rgba(184,51,255,0.14)!important}
+html[data-theme="light"] body.qdModern.qdModern .predictionsPage .dinioSticker{border-color:rgba(27,86,190,0.3)!important;box-shadow:inset 0 0 18px rgba(184,51,255,0.084)!important}
 html[data-theme="light"] body.qdModern.qdModern .predictionsPage .dinioSticker b{color:#242424!important;font-family:var(--font-display)!important;font-weight:800!important}
 html[data-theme="light"] body.qdModern.qdModern .predictionsPage .dinioSticker strong{color:#242424!important;font-family:var(--font-display)!important;font-weight:800!important;text-shadow:0 0 8px rgba(255,255,255,0.21),0 0 18px rgba(184,51,255,0.36)!important}
 html[data-theme="light"] body.qdModern.qdModern .predictionsPage .rivalPredictionBlock{border-top-color:rgba(27,86,190,0.21)!important}
