@@ -199,3 +199,28 @@ html body.qdModern.qdModalOpen > nav.liquidNav.qdMotionNav {
   visibility: hidden !important;
   pointer-events: none !important;
 }
+
+/* Tabs sized by their label: auto tracks share the spare room equally, so every label has the same gap
+   to its neighbours. Once measured, the marker follows the active tab's real position and width. */
+html body.qdModern > nav.liquidNav.qdMotionNav.qdNavMeasured {
+  grid-template-columns: repeat(5, auto) !important;
+  justify-content: stretch !important;
+  gap: 0 !important;
+}
+html body.qdModern > nav.liquidNav.qdMotionNav.qdNavMeasured .navIndicator {
+  left: 0 !important;
+  width: var(--qd-ind-w) !important;
+  transform: translate3d(var(--qd-ind-x), 0, 0) !important;
+}
+@media (prefers-reduced-motion: no-preference) {
+  html body.qdModern > nav.liquidNav.qdMotionNav.qdNavMeasured .navIndicator {
+    transition: transform .36s cubic-bezier(.2,.8,.2,1), width .36s cubic-bezier(.2,.8,.2,1) !important;
+  }
+}
+html body.qdModern > nav.liquidNav.qdMotionNav.qdNavMeasured button {
+  padding-left: 4px !important;
+  padding-right: 4px !important;
+}
+html body.qdModern > nav.liquidNav.qdMotionNav.qdNavMeasured small {
+  overflow: visible !important;
+}

@@ -85,6 +85,9 @@ function documentFixture(){
  assert.match(navGeometry,/body\.qdModern > nav\.liquidNav\.qdMotionNav/);
  assert.match(navGeometry,/body\.qdModern\.qdModalOpen > nav\.liquidNav\.qdMotionNav/);
  const navComponent=readFileSync(path.join(__dirname,"../app/components/BottomNavigation.tsx"),"utf8");
+ assert.match(navCss,/\.qdNavMeasured \{\s*grid-template-columns: repeat\(5, auto\) !important;\s*justify-content: stretch !important;/,"Tabs share the spare room so labels sit at even gaps");
+ assert.match(navCss,/\.qdNavMeasured \.navIndicator \{[^}]*width: var\(--qd-ind-w\) !important;[^}]*translate3d\(var\(--qd-ind-x\), 0, 0\)/);
+ assert.match(navComponent,/offsetLeft[\s\S]*offsetWidth/,"The marker follows the active tab's measured box");
  assert.match(navComponent,/createPortal\([\s\S]*?document\.body\)/,"The dock must escape the scrolling dashboard on iOS");
  const rail=readFileSync(path.join(__dirname,"../app/components/RoundRail.tsx"),"utf8");
  const railCss=readFileSync(path.join(__dirname,"../app/dynamic-motion.css"),"utf8");

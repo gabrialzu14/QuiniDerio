@@ -1,5 +1,5 @@
 "use client";
-import {useEffect,useState} from "react";
+import {useEffect,useLayoutEffect,useRef,useState} from "react";
 import type {CSSProperties,ReactNode} from "react";
 import {createPortal} from "react-dom";
 import "./bottom-navigation.css";
@@ -14,11 +14,24 @@ const items:[MainTab,string,ReactNode][]=[
 export default function BottomNavigation({tab,onNavigate}:{tab:MainTab,onNavigate:(tab:MainTab)=>void}){
   const [mounted,setMounted]=useState(false);
   useEffect(()=>setMounted(true),[]);
-  const indicatorStyle={"--active-index":items.findIndex(([id])=>id===tab)} as CSSProperties;
+  const active=items.findIndex(([id])=>id===tab);
+  const navRef=useRef<HTMLElement|null>(null);
+  const [marker,setMarker]=useState<{x:number,w:number}|null>(null);
+  // Each tab is as wide as its label plus an equal share of the spare room, so the gaps between labels
+  // look even ("Inicio" is short, "Clasificación" long). The marker follows the active tab's real box.
+  useLayoutEffect(()=>{
+    const nav=navRef.current;if(!nav)return;
+    const measure=()=>{const b=nav.querySelectorAll("button")[active] as HTMLElement|undefined;if(b)setMarker(m=>m&&m.x===b.offsetLeft&&m.w===b.offsetWidth?m:{x:b.offsetLeft,w:b.offsetWidth})};
+    measure();
+    const ro=typeof ResizeObserver==="undefined"?null:new ResizeObserver(measure);ro?.observe(nav);
+    void document.fonts?.ready.then(measure);
+    return()=>ro?.disconnect();
+  },[active,mounted]);
+  const indicatorStyle={"--active-index":active,...(marker?{"--qd-ind-x":marker.x+"px","--qd-ind-w":marker.w+"px"}:{})} as CSSProperties;
   if(!mounted)return null;
   // Keep the fixed dock outside the scrolling/animated dashboard. In iOS PWAs,
   // that ancestor can clip or rebase a fixed child during startup and tab changes.
-  return createPortal(<nav className="liquidNav qdMotionNav" aria-label="Navegación principal" style={indicatorStyle}>
+  return createPortal(<nav ref={navRef} className={"liquidNav qdMotionNav"+(marker?" qdNavMeasured":"")} aria-label="Navegación principal" style={indicatorStyle}>
     <span className="navIndicator" aria-hidden="true"/>
     {items.map(([id,label,icon])=><button type="button" key={id} aria-label={label}
       aria-current={tab===id?"page":undefined} className={tab===id?"active":""} onClick={()=>onNavigate(id)}>
