@@ -37,8 +37,8 @@ html[data-theme="light"] .nv-cristal{opacity:.7}
 .nv-copito{position:absolute;top:-10px;border-radius:50%;background:radial-gradient(circle,#fff 0,#e4f1ff 45%,rgba(200,225,255,0) 72%);animation:nvCopito linear infinite}
 @keyframes nvCopito{to{transform:translate3d(18px,105dvh,0)}}
 
-.nv-vuelo{position:absolute;left:0;top:calc(var(--qd-crest-top,16dvh) - min(30vw,128px));width:min(122vw,520px);animation:nvCruza 4.4s .45s linear both}
-.nv-vaiven{animation:nvVaiven 4.4s .45s ease-in-out both;transform-origin:70% 60%}
+.nv-vuelo{position:absolute;left:0;top:calc(var(--qd-crest-top,16dvh) - min(30vw,128px));width:min(122vw,520px);animation:nvCruza 4.4s .95s linear both}
+.nv-vaiven{animation:nvVaiven 4.4s .95s ease-in-out both;transform-origin:70% 60%}
 .nv-vuelo svg{display:block;width:100%;height:auto;overflow:visible}
 @keyframes nvCruza{from{transform:translateX(-100%)}to{transform:translateX(100vw)}}
 @keyframes nvVaiven{0%{transform:translateY(46px) rotate(-8deg)}50%{transform:translateY(0) rotate(-1deg)}100%{transform:translateY(30px) rotate(6deg)}}
@@ -52,7 +52,8 @@ html[data-theme="light"] .nv-cristal{opacity:.7}
 @keyframes nvNariz{from{opacity:.7}to{opacity:1}}
 .nv-santa{fill:rgba(255,40,80,.32);stroke:#ff3b5c;stroke-width:2;filter:drop-shadow(0 0 3px #ff3b5c) drop-shadow(0 0 7px rgba(255,59,92,.6))}
 .nv-cara{fill:#ffd9bd;stroke:#ffe9da;stroke-width:1}
-.nv-barba,.nv-blanca{fill:#f4f9ff;filter:drop-shadow(0 0 3px #fff)}
+.nv-barba,.nv-blanca{fill:#fff;stroke:#fff;stroke-width:.8;filter:drop-shadow(0 0 2px #fff) drop-shadow(0 0 6px rgba(255,255,255,.7))}
+.nv-bigote{fill:none;stroke:#fff;stroke-width:2.2;stroke-linecap:round}
 .nv-ribete{fill:none;stroke:#f4f9ff;stroke-width:3.4;filter:drop-shadow(0 0 3px #fff)}
 .nv-saco{fill:rgba(255,200,90,.22);stroke:#ffc65a;stroke-width:1.8;filter:drop-shadow(0 0 4px rgba(255,198,90,.7))}
 .nv-trineo{fill:rgba(255,40,80,.18);stroke:#ff3b5c;stroke-width:2.3;filter:drop-shadow(0 0 3px #ff3b5c) drop-shadow(0 0 9px rgba(255,59,92,.65))}

@@ -181,7 +181,7 @@ export function NavidadIntro(){
     <path className="nv-saco" d="M22 42Q18 26 28 21Q37 18 40 27Q45 33 43 42Z"/>
     <path className="nv-santa" d="M48 42Q48 28 59 25Q70 27 70 42ZM66 32L84 30"/>
     <circle cx="60" cy="19.5" r="6" className="nv-cara"/>
-    <path className="nv-barba" d="M53.5 20.5Q55 33 60 33Q65 33 66.5 20.5Q60 25 53.5 20.5Z"/>
+    <path className="nv-barba" d="M52 18.5Q51 29 55 34Q57.5 37.5 60 37.5Q62.5 37.5 65 34Q69 29 68 18.5Q65 23 60 23Q55 23 52 18.5Z"/><path className="nv-bigote" d="M55.5 22.6Q58 20.6 60 22.4Q62 20.6 64.5 22.6"/>
     <path className="nv-santa" d="M53.5 16Q57 3 70 7L75 12"/><circle cx="75.5" cy="13" r="2.4" className="nv-blanca"/>
     <path className="nv-ribete" d="M53 16L67 16"/>
     <path className="nv-trineo" d="M10 58L78 58Q88 58 90 46L90 38Q84 42 74 42L30 42Q20 42 16 30Q6 30 6 40Q6 52 10 58Z"/>
