@@ -81,8 +81,16 @@ export function Nevada(){return useNavidad()?<><NieveDefs/><NevadaCristal/></>:n
 
 const destellosSvg=(d:[number,number][],clase="nv-destello")=>d.map(([x,y],i)=>`<path class="${clase}" style="animation-delay:${(-i*.73).toFixed(2)}s" d="M${x} ${y-3}L${x+.7} ${y-.7}L${x+3} ${y}L${x+.7} ${y+.7}L${x} ${y+3}L${x-.7} ${y+.7}L${x-3} ${y}L${x-.7} ${y-.7}Z"/>`).join("");
 
-/* ---------- Barra de navegación: dos capas de nieve con textura, goterones redondos y guirnalda de luces ---------- */
+/* ---------- Barra de navegación: dos capas de nieve con textura y goterones redondos ---------- */
 const LUCES=["#ff3b5c","#ffd23f","#3df58a","#3fb6ff","#c77dff"];
+/** Guirnalda de luces de colores que cuelga entre clavos, de x0 a x1 (y=0 es la línea donde se sujeta). */
+function guirnaldaSvg(x0:number,x1:number){
+ const tramos=Math.max(6,Math.round((x1-x0)/30)),paso=(x1-x0)/tramos;
+ let cable=`M${x0.toFixed(1)} -2`,luces="";
+ for(let i=0;i<tramos;i++){const a=x0+paso*i,b=a+paso,m=(a+b)/2;cable+=`Q${m.toFixed(1)} 6 ${b.toFixed(1)} -2`;
+  luces+=`<g class="nv-bombilla" style="--c:${LUCES[i%LUCES.length]};--d:${(i*.14-14).toFixed(2)}s" transform="translate(${m.toFixed(1)} 2)"><rect x="-1.4" y="-1.6" width="2.8" height="2.4" rx=".5" class="nv-casquillo"/><ellipse cy="3" rx="2.4" ry="3.4" class="nv-cristal"/></g>`}
+ return`<path class="nv-cable" d="${cable}"/>`+luces;
+}
 export function NieveBarra({nav}:{nav:RefObject<HTMLElement|null>}){
  const[caja,setCaja]=useState<{x:number;y:number;w:number;r:number}|null>(null);
  useLayoutEffect(()=>{
@@ -102,11 +110,7 @@ export function NieveBarra({nav}:{nav:RefObject<HTMLElement|null>}){
   if(!w)return null;
   const atras=trazarNieve({ancho:w,radio:r,semilla:77,forma:7,alto:17,caida:1});
   const frente=trazarNieve({ancho:w,radio:r,semilla:2026,forma:9,alto:10,caida:6.5});
-  // Cable con caídas suaves entre clavos y una bombilla en cada caída.
-  const x0=r*.9,x1=w-r*.9,tramos=Math.max(6,Math.round((x1-x0)/30)),paso=(x1-x0)/tramos;
-  let cable=`M${x0.toFixed(1)} -2`;const bombillas:{x:number;y:number}[]=[];
-  for(let i=0;i<tramos;i++){const a=x0+paso*i,b=a+paso,m=(a+b)/2;cable+=`Q${m.toFixed(1)} 6 ${b.toFixed(1)} -2`;bombillas.push({x:m,y:2})}
-  return{atras,frente,cable,bombillas,destellos:destellosSvg([...frente.destellos,...atras.destellos])};
+  return{atras,frente,destellos:destellosSvg([...frente.destellos,...atras.destellos])};
  },[w,r]);
  if(!caja||!dibujo)return null;
  return <svg className="nv-barra" style={{left:caja.x,top:caja.y-30,width:w}} width={w} height={50} viewBox={`0 -30 ${w} 50`} aria-hidden="true">
@@ -118,10 +122,6 @@ export function NieveBarra({nav}:{nav:RefObject<HTMLElement|null>}){
   <path className="nv-n-grano" d={dibujo.frente.nieve}/>
   <path className="nv-n-brillo" d={dibujo.frente.brillo}/>
   <g dangerouslySetInnerHTML={{__html:dibujo.destellos}}/>
-  <path className="nv-cable" d={dibujo.cable}/>
-  {dibujo.bombillas.map((b,i)=><g key={i} className="nv-bombilla" style={{"--c":LUCES[i%LUCES.length],"--d":`${(i*.14-14).toFixed(2)}s`} as CSSProperties} transform={`translate(${b.x.toFixed(1)} ${b.y})`}>
-   <rect x="-1.4" y="-1.6" width="2.8" height="2.4" rx=".5" className="nv-casquillo"/><ellipse cy="3" rx="2.4" ry="3.4" className="nv-cristal"/>
-  </g>)}
  </svg>;
 }
 
@@ -142,8 +142,8 @@ const MAX_ADORNOS=6;
 const choca=(z:Zona,lista:Zona[])=>lista.some(q=>z.l<q.r&&z.r>q.l&&z.t<q.b&&z.b>q.t);
 /** ¿Es un recuadro de contenido? Redondeado, con fondo o borde y de buen tamaño. */
 function esRecuadro(el:HTMLElement,anchoMax:number){
- if(el.matches("button,a,input,label,select,textarea,img,nav,ul,li"))return false;
- const w=el.offsetWidth,h=el.offsetHeight;if(w<160||h<54||w>anchoMax+4)return false;
+ if(el.matches("a,input,label,select,textarea,img,nav,ul,li"))return false;
+ const w=el.offsetWidth,h=el.offsetHeight;if(w<(el.matches("button")?130:120)||h<54||w>anchoMax+4)return false;
  const st=getComputedStyle(el);
  if((parseFloat(st.borderTopLeftRadius)||0)<12||st.position==="fixed"||st.visibility==="hidden")return false;
  return st.backgroundImage!=="none"||!/^(transparent|rgba\(0, 0, 0, 0\))$/.test(st.backgroundColor)||parseFloat(st.borderTopWidth)>0;
@@ -199,10 +199,12 @@ export function NieveRecuadros({tab}:{tab:string}){
     const alto=8+r()*5,caida=forma===9?6+r()*3:2.5+r()*3.5;
     const n=trazarNieve({ancho:w,radio,semilla:s,forma,alto,caida});
     // Unas cajas llevan la nieve arriba y otras abajo, acumulada en el fondo.
-    const abajo=(base+i)%2===1;
+    // En Inicio el primer recuadro lleva las luces de Navidad arriba (y la nieve abajo).
+    const luces=tab==="inicio"&&i===0,abajo=luces||(i+(tab==="inicio"?1:base))%2===1;
     let tapa=`<svg class="nv-tapa" style="left:-6px;top:-30px" width="${w+12}" height="${36+caida}" viewBox="-6 -30 ${w+12} ${36+caida}"><path class="nv-n-sombra" d="${n.sombra}"/><path class="nv-n-nieve" d="${n.nieve}"/><path class="nv-n-grano" d="${n.nieve}"/><path class="nv-n-brillo" d="${n.brillo}"/>${destellosSvg(n.destellos)}</svg>`;
     if(abajo){const k=forma%5,hm=10+r()*4,tramos:[number,number][]=k===0?[[w/2,w]]:k===1?[[w*.32,w*.64]]:k===2?[[w*.68,w*.64]]:k===3?[[w/2,w*.7]]:[[w*.24,w*.48],[w*.74,w*.5]];
      tapa=`<svg class="nv-tapa nv-fondo-nieve" style="left:0;top:${h-hm-8}px" width="${w}" height="${hm+8}" viewBox="0 ${-hm-8} ${w} ${hm+8}">`+tramos.map(([c,l],q)=>{const m=trazarMonton({ancho:w,radio,semilla:s+11+q,centro:c,largo:l,alto:hm*(q?.8:1)});return`<path class="nv-n-nieve" d="${m.nieve}"/><path class="nv-n-grano" d="${m.nieve}"/><path class="nv-n-brillo" d="${m.brillo}"/>`}).join("")+`</svg>`}
+    if(luces)tapa+=`<svg class="nv-luces" style="left:0;top:-4px" width="${w}" height="16" viewBox="0 -4 ${w} 16">${guirnaldaSvg(radio*.9,w-radio*.9)}</svg>`;
     // Un adorno por recuadro como mucho, nunca encima de textos ni botones, y no en todos.
     let adorno="",zona:Zona|null=null,antes="",elegido="";
     if(adornos<MAX_ADORNOS&&!(previo&&i%3===2)){
@@ -213,9 +215,9 @@ export function NieveRecuadros({tab}:{tab:string}){
        const n2=(turnoAdorno+j)%ADORNOS.length,a0=ADORNOS[n2],a={...a0,w:Math.round(a0.w*1.2),h:Math.round(a0.h*1.2)};
        if((modo==="cuelga")!==(a.modo==="cuelga")||usados.has(a0.id))continue;
        const x=lado==="der"?w-margen-a.w:margen;let top:number;
-       if(modo==="cuelga"){if(h<a.h+24)continue;top=2}
+       if(modo==="cuelga"){if(luces||h<a.h+24)continue;top=2}
        else if(modo==="arriba"){if(abajo)continue;top=n.cimaEn(x+a.w/2)+2.5-a.h;if(by+top<0)continue}
-       else{if(h<a.h+30)continue;top=h-(abajo?7:4)-a.h}
+       else{if(h<a.h+30)continue;top=h-(abajo?10:4)-a.h}
        const z={l:bx+x-4,t:by+top-2,r:bx+x+a.w+4,b:by+(modo==="cuelga"?top+a.h+4:modo==="arriba"?2:h)};
        if(choca(z,obs)||choca(z,ocupado))continue;
        zona=z;
