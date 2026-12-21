@@ -198,7 +198,11 @@ export function NieveRecuadros({tab}:{tab:string}){
     const s=base*7919+i*104729,r=azar(s),forma=(base+i)%FORMAS_NIEVE;
     const alto=8+r()*5,caida=forma===9?6+r()*3:2.5+r()*3.5;
     const n=trazarNieve({ancho:w,radio,semilla:s,forma,alto,caida});
-    const tapa=`<svg class="nv-tapa" style="left:-6px;top:-30px" width="${w+12}" height="${36+caida}" viewBox="-6 -30 ${w+12} ${36+caida}"><path class="nv-n-sombra" d="${n.sombra}"/><path class="nv-n-nieve" d="${n.nieve}"/><path class="nv-n-grano" d="${n.nieve}"/><path class="nv-n-brillo" d="${n.brillo}"/>${destellosSvg(n.destellos)}</svg>`;
+    // Unas cajas llevan la nieve arriba y otras abajo, acumulada en el fondo.
+    const abajo=(base+i)%2===1;
+    let tapa=`<svg class="nv-tapa" style="left:-6px;top:-30px" width="${w+12}" height="${36+caida}" viewBox="-6 -30 ${w+12} ${36+caida}"><path class="nv-n-sombra" d="${n.sombra}"/><path class="nv-n-nieve" d="${n.nieve}"/><path class="nv-n-grano" d="${n.nieve}"/><path class="nv-n-brillo" d="${n.brillo}"/>${destellosSvg(n.destellos)}</svg>`;
+    if(abajo){const k=forma%5,hm=10+r()*4,tramos:[number,number][]=k===0?[[w/2,w]]:k===1?[[w*.32,w*.64]]:k===2?[[w*.68,w*.64]]:k===3?[[w/2,w*.7]]:[[w*.24,w*.48],[w*.74,w*.5]];
+     tapa=`<svg class="nv-tapa nv-fondo-nieve" style="left:0;top:${h-hm-8}px" width="${w}" height="${hm+8}" viewBox="0 ${-hm-8} ${w} ${hm+8}">`+tramos.map(([c,l],q)=>{const m=trazarMonton({ancho:w,radio,semilla:s+11+q,centro:c,largo:l,alto:hm*(q?.8:1)});return`<path class="nv-n-nieve" d="${m.nieve}"/><path class="nv-n-grano" d="${m.nieve}"/><path class="nv-n-brillo" d="${m.brillo}"/>`}).join("")+`</svg>`}
     // Un adorno por recuadro como mucho, nunca encima de textos ni botones, y no en todos.
     let adorno="",zona:Zona|null=null,antes="";
     if(adornos<MAX_ADORNOS&&!(previo&&i%3===2)){
@@ -210,13 +214,13 @@ export function NieveRecuadros({tab}:{tab:string}){
        if((modo==="cuelga")!==(a.modo==="cuelga"))continue;
        const x=lado==="der"?w-margen-a.w:margen;let top:number;
        if(modo==="cuelga"){if(h<a.h+24)continue;top=2}
-       else if(modo==="arriba"){top=n.cimaEn(x+a.w/2)+2.5-a.h;if(by+top<0)continue}
-       else{if(h<a.h+30)continue;top=h-4-a.h}
+       else if(modo==="arriba"){if(abajo)continue;top=n.cimaEn(x+a.w/2)+2.5-a.h;if(by+top<0)continue}
+       else{if(h<a.h+30)continue;top=h-(abajo?7:4)-a.h}
        const z={l:bx+x-4,t:by+top-2,r:bx+x+a.w+4,b:by+(modo==="cuelga"?top+a.h+4:modo==="arriba"?2:h)};
        if(choca(z,obs)||choca(z,ocupado))continue;
        zona=z;
        const dibujo=`<div class="nv-adorno nv-${modo}" style="left:${x}px;top:${top.toFixed(1)}px;width:${a.w}px;height:${a.h}px"><svg viewBox="0 0 ${a0.w} ${a0.h}" width="${a.w}" height="${a.h}">${a.svg}</svg></div>`;
-       if(modo==="base"){const largo=a.w+16,lim=radio*.7+largo/2,centro=Math.min(Math.max(x+a.w/2,lim),w-lim);const m=trazarMonton({ancho:w,radio,semilla:s+3,centro,largo,alto:6});antes=`<svg class="nv-monton" style="left:0;top:${h-14}px" width="${w}" height="14" viewBox="0 -14 ${w} 14"><path class="nv-n-nieve" d="${m.nieve}"/><path class="nv-n-grano" d="${m.nieve}"/><path class="nv-n-brillo" d="${m.brillo}"/></svg>`}
+       if(modo==="base"&&!abajo){const largo=a.w+16,lim=radio*.7+largo/2,centro=Math.min(Math.max(x+a.w/2,lim),w-lim);const m=trazarMonton({ancho:w,radio,semilla:s+3,centro,largo,alto:6});antes=`<svg class="nv-monton" style="left:0;top:${h-14}px" width="${w}" height="14" viewBox="0 -14 ${w} 14"><path class="nv-n-nieve" d="${m.nieve}"/><path class="nv-n-grano" d="${m.nieve}"/><path class="nv-n-brillo" d="${m.brillo}"/></svg>`}
        adorno=dibujo;turnoAdorno=n2+1;turnoModo=(turnoModo+k+1)%3;
        if(modo==="cuelga"){antes=dibujo;adorno=""}
        break busca;

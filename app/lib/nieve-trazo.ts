@@ -74,7 +74,7 @@ export function trazarNieve({ancho,radio,semilla,forma,alto,caida}:{ancho:number
 
 /** Montoncito de nieve por dentro de la base de un recuadro, bajo un adorno. y=0 es el borde de abajo. */
 export function trazarMonton({ancho,radio,semilla,centro,largo,alto}:{ancho:number;radio:number;semilla:number;centro:number;largo:number;alto:number}){
- const r=azar(semilla),e=bordeRedondo(ancho,radio),a=Math.max(1,centro-largo/2),b=Math.min(ancho-1,centro+largo/2),h=bultos(r,a-6,b+6,10,22);
+ const r=azar(semilla),e=bordeRedondo(ancho,radio),a=Math.max(radio*.6,centro-largo/2),b=Math.min(ancho-radio*.6,centro+largo/2),h=bultos(r,a-6,b+6,10,22);
  const cima:P[]=[],pie:P[]=[];
  for(let i=0;i<=24;i++){const x=a+(b-a)*i/24,env=suave((x-a)/(largo*.3))*suave((b-x)/(largo*.3));cima.push([x,-e(x)-env*alto*(.5+.5*h(x))]);pie.push([x,-e(x)])}
  return{nieve:curva(cima,"M")+curva([...pie].reverse(),"L")+"Z",brillo:curva(cima.map(([x,y])=>[x,y+.9]),"M")};

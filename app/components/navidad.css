@@ -106,3 +106,4 @@ html[data-theme="light"] .nv-cristal{opacity:.7}
  .nv-copito,.nv-bombilla .nv-cristal,.nv-destello,.nv-cuelga,.nv-gorro,.nv-bola,.nv-estrella,.nv-saludo,.nv-nariz{animation:none}
  .nv-copito{display:none}
 }
+.nv-fondo-nieve{overflow:visible}
