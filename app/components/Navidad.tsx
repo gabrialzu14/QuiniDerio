@@ -138,7 +138,7 @@ export function CopeteBoton({partido,boton}:{partido:number;boton:number}){
 
 /* ---------- Nieve encima de los recuadros (10 formas) y adornos repartidos ---------- */
 type Zona={l:number;t:number;r:number;b:number};
-const MAX_ADORNOS=6;
+const MAX_ADORNOS=ADORNOS.length;
 const choca=(z:Zona,lista:Zona[])=>lista.some(q=>z.l<q.r&&z.r>q.l&&z.t<q.b&&z.b>q.t);
 /** ¿Es un recuadro de contenido? Redondeado, con fondo o borde y de buen tamaño. */
 function esRecuadro(el:HTMLElement,anchoMax:number){
@@ -149,9 +149,13 @@ function esRecuadro(el:HTMLElement,anchoMax:number){
  return st.backgroundImage!=="none"||!/^(transparent|rgba\(0, 0, 0, 0\))$/.test(st.backgroundColor)||parseFloat(st.borderTopWidth)>0;
 }
 /** Todo lo que un adorno no puede tapar: textos, iconos, imágenes y botones. */
-function obstaculos(raiz:HTMLElement,capa:HTMLElement,o:DOMRect){
+function obstaculos(raiz:HTMLElement,capa:HTMLElement,o:DOMRect,cajas:HTMLElement[]){
  const rs:Zona[]=[],add=(q:DOMRect)=>{if(q.width>0&&q.height>0)rs.push({l:q.left-o.left,t:q.top-o.top,r:q.right-o.left,b:q.bottom-o.top})};
- for(const n of raiz.querySelectorAll("img,svg,canvas,video,button,input,select,textarea,a,[role=img]"))if(!capa.contains(n))add(n.getBoundingClientRect());
+ for(const n of raiz.querySelectorAll<HTMLElement>("img,svg,canvas,video,button,input,select,textarea,a,[role=img]")){
+  if(capa.contains(n)||cajas.includes(n))continue;
+  // Fondos grandes (fotos de cabecera, decorados) no cuentan: los adornos pueden ir encima.
+  const q=n.getBoundingClientRect();if(n.matches("img,svg,canvas,video,[role=img]")&&(q.width>150||q.height>120))continue;
+  if(getComputedStyle(n).visibility==="hidden")continue;add(q)}
  const w=document.createTreeWalker(raiz,NodeFilter.SHOW_TEXT,{acceptNode:n=>capa.contains(n)||!n.textContent?.trim()?NodeFilter.FILTER_REJECT:NodeFilter.FILTER_ACCEPT});
  const rango=document.createRange();
  while(w.nextNode()){rango.selectNodeContents(w.currentNode);for(const q of rango.getClientRects())add(q)}
@@ -216,14 +220,14 @@ export function NieveRecuadros({tab}:{tab:string}){
     if(luces){if(!abajo)tapa="";tapa+=`<svg class="nv-luces" style="left:0;top:-4px" width="${w}" height="16" viewBox="0 -4 ${w} 16">${guirnaldaSvg(radio*.9,w-radio*.9)}</svg>`}
     // Un adorno por recuadro como mucho, nunca encima de textos ni botones, y no en todos.
     let adorno="",zona:Zona|null=null,antes="",elegido="";
-    if(adornos<MAX_ADORNOS&&!(previo&&i%3===2)){
-     obs??=obstaculos(raiz,capa,o);
+    if(adornos<MAX_ADORNOS){
+     obs??=obstaculos(raiz,capa,o,cajas);
      const margen=Math.max(14,radio*.8),lados=r()<.5?(["der","izq"] as const):(["izq","der"] as const);
-     busca:for(let k=0;k<3;k++){const modo=MODOS[(turnoModo+k)%3];
-      for(const lado of lados)for(let j=0;j<ADORNOS.length;j++){
-       const n2=(turnoAdorno+j)%ADORNOS.length,a0=ADORNOS[n2],a={...a0,w:Math.round(a0.w*1.2),h:Math.round(a0.h*1.2)};
+     busca:for(const esc of [1.2,.85])for(let k=0;k<3;k++){const modo=MODOS[(turnoModo+k)%3];
+      for(const lado of lados)for(const dentro of [0,w*.2])for(let j=0;j<ADORNOS.length;j++){
+       const n2=(turnoAdorno+j)%ADORNOS.length,a0=ADORNOS[n2],a={...a0,w:Math.round(a0.w*esc),h:Math.round(a0.h*esc)};
        if((modo==="cuelga")!==(a.modo==="cuelga")||usados.has(a0.id))continue;
-       const x=lado==="der"?w-margen-a.w:margen;let top:number;
+       const x=lado==="der"?w-margen-a.w-dentro:margen+dentro;let top:number;
        if(modo==="cuelga"){if(luces||h<a.h+24)continue;top=2}
        else if(modo==="arriba"){if(abajo||luces)continue;top=n.cimaEn(x+a.w/2)+2.5-a.h;if(by+top<0)continue}
        else{if(h<a.h+30)continue;top=h-(abajo?10:4)-a.h}
