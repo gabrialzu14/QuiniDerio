@@ -1,5 +1,6 @@
 import {NextRequest,NextResponse} from "next/server";
 import webpush from "web-push";
+import {FELICITACION} from "../../../lib/navidad";
 
 const base=process.env.NEXT_PUBLIC_SUPABASE_URL||"";
 const key=process.env.SUPABASE_SERVICE_ROLE_KEY||"";
@@ -35,12 +36,36 @@ async function activeReminder(){
  if(diff>48&&diff<=72)return {...candidate,kind:"72h",hours:72};
  return null;
 }
+/** Felicitación de Navidad: una vez por jugador, el 25/12 a partir de las 13:00 (hora de Madrid). */
+async function felicitarNavidad(){
+ const now=Date.now();
+ if(now<FELICITACION.desde||now>=FELICITACION.hasta)return null;
+ const key=FELICITACION.clave;
+ const [subs,sent]=await Promise.all([
+  db("push_subscriptions?enabled=eq.true&select=id,player_id,endpoint,p256dh,auth"),
+  db("push_notification_log?notification_key=eq."+encodeURIComponent(key)+"&select=player_id")
+ ]);
+ const done=new Set(sent.map((x:any)=>x.player_id)),grouped=new Map<string,any[]>();
+ for(const s of subs){if(done.has(s.player_id))continue;const a=grouped.get(s.player_id)||[];a.push(s);grouped.set(s.player_id,a)}
+ const payload=JSON.stringify({title:FELICITACION.title,body:FELICITACION.body,icon:FELICITACION.icon,url:"/",tag:"quiniderio-"+key});
+ let delivered=0,failed=0;
+ for(const [playerId,devices] of grouped){
+  let ok=false;
+  for(const s of devices){
+   try{await webpush.sendNotification({endpoint:s.endpoint,keys:{p256dh:s.p256dh,auth:s.auth}},payload,{TTL:6*3600,urgency:"normal"});ok=true}
+   catch(e:any){if(e?.statusCode===404||e?.statusCode===410)await db("push_subscriptions?id=eq."+s.id,{method:"PATCH",body:JSON.stringify({enabled:false,updated_at:new Date().toISOString()})})}
+  }
+  if(ok){await db("push_notification_log",{method:"POST",headers:{Prefer:"resolution=ignore-duplicates"},body:JSON.stringify({player_id:playerId,round_id:null,kind:"navidad",notification_key:key})});delivered++}else failed++;
+ }
+ return {sent:delivered,failed,skipped:done.size};
+}
 export async function GET(req:NextRequest){
  if(!cronToken||req.headers.get("authorization")!=="Bearer "+cronToken)return NextResponse.json({error:"unauthorized"},{status:401});
  try{
   configurePush();
+  const navidad=await felicitarNavidad();
   const reminder=await activeReminder();
-  if(!reminder)return NextResponse.json({ok:true,status:"outside_window",sent:0,failed:0,skipped:0});
+  if(!reminder)return NextResponse.json({ok:true,status:"outside_window",sent:0,failed:0,skipped:0,navidad});
   const round=reminder.number,kind=reminder.kind,hours=reminder.hours;
   const notificationKey="j"+round+":"+kind;
   const [subs,sent,submitted]=await Promise.all([
@@ -72,6 +97,6 @@ export async function GET(req:NextRequest){
     delivered++;
    }else failed++;
   }
-  return NextResponse.json({ok:true,round,kind,sent:delivered,failed,skipped,subscriptions:subs.length});
+  return NextResponse.json({ok:true,round,kind,sent:delivered,failed,skipped,subscriptions:subs.length,navidad});
  }catch(e){console.error("push-reminders",e);return NextResponse.json({error:"reminder"},{status:500})}
 }

@@ -3,6 +3,7 @@ import {useEffect,useLayoutEffect,useRef,useState} from "react";
 import type {CSSProperties,ReactNode} from "react";
 import {createPortal} from "react-dom";
 import "./bottom-navigation.css";
+import {NieveBarra,useNavidad} from "./Navidad";
 export type MainTab="inicio"|"quiniela"|"pronosticos"|"clasificacion"|"mas";
 const items:[MainTab,string,ReactNode][]=[
   ["inicio","Inicio",<HomeIcon key="i"/>],
@@ -13,6 +14,7 @@ const items:[MainTab,string,ReactNode][]=[
 ];
 export default function BottomNavigation({tab,onNavigate}:{tab:MainTab,onNavigate:(tab:MainTab)=>void}){
   const [mounted,setMounted]=useState(false);
+  const navidad=useNavidad();
   useEffect(()=>setMounted(true),[]);
   const active=items.findIndex(([id])=>id===tab);
   const navRef=useRef<HTMLElement|null>(null);
@@ -31,13 +33,13 @@ export default function BottomNavigation({tab,onNavigate}:{tab:MainTab,onNavigat
   if(!mounted)return null;
   // Keep the fixed dock outside the scrolling/animated dashboard. In iOS PWAs,
   // that ancestor can clip or rebase a fixed child during startup and tab changes.
-  return createPortal(<nav ref={navRef} className={"liquidNav qdMotionNav"+(marker?" qdNavMeasured":"")} aria-label="Navegación principal" style={indicatorStyle}>
+  return createPortal(<><nav ref={navRef} className={"liquidNav qdMotionNav"+(marker?" qdNavMeasured":"")} aria-label="Navegación principal" style={indicatorStyle}>
     <span className="navIndicator" aria-hidden="true"/>
     {items.map(([id,label,icon])=><button type="button" key={id} aria-label={label}
       aria-current={tab===id?"page":undefined} className={tab===id?"active":""} onClick={()=>onNavigate(id)}>
       <span className="navIcon">{icon}</span><small>{label}</small>
     </button>)}
-  </nav>,document.body);
+  </nav>{navidad&&<NieveBarra nav={navRef}/>}</>,document.body);
 }
 function HomeIcon(){return <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5V21h-6v-6H9v6H3Z"/></svg>}
 function TargetIcon(){return <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9"/><path d="M12 7a5 5 0 1 0 5 5"/><path d="M12 11a1 1 0 1 0 1 1"/><path d="m14.5 9.5 5-5"/><path d="M17 4.5h2.5V7"/></svg>}

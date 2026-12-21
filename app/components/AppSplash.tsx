@@ -3,6 +3,7 @@ import {useEffect,useRef,useState,type CSSProperties} from "react";
 import {montserrat} from "../fonts/montserrat";
 import CREST from "./neon-crest.json";
 import "./app-splash.css";
+import {NavidadIntro} from "./Navidad";
 
 
 /* Pantalla de carga inicial: intro de neón. Cada línea del escudo vectorizado del CD Derio se dibuja desde cero
@@ -108,6 +109,7 @@ export default function AppSplash({ready}:{ready:boolean}){
  const canvas=useRef<HTMLCanvasElement>(null),word=useRef<HTMLDivElement>(null);
  const [entering,setEntering]=useState(false);
  const [wordTop,setWordTop]=useState<number|null>(null);
+ const [crestTop,setCrestTop]=useState<number|null>(null);
  useEffect(()=>{
   tapped=false;
   const cv=canvas.current;if(!cv)return;
@@ -126,8 +128,9 @@ export default function AppSplash({ready}:{ready:boolean}){
  },[]);
  const enter=()=>{setEntering(true);tapIntro()};
  return <div className={"qdNeonIntro qdSplash"+(ready?" is-ready":"")} role="button" tabIndex={0} aria-label="QuiniDerio. Entrando en la app"
-  onClick={enter} onKeyDown={e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();enter()}}}>
+  style={crestTop===null?undefined:{"--qd-crest-top":crestTop+"px"} as CSSProperties} onClick={enter} onKeyDown={e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();enter()}}}>
   <canvas ref={canvas} aria-hidden="true"/>
+  <NavidadIntro/>
   <div ref={word} className={"qdNeonWord "+montserrat.className} style={{top:wordTop??undefined,visibility:wordTop===null?"hidden":undefined,"--lit":0} as CSSProperties} aria-hidden="true">
    <b>QUINI<span>DERIO</span></b>
    <small className={entering?"is-on":""}>Cargando…</small>
