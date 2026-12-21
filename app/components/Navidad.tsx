@@ -157,6 +157,15 @@ function obstaculos(raiz:HTMLElement,capa:HTMLElement,o:DOMRect){
  while(w.nextNode()){rango.selectNodeContents(w.currentNode);for(const q of rango.getClientRects())add(q)}
  return rs;
 }
+/** Hueco libre (px) entre lo más bajo del contenido del recuadro y su borde inferior. */
+function huecoAbajo(el:HTMLElement){
+ const b=el.getBoundingClientRect(),borde=parseFloat(getComputedStyle(el).borderBottomWidth)||0;let bajo=b.top;
+ for(const n of el.querySelectorAll<HTMLElement>("*")){if(n.closest(".nv-recuadros,.nv-copete"))continue;const q=n.getBoundingClientRect();if(q.width>0&&q.height>0&&q.height<b.height*.85&&q.bottom<=b.bottom+1)bajo=Math.max(bajo,q.bottom)}
+ const t=document.createRange(),tw=document.createTreeWalker(el,NodeFilter.SHOW_TEXT);
+ while(tw.nextNode()){if(!tw.currentNode.textContent?.trim())continue;t.selectNodeContents(tw.currentNode);for(const q of t.getClientRects())if(q.bottom<=b.bottom+1)bajo=Math.max(bajo,q.bottom)}
+ return b.bottom-borde-bajo;
+}
+
 const MODOS=["cuelga","arriba","base"] as const;
 
 /** Capa dentro de la pestaña: sigue a cada recuadro, así la nieve se mueve con él y no cambia ni su tamaño ni su recorte. */
@@ -200,11 +209,11 @@ export function NieveRecuadros({tab}:{tab:string}){
     const n=trazarNieve({ancho:w,radio,semilla:s,forma,alto,caida});
     // Unas cajas llevan la nieve arriba y otras abajo, acumulada en el fondo.
     // En Inicio el primer recuadro lleva las luces de Navidad arriba (y la nieve abajo).
-    const luces=tab==="inicio"&&i===0,abajo=luces||(i+(tab==="inicio"?1:base))%2===1;
+    const luces=tab==="inicio"&&i===0,hueco=huecoAbajo(el),abajo=hueco>=12&&(luces||(i+(tab==="inicio"?1:base))%2===1);
     let tapa=`<svg class="nv-tapa" style="left:-6px;top:-30px" width="${w+12}" height="${36+caida}" viewBox="-6 -30 ${w+12} ${36+caida}"><path class="nv-n-sombra" d="${n.sombra}"/><path class="nv-n-nieve" d="${n.nieve}"/><path class="nv-n-grano" d="${n.nieve}"/><path class="nv-n-brillo" d="${n.brillo}"/>${destellosSvg(n.destellos)}</svg>`;
-    if(abajo){const k=forma%5,hm=10+r()*4,tramos:[number,number][]=k===0?[[w/2,w]]:k===1?[[w*.32,w*.64]]:k===2?[[w*.68,w*.64]]:k===3?[[w/2,w*.7]]:[[w*.24,w*.48],[w*.74,w*.5]];
+    if(abajo){const k=forma%5,hm=Math.min(8+r()*4,(hueco-3)*.75),tramos:[number,number][]=k===0?[[w/2,w]]:k===1?[[w*.32,w*.64]]:k===2?[[w*.68,w*.64]]:k===3?[[w/2,w*.7]]:[[w*.26,w*.44],[w*.74,w*.44]];
      tapa=`<svg class="nv-tapa nv-fondo-nieve" style="left:0;top:${h-hm-8}px" width="${w}" height="${hm+8}" viewBox="0 ${-hm-8} ${w} ${hm+8}">`+tramos.map(([c,l],q)=>{const m=trazarMonton({ancho:w,radio,semilla:s+11+q,centro:c,largo:l,alto:hm*(q?.8:1)});return`<path class="nv-n-nieve" d="${m.nieve}"/><path class="nv-n-grano" d="${m.nieve}"/><path class="nv-n-brillo" d="${m.brillo}"/>`}).join("")+`</svg>`}
-    if(luces)tapa+=`<svg class="nv-luces" style="left:0;top:-4px" width="${w}" height="16" viewBox="0 -4 ${w} 16">${guirnaldaSvg(radio*.9,w-radio*.9)}</svg>`;
+    if(luces){if(!abajo)tapa="";tapa+=`<svg class="nv-luces" style="left:0;top:-4px" width="${w}" height="16" viewBox="0 -4 ${w} 16">${guirnaldaSvg(radio*.9,w-radio*.9)}</svg>`}
     // Un adorno por recuadro como mucho, nunca encima de textos ni botones, y no en todos.
     let adorno="",zona:Zona|null=null,antes="",elegido="";
     if(adornos<MAX_ADORNOS&&!(previo&&i%3===2)){
@@ -216,7 +225,7 @@ export function NieveRecuadros({tab}:{tab:string}){
        if((modo==="cuelga")!==(a.modo==="cuelga")||usados.has(a0.id))continue;
        const x=lado==="der"?w-margen-a.w:margen;let top:number;
        if(modo==="cuelga"){if(luces||h<a.h+24)continue;top=2}
-       else if(modo==="arriba"){if(abajo)continue;top=n.cimaEn(x+a.w/2)+2.5-a.h;if(by+top<0)continue}
+       else if(modo==="arriba"){if(abajo||luces)continue;top=n.cimaEn(x+a.w/2)+2.5-a.h;if(by+top<0)continue}
        else{if(h<a.h+30)continue;top=h-(abajo?10:4)-a.h}
        const z={l:bx+x-4,t:by+top-2,r:bx+x+a.w+4,b:by+(modo==="cuelga"?top+a.h+4:modo==="arriba"?2:h)};
        if(choca(z,obs)||choca(z,ocupado))continue;
