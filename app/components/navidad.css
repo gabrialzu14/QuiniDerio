@@ -107,3 +107,6 @@ html[data-theme="light"] .nv-cristal{opacity:.7}
  .nv-copito{display:none}
 }
 .nv-fondo-nieve{overflow:visible}
+/* Botones 1 X 2 bloqueados: se atenúa el contenido, no la nieve, para que siga blanca. */
+html:has(.nv-nevada) body.qdModern .qdTab-quiniela .qdStadiumMatch .oneXtwo button:disabled:not([aria-pressed="true"]){opacity:1!important;filter:none!important;border-color:rgba(150,170,210,.18)!important;box-shadow:none!important}
+html:has(.nv-nevada) body.qdModern .qdTab-quiniela .qdStadiumMatch .oneXtwo button:disabled:not([aria-pressed="true"])>:not(.nv-copete){opacity:.61;filter:saturate(.62)}

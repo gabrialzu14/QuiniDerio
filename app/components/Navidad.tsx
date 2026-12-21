@@ -143,7 +143,7 @@ const choca=(z:Zona,lista:Zona[])=>lista.some(q=>z.l<q.r&&z.r>q.l&&z.t<q.b&&z.b>
 /** ¿Es un recuadro de contenido? Redondeado, con fondo o borde y de buen tamaño. */
 function esRecuadro(el:HTMLElement,anchoMax:number){
  if(el.matches("a,input,label,select,textarea,img,nav,ul,li"))return false;
- const w=el.offsetWidth,h=el.offsetHeight;if(w<(el.matches("button")?130:120)||h<54||w>anchoMax+4)return false;
+ const w=el.offsetWidth,h=el.offsetHeight;if(w<(el.matches("button")?96:120)||h<54||w>anchoMax+4)return false;
  const st=getComputedStyle(el);
  if((parseFloat(st.borderTopLeftRadius)||0)<12||st.position==="fixed"||st.visibility==="hidden")return false;
  return st.backgroundImage!=="none"||!/^(transparent|rgba\(0, 0, 0, 0\))$/.test(st.backgroundColor)||parseFloat(st.borderTopWidth)>0;
