@@ -88,7 +88,7 @@ export function NieveBarra({nav}:{nav:RefObject<HTMLElement|null>}){
  const w=caja?.w||0,r=caja?.r||24;
  const dibujo=useMemo(()=>{
   if(!w)return null;
-  const s=trazarAlmohada({ancho:w,radio:r,semilla:2026,alto:11,carambanos:5});
+  const s=trazarAlmohada({ancho:w,radio:r,semilla:2026,alto:11});
   // Cable con caídas suaves entre clavos y una bombilla en cada caída.
   const x0=r*.9,x1=w-r*.9,tramos=Math.max(6,Math.round((x1-x0)/30)),paso=(x1-x0)/tramos;
   let cable=`M${x0.toFixed(1)} -1`;const bombillas:{x:number;y:number}[]=[];
@@ -99,7 +99,6 @@ export function NieveBarra({nav}:{nav:RefObject<HTMLElement|null>}){
  return <svg className="nv-barra" style={{left:caja.x,top:caja.y-26,width:w}} width={w} height={46} viewBox={`0 -26 ${w} 46`} aria-hidden="true">
   <path className="nv-sombra" d={dibujo.sombra}/>
   <path className="nv-blanco" d={dibujo.nieve}/>
-  <path className="nv-hielo" d={dibujo.hielo}/>
   {dibujo.destellos.map(([x,y],i)=><path key={i} className="nv-destello" d={`M${x} ${y-3}L${x+.7} ${y-.7}L${x+3} ${y}L${x+.7} ${y+.7}L${x} ${y+3}L${x-.7} ${y+.7}L${x-3} ${y}L${x-.7} ${y-.7}Z`} style={{animationDelay:`${-i*.73}s`}}/>)}
   <path className="nv-cable" d={dibujo.cable}/>
   {dibujo.bombillas.map((b,i)=><g key={i} className="nv-bombilla" style={{"--c":LUCES[i%LUCES.length],"--d":`${(i*.14-14).toFixed(2)}s`} as CSSProperties} transform={`translate(${b.x.toFixed(1)} ${b.y})`}>
@@ -119,7 +118,7 @@ export function CopeteBoton({partido,boton}:{partido:number;boton:number}){
  return <span className="nv-copete" aria-hidden="true"><svg viewBox="0 -1 100 15" preserveAspectRatio="none"><path className="nv-sombra" d={t.sombra}/><path className="nv-blanco" d={t.nieve}/></svg></span>;
 }
 
-/* ---------- Escarcha con carámbanos por dentro del borde de arriba de una tarjeta ---------- */
+/* ---------- Nieve colgando por dentro del borde de arriba de una tarjeta ---------- */
 const TRAMOS:([number,number]|null)[]=[[0,1],[0,.55],[.42,1],null,[.2,.8],[0,.38]];
 export function EscarchaTarjeta({semilla}:{semilla:number}){
  const activa=useNavidad();
@@ -134,7 +133,7 @@ export function EscarchaTarjeta({semilla}:{semilla:number}){
  const t=useMemo(()=>caja&&tramo?trazarEscarcha({ancho:caja.w,radio:caja.r,semilla:semilla*7919+5,alto:5.5,tramo}):null,[caja,tramo,semilla]);
  if(!activa||!tramo)return null;
  return <span ref={ref} className="nv-escarcha" aria-hidden="true">{t&&caja&&<svg width={caja.w} height={24} viewBox={`0 0 ${caja.w} 24`}>
-  <path className="nv-sombra" d={t.sombra}/><path className="nv-blanco" d={t.nieve}/><path className="nv-hielo" d={t.hielo}/>
+  <path className="nv-sombra" d={t.sombra}/><path className="nv-blanco" d={t.nieve}/>
  </svg>}</span>;
 }
 
