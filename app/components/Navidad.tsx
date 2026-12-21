@@ -187,12 +187,12 @@ export function NieveRecuadros({tab}:{tab:string}){
    while(tw.nextNode()){/* recorre */}
    const o=capa.getBoundingClientRect();let obs:Zona[]|null=null;const ocupado:Zona[]=[];
    let adornos=0,turnoAdorno=base%ADORNOS.length,turnoModo=base%3,previo=false;
-   const vistos=new Set<HTMLElement>();
+   const vistos=new Set<HTMLElement>(),usados=new Set<string>();
    cajas.forEach((el,i)=>{
     vistos.add(el);
     const w=el.offsetWidth,h=el.offsetHeight,radio=parseFloat(getComputedStyle(el).borderTopLeftRadius)||16,clave=`${w}|${h}|${radio}|${i}`;
     const viejo=puestos.get(el);
-    if(viejo&&viejo.clave===clave){const z=viejo.g.dataset.zona;if(z){ocupado.push(JSON.parse(z));adornos++;previo=true}else previo=false;return}
+    if(viejo&&viejo.clave===clave){const z=viejo.g.dataset.zona;if(z){ocupado.push(JSON.parse(z));adornos++;previo=true;if(viejo.g.dataset.adorno)usados.add(viejo.g.dataset.adorno)}else previo=false;return}
     viejo?.g.remove();
     const b=el.getBoundingClientRect(),bx=b.left-o.left,by=b.top-o.top;
     const s=base*7919+i*104729,r=azar(s),forma=(base+i)%FORMAS_NIEVE;
@@ -204,14 +204,14 @@ export function NieveRecuadros({tab}:{tab:string}){
     if(abajo){const k=forma%5,hm=10+r()*4,tramos:[number,number][]=k===0?[[w/2,w]]:k===1?[[w*.32,w*.64]]:k===2?[[w*.68,w*.64]]:k===3?[[w/2,w*.7]]:[[w*.24,w*.48],[w*.74,w*.5]];
      tapa=`<svg class="nv-tapa nv-fondo-nieve" style="left:0;top:${h-hm-8}px" width="${w}" height="${hm+8}" viewBox="0 ${-hm-8} ${w} ${hm+8}">`+tramos.map(([c,l],q)=>{const m=trazarMonton({ancho:w,radio,semilla:s+11+q,centro:c,largo:l,alto:hm*(q?.8:1)});return`<path class="nv-n-nieve" d="${m.nieve}"/><path class="nv-n-grano" d="${m.nieve}"/><path class="nv-n-brillo" d="${m.brillo}"/>`}).join("")+`</svg>`}
     // Un adorno por recuadro como mucho, nunca encima de textos ni botones, y no en todos.
-    let adorno="",zona:Zona|null=null,antes="";
+    let adorno="",zona:Zona|null=null,antes="",elegido="";
     if(adornos<MAX_ADORNOS&&!(previo&&i%3===2)){
      obs??=obstaculos(raiz,capa,o);
      const margen=Math.max(14,radio*.8),lados=r()<.5?(["der","izq"] as const):(["izq","der"] as const);
      busca:for(let k=0;k<3;k++){const modo=MODOS[(turnoModo+k)%3];
       for(const lado of lados)for(let j=0;j<ADORNOS.length;j++){
        const n2=(turnoAdorno+j)%ADORNOS.length,a0=ADORNOS[n2],a={...a0,w:Math.round(a0.w*1.2),h:Math.round(a0.h*1.2)};
-       if((modo==="cuelga")!==(a.modo==="cuelga"))continue;
+       if((modo==="cuelga")!==(a.modo==="cuelga")||usados.has(a0.id))continue;
        const x=lado==="der"?w-margen-a.w:margen;let top:number;
        if(modo==="cuelga"){if(h<a.h+24)continue;top=2}
        else if(modo==="arriba"){if(abajo)continue;top=n.cimaEn(x+a.w/2)+2.5-a.h;if(by+top<0)continue}
@@ -221,14 +221,14 @@ export function NieveRecuadros({tab}:{tab:string}){
        zona=z;
        const dibujo=`<div class="nv-adorno nv-${modo}" style="left:${x}px;top:${top.toFixed(1)}px;width:${a.w}px;height:${a.h}px"><svg viewBox="0 0 ${a0.w} ${a0.h}" width="${a.w}" height="${a.h}">${a.svg}</svg></div>`;
        if(modo==="base"&&!abajo){const largo=a.w+16,lim=radio*.7+largo/2,centro=Math.min(Math.max(x+a.w/2,lim),w-lim);const m=trazarMonton({ancho:w,radio,semilla:s+3,centro,largo,alto:6});antes=`<svg class="nv-monton" style="left:0;top:${h-14}px" width="${w}" height="14" viewBox="0 -14 ${w} 14"><path class="nv-n-nieve" d="${m.nieve}"/><path class="nv-n-grano" d="${m.nieve}"/><path class="nv-n-brillo" d="${m.brillo}"/></svg>`}
-       adorno=dibujo;turnoAdorno=n2+1;turnoModo=(turnoModo+k+1)%3;
+       adorno=dibujo;turnoAdorno=n2+1;usados.add(a0.id);elegido=a0.id;turnoModo=(turnoModo+k+1)%3;
        if(modo==="cuelga"){antes=dibujo;adorno=""}
        break busca;
       }}
     }
     const g=document.createElement("div");g.className="nv-caja";
     g.innerHTML=antes+tapa+adorno;
-    if(zona){g.dataset.zona=JSON.stringify(zona);ocupado.push(zona);adornos++;previo=true}else previo=false;
+    if(zona){g.dataset.zona=JSON.stringify(zona);g.dataset.adorno=elegido;ocupado.push(zona);adornos++;previo=true}else previo=false;
     g.style.transform=`translate(${bx.toFixed(1)}px,${by.toFixed(1)}px)`;
     capa.append(g);puestos.set(el,{g,clave});
    });
