@@ -1,14 +1,19 @@
 /* ===== Navidad QuiniDerio (21/12 – 11/01) ===== */
-.nv-blanco{fill:#f6fbff}
-.nv-sombra{fill:#a9c9ec}
-html[data-theme="light"] .nv-sombra{fill:#9dbfe4}
-html[data-theme="light"] .nv-blanco{fill:#fff}
+/* Nieve con textura: degradado, grano brillante, filo de luz y sombra azulada (las definiciones están en NieveDefs) */
+.nv-defs{position:absolute;width:0;height:0;overflow:hidden;pointer-events:none}
+.nv-n-nieve{fill:url(#nv-g-nieve) #f6fbff}
+.nv-n-fondo{fill:url(#nv-g-fondo) #cfe1f4}
+.nv-n-sombra{fill:#9cbde3;opacity:.95}
+.nv-n-grano{fill:url(#nv-grano) transparent;opacity:.85}
+.nv-n-brillo{fill:none;stroke:#fff;stroke-width:1.1;stroke-linecap:round;opacity:.95}
+.nv-n-brillo-fondo{opacity:.55}
+html[data-theme="light"] .nv-n-sombra{fill:#8eb2da}
 
 /* Nevada de cristales */
 .nv-nevada{position:fixed;inset:0;width:100vw;height:100dvh;z-index:1002;pointer-events:none}
 
 /* Barra: nieve en almohadas, destellos y guirnalda de luces que se persiguen */
-.nv-barra{position:fixed;z-index:1001;pointer-events:none;overflow:visible;filter:drop-shadow(0 2px 3px rgba(0,10,30,.35))}
+.nv-barra{position:fixed;z-index:1001;pointer-events:none;overflow:visible;filter:drop-shadow(0 2px 3px rgba(0,10,30,.4))}
 html[data-theme="light"] .nv-barra{filter:drop-shadow(0 2px 2px rgba(40,80,130,.22))}
 .nv-destello{fill:#fff;transform-box:fill-box;transform-origin:center;animation:nvDestello 2.6s ease-in-out infinite}
 @keyframes nvDestello{0%,70%,100%{opacity:0;transform:scale(.3)}82%{opacity:1;transform:scale(1)}}
@@ -25,8 +30,15 @@ html[data-theme="light"] .nv-cristal{opacity:.7}
 .nv-copete svg{display:block;width:100%;height:100%}
 
 /* Nieve colgando por dentro de la tarjeta */
-.nv-escarcha{position:absolute;left:0;top:0;right:0;height:24px;pointer-events:none;z-index:3}
-.nv-escarcha svg{display:block}
+.nv-recuadros{position:absolute;left:0;top:0;width:0;height:0;overflow:visible;z-index:6;pointer-events:none}
+.nv-caja{position:absolute;left:0;top:0;width:0;height:0;animation:nvAparece .5s ease-out both}
+@keyframes nvAparece{from{opacity:0}to{opacity:1}}
+.nv-caja>svg,.nv-adorno{position:absolute;overflow:visible}
+.nv-tapa{filter:drop-shadow(0 1.5px 1.5px rgba(0,15,40,.28))}
+.nv-adorno svg{display:block;overflow:visible}
+.nv-arriba,.nv-base{filter:drop-shadow(0 2px 2px rgba(0,10,30,.3))}
+.nv-cuelga{transform-origin:50% 0;animation:nvBalanceo 3.6s ease-in-out infinite;filter:drop-shadow(0 2px 2px rgba(0,10,30,.3))}
+@keyframes nvBalanceo{0%,100%{transform:rotate(-4deg)}50%{transform:rotate(4deg)}}
 
 /* Gorro del líder */
 .nv-gorro{position:absolute;z-index:3;left:0;top:0;visibility:hidden;width:31px;height:24px;transform:rotate(-20deg);transform-origin:70% 90%;pointer-events:none;filter:drop-shadow(0 2px 2px rgba(0,0,0,.35));animation:nvGorro 3.2s ease-in-out infinite}
@@ -37,11 +49,11 @@ html[data-theme="light"] .nv-cristal{opacity:.7}
 .nv-copito{position:absolute;top:-10px;border-radius:50%;background:radial-gradient(circle,#fff 0,#e4f1ff 45%,rgba(200,225,255,0) 72%);animation:nvCopito linear infinite}
 @keyframes nvCopito{to{transform:translate3d(18px,105dvh,0)}}
 
-.nv-vuelo{position:absolute;left:0;top:calc(var(--qd-crest-top,16dvh) - min(30vw,128px));width:min(122vw,520px);animation:nvCruza 4.4s .95s linear both}
-.nv-vaiven{animation:nvVaiven 4.4s .95s ease-in-out both;transform-origin:70% 60%}
+.nv-vuelo{position:absolute;left:0;top:calc(var(--qd-crest-top,16dvh) - min(30vw,128px));width:min(122vw,520px);animation:nvCruza 6.4s 1.95s cubic-bezier(.4,.1,.6,.9) both}
+.nv-vaiven{animation:nvVaiven 6.4s 1.95s ease-in-out both;transform-origin:70% 60%}
 .nv-vuelo svg{display:block;width:100%;height:auto;overflow:visible}
 @keyframes nvCruza{from{transform:translateX(-100%)}to{transform:translateX(100vw)}}
-@keyframes nvVaiven{0%{transform:translateY(46px) rotate(-8deg)}50%{transform:translateY(0) rotate(-1deg)}100%{transform:translateY(30px) rotate(6deg)}}
+@keyframes nvVaiven{0%{transform:translateY(42px) rotate(-6deg)}30%{transform:translateY(12px) rotate(-3deg)}55%{transform:translateY(0) rotate(0)}80%{transform:translateY(12px) rotate(3deg)}100%{transform:translateY(24px) rotate(4.5deg)}}
 .nv-vuelo path,.nv-vuelo circle{stroke-linecap:round;stroke-linejoin:round}
 .nv-estela{fill:none;stroke:url(#nv-estela);stroke-width:2.2;stroke-dasharray:.1 7;filter:drop-shadow(0 0 3px #ffd56a)}
 .nv-estela-fina{stroke-width:1.3;stroke-dasharray:.1 11;opacity:.8}
@@ -91,6 +103,6 @@ html[data-theme="light"] .nv-cristal{opacity:.7}
 
 @media(prefers-reduced-motion:reduce){
  .nv-vuelo{display:none}
- .nv-copito,.nv-bombilla .nv-cristal,.nv-destello,.nv-gorro,.nv-bola,.nv-estrella,.nv-saludo,.nv-nariz{animation:none}
+ .nv-copito,.nv-bombilla .nv-cristal,.nv-destello,.nv-cuelga,.nv-gorro,.nv-bola,.nv-estrella,.nv-saludo,.nv-nariz{animation:none}
  .nv-copito{display:none}
 }

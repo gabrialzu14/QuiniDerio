@@ -52,7 +52,8 @@ assert.match(css, /\.qdNeonWord\{[^}]*color:#fff/);
 assert.doesNotMatch(tsx, /Toca para empezar/);
 
 // Entry: automatic when the animation ends (a tap still skips ahead); the app keeps loading behind; fading copy keeps the painted neon.
-assert.match(tsx, /if\(t<DRAW_END\+\.6\)raf=requestAnimationFrame\(tick\);else finish\(\)/);
+assert.match(tsx, /const fin=esNavidad\(\)\?Math\.max\(DRAW_END\+\.6,VUELO_INICIO\+VUELO_DURACION\+\.1\):DRAW_END\+\.6;/);
+assert.match(tsx, /if\(t<fin\)raf=requestAnimationFrame\(tick\);else finish\(\)/);
 assert.match(tsx, /if\(reduce\)auto=window\.setTimeout\(finish,1200\)/);
 assert.match(tsx, /className=\{"qdNeonIntro qdSplash"/, 'Global reduced-motion switches still skip the intro');
 assert.match(tsx, /export function whenIntroDone\(\)[\s\S]*waiters\.push\(resolve\)/);

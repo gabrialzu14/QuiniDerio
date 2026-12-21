@@ -4,6 +4,7 @@ import {montserrat} from "../fonts/montserrat";
 import CREST from "./neon-crest.json";
 import "./app-splash.css";
 import {NavidadIntro} from "./Navidad";
+import {esNavidad,VUELO_DURACION,VUELO_INICIO} from "../lib/navidad";
 
 
 /* Pantalla de carga inicial: intro de neón. Cada línea del escudo vectorizado del CD Derio se dibuja desde cero
@@ -119,8 +120,10 @@ export default function AppSplash({ready}:{ready:boolean}){
   const place=()=>{r.resize();const{W,H}=r.size(),b=crestBox(W,H);setWordTop(b.y+b.ch+Math.min(W*.115,H*.064)*.85);r.draw(Math.min(t,DRAW_END+.6));light()};
   /* when the animation ends the app opens by itself, no tap needed */
   const finish=()=>{setEntering(true);tapIntro()};
+  /* En Navidad la intro dura hasta que Papá Noel ha cruzado la pantalla entera. */
+  const fin=esNavidad()?Math.max(DRAW_END+.6,VUELO_INICIO+VUELO_DURACION+.1):DRAW_END+.6;
   const tick=(now:number)=>{if(!start)start=now;t=(now-start)/1000;r.draw(Math.min(t,DRAW_END+.6));light();
-   if(t<DRAW_END+.6)raf=requestAnimationFrame(tick);else finish()};
+   if(t<fin)raf=requestAnimationFrame(tick);else finish()};
   place();
   if(reduce)auto=window.setTimeout(finish,1200);else raf=requestAnimationFrame(tick);
   const ro=new ResizeObserver(place);ro.observe(cv);
