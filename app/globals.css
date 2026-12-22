@@ -6303,3 +6303,7 @@ html[data-theme="light"] body .adminPendingList>.pendingRow.is-off{background:#f
 html[data-theme="light"] body .pendingProgress{background:#dfe7ef}
 html[data-theme="light"] body .adminPendingList .pendingPushButton.is-sent{background:#e3f7ec;color:#0b8a4f}
 html[data-theme="light"] body .pendingPushOff{color:#6a7f94;border-color:#c9d3dd}
+
+/* Descanso: el escudo del Derio sin cuadro de fondo (claro y oscuro). */
+html body.qdModern.qdModern .matchCard.restCard .restTeam .crestBox,html[data-theme] body.qdModern.qdModern .matchCard.restCard .restTeam .crestBox{background:transparent!important;background-image:none!important;border:0!important;box-shadow:none!important;outline:0!important;border-radius:0!important;padding:0!important}
+html body.qdModern.qdModern .matchCard.restCard .restTeam .crestBox img{background:transparent!important;box-shadow:none!important;border:0!important;border-radius:0!important;object-fit:contain!important}
