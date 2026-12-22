@@ -142,8 +142,8 @@ const MAX_ADORNOS=ADORNOS.length;
 const choca=(z:Zona,lista:Zona[])=>lista.some(q=>z.l<q.r&&z.r>q.l&&z.t<q.b&&z.b>q.t);
 /** ¿Es un recuadro de contenido? Redondeado, con fondo o borde y de buen tamaño. */
 function esRecuadro(el:HTMLElement,anchoMax:number){
- if(el.matches("a,input,label,select,textarea,img,nav,ul,li"))return false;
- const w=el.offsetWidth,h=el.offsetHeight;if(w<(el.matches("button")?96:120)||h<54||w>anchoMax+4)return false;
+ if(el.matches("a,input,label,select,textarea,img,nav,ul"))return false;
+ const w=el.offsetWidth,h=el.offsetHeight;if(w<(el.matches("button")?96:120)||h<(el.matches("li,[class*='Row']")?44:54)||w>anchoMax+4)return false;
  const st=getComputedStyle(el);
  if((parseFloat(st.borderTopLeftRadius)||0)<12||st.position==="fixed"||st.visibility==="hidden")return false;
  return st.backgroundImage!=="none"||!/^(transparent|rgba\(0, 0, 0, 0\))$/.test(st.backgroundColor)||parseFloat(st.borderTopWidth)>0;
@@ -164,6 +164,8 @@ function obstaculos(raiz:HTMLElement,capa:HTMLElement,o:DOMRect,cajas:HTMLElemen
 const MODOS=["cuelga","arriba","base"] as const;
 
 /** Capa dentro de la pestaña: sigue a cada recuadro, así la nieve se mueve con él y no cambia ni su tamaño ni su recorte. */
+/** Pestañas en las que la nieve ya se posó: al volver o al refrescar no se repite el fundido (parpadeaba). */
+const POSADA=new Set<string>();
 export function NieveRecuadros({tab}:{tab:string}){
  const activa=useNavidad();
  const ref=useRef<HTMLDivElement|null>(null);
@@ -171,11 +173,12 @@ export function NieveRecuadros({tab}:{tab:string}){
   const capa=ref.current,raiz=capa?.parentElement;
   if(!activa||!capa||!raiz)return;
   const base=[...tab].reduce((a,c)=>(a*31+c.charCodeAt(0))>>>0,11);
-  const puestos=new Map<HTMLElement,{g:HTMLDivElement;clave:string}>();
+  const puestos=new Map<HTMLElement,{g:HTMLDivElement;clave:string;x:string}>();
+  const fundido=!POSADA.has(tab);POSADA.add(tab);
   let raf=0,hasta=0,espera=0,vivo=true,ro2:ResizeObserver|null=null;
   const seguir=()=>{
    const o=capa.getBoundingClientRect();
-   for(const[el,p]of puestos){const b=el.getBoundingClientRect();p.g.style.transform=`translate(${(b.left-o.left).toFixed(1)}px,${(b.top-o.top).toFixed(1)}px)`}
+   for(const[el,p]of puestos){const b=el.getBoundingClientRect(),t=`translate(${(b.left-o.left).toFixed(1)}px,${(b.top-o.top).toFixed(1)}px)`;if(t!==p.x){p.x=t;p.g.style.transform=t}}
    raf=performance.now()<hasta?requestAnimationFrame(seguir):0;
   };
   const animar=(ms:number)=>{hasta=Math.max(hasta,performance.now()+ms);if(!raf)raf=requestAnimationFrame(seguir)};
@@ -194,10 +197,9 @@ export function NieveRecuadros({tab}:{tab:string}){
    const vistos=new Set<HTMLElement>(),usados=new Set<string>();
    cajas.forEach((el,i)=>{
     vistos.add(el);
-    const w=el.offsetWidth,h=el.offsetHeight,radio=parseFloat(getComputedStyle(el).borderTopLeftRadius)||16,clave=`${w}|${h}|${radio}|${i}`;
+    const w=el.offsetWidth,h=el.offsetHeight,radio=parseFloat(getComputedStyle(el).borderTopLeftRadius)||16,clave=`${w}|${h}|${radio}`;
     const viejo=puestos.get(el);
     if(viejo&&viejo.clave===clave){const z=viejo.g.dataset.zona;if(z){ocupado.push(JSON.parse(z));adornos++;previo=true;if(viejo.g.dataset.adorno)usados.add(viejo.g.dataset.adorno)}else previo=false;return}
-    viejo?.g.remove();
     const b=el.getBoundingClientRect(),bx=b.left-o.left,by=b.top-o.top;
     const s=base*7919+i*104729,r=azar(s),forma=(base+i)%FORMAS_NIEVE;
     const alto=8+r()*5,caida=forma===9?6+r()*3:2.5+r()*3.5;
@@ -205,7 +207,7 @@ export function NieveRecuadros({tab}:{tab:string}){
     const tapa=`<svg class="nv-tapa" style="left:-6px;top:-30px" width="${w+12}" height="${36+caida}" viewBox="-6 -30 ${w+12} ${36+caida}"><path class="nv-n-sombra" d="${n.sombra}"/><path class="nv-n-nieve" d="${n.nieve}"/><path class="nv-n-grano" d="${n.nieve}"/><path class="nv-n-brillo" d="${n.brillo}"/>${destellosSvg(n.destellos)}</svg>`;
     // Un adorno por recuadro como mucho, nunca encima de textos ni botones, y no en todos.
     let adorno="",zona:Zona|null=null,antes="",elegido="";
-    if(adornos<MAX_ADORNOS){
+    if(adornos<MAX_ADORNOS&&!el.matches("li,[class*='Row']")){
      obs??=obstaculos(raiz,capa,o,cajas);
      const margen=Math.max(14,radio*.8),lados=r()<.5?(["der","izq"] as const):(["izq","der"] as const);
      busca:for(const esc of [1.2,.85])for(let k=0;k<3;k++){const modo=MODOS[(turnoModo+k)%3];
@@ -226,11 +228,14 @@ export function NieveRecuadros({tab}:{tab:string}){
        break busca;
       }}
     }
-    const g=document.createElement("div");g.className="nv-caja";
+    // Si el recuadro ya tenía nieve se cambia en el sitio, sin quitarla ni volver a fundirla.
+    const g=viejo?.g??document.createElement("div");
+    if(!viejo){g.className=fundido?"nv-caja nv-nueva":"nv-caja";capa.append(g)}
     g.innerHTML=antes+tapa+adorno;
+    delete g.dataset.zona;delete g.dataset.adorno;
     if(zona){g.dataset.zona=JSON.stringify(zona);g.dataset.adorno=elegido;ocupado.push(zona);adornos++;previo=true}else previo=false;
-    g.style.transform=`translate(${bx.toFixed(1)}px,${by.toFixed(1)}px)`;
-    capa.append(g);puestos.set(el,{g,clave});
+    const x=`translate(${bx.toFixed(1)}px,${by.toFixed(1)}px)`;g.style.transform=x;
+    puestos.set(el,{g,clave,x});
    });
    for(const[el,p]of puestos)if(!vistos.has(el)){p.g.remove();puestos.delete(el)}
    animar(1200);
@@ -239,6 +244,12 @@ export function NieveRecuadros({tab}:{tab:string}){
   const mo=new MutationObserver(m=>{if(m.some(x=>!capa.contains(x.target)))pedir()});
   mo.observe(raiz,{childList:true,subtree:true,attributes:true,attributeFilter:["class","data-revealed"]});
   const ro=new ResizeObserver(()=>{pedir(120);animar(600)});ro.observe(raiz);
+  // Los recuadros también se mueven sin cambiar de tamaño (entradas animadas, scroll interno, contenido que crece arriba):
+  // se sigue su posición y solo se toca el estilo si de verdad cambió.
+  const moverse=()=>animar(400);
+  raiz.addEventListener("animationend",moverse);raiz.addEventListener("transitionend",moverse);
+  window.addEventListener("scroll",moverse,{capture:true,passive:true});
+  const vigia=window.setInterval(()=>{if(!raf&&!document.hidden)seguir()},700);
   // En Inicio la guirnalda cuelga de la línea que hay bajo el título de la app.
   let guirnalda:SVGSVGElement|null=null;
   const cabecera=tab==="inicio"?document.querySelector<HTMLElement>(".brandBar"):null;
@@ -247,7 +258,7 @@ export function NieveRecuadros({tab}:{tab:string}){
    colgar();ro2=new ResizeObserver(colgar);ro2.observe(cabecera)}
   // La pestaña entra animada: la nieve se posa cuando ya está quieta.
   pedir(450);
-  return()=>{vivo=false;guirnalda?.remove();ro2?.disconnect();mo.disconnect();ro.disconnect();cancelAnimationFrame(raf);window.clearTimeout(espera);capa.replaceChildren()};
+  return()=>{vivo=false;window.clearInterval(vigia);raiz.removeEventListener("animationend",moverse);raiz.removeEventListener("transitionend",moverse);window.removeEventListener("scroll",moverse,{capture:true});guirnalda?.remove();ro2?.disconnect();mo.disconnect();ro.disconnect();cancelAnimationFrame(raf);window.clearTimeout(espera);capa.replaceChildren()};
  },[activa,tab]);
  return activa?<div ref={ref} className="nv-recuadros" aria-hidden="true"/>:null;
 }
@@ -279,6 +290,47 @@ export function GorroNavidad(){
 /* ---------- Intro de carga: Papá Noel cruza en trineo y abajo esperan el árbol y el muñeco de nieve ---------- */
 const COPITOS=Array.from({length:26},(_,i)=>{const r=azar(900+i);return{l:r()*100,s:2+r()*3.5,d:5+r()*5,t:-r()*8,o:.35+r()*.5}});
 const BOLAS:[number,number,number][]=[[38,36,0],[50,38.5,1],[62,34,2],[32,67,3],[44,70.5,0],[56,70,1],[68,65,2],[24,103,1],[37,107.5,3],[50,109,0],[63,107.5,2],[76,102,1]];
+/** Trineo de la imagen con vida: las patas de los renos galopan, los cuerpos trotan y el trineo se mece. */
+const TRINEO={src:"/navidad-trineo.webp",w:641,h:249,margen:8,fotos:16,ciclo:520};
+function TrineoVivo(){
+ const ref=useRef<HTMLCanvasElement|null>(null);
+ useEffect(()=>{
+  const lienzo=ref.current;if(!lienzo)return;
+  const ctx=lienzo.getContext("2d");if(!ctx)return;
+  let raf=0,vivo=true;const img=new Image();img.decoding="async";img.src=TRINEO.src;
+  img.onload=()=>{
+   if(!vivo)return;
+   const {w,h,margen:m,fotos}=TRINEO,H=h+m*2;
+   const tmp=document.createElement("canvas");tmp.width=w;tmp.height=h;const tc=tmp.getContext("2d");if(!tc)return;
+   tc.drawImage(img,0,0,w,h);const src=tc.getImageData(0,0,w,h).data;
+   const quieto=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+   // Cada foto del ciclo: las patas se cizallan bajo la tripa (onda a lo largo de la recua) y el cuerpo sube y baja.
+   const cuadros=Array.from({length:quieto?1:fotos},(_,f)=>{
+    const t=f/fotos,out=new ImageData(w,H),d=out.data;
+    for(let x=0;x<w;x++){
+     const reno=Math.min(1,Math.max(0,(x-138)/14)),fase=2*Math.PI*(t+x/118);
+     const bote=reno*1.8*Math.sin(fase+Math.PI/2)+(1-reno)*1.1*Math.sin(2*Math.PI*t*2),tripa=163+(x-150)*.052;
+     for(let y=0;y<H;y++){
+      const yo=y-m-bote,pata=reno*Math.min(1,Math.max(0,(yo-tripa)/52));
+      const sx=Math.round(x-(pata>0?6.5*Math.pow(pata,1.15)*Math.sin(fase):0)),sy=Math.round(yo);
+      if(sx<0||sx>=w||sy<0||sy>=h)continue;
+      const i=(sy*w+sx)*4,o=(y*w+x)*4;d[o]=src[i];d[o+1]=src[i+1];d[o+2]=src[i+2];d[o+3]=src[i+3];
+     }
+    }
+    const c=document.createElement("canvas");c.width=w;c.height=H;c.getContext("2d")?.putImageData(out,0,0);return c;
+   });
+   const pintar=(ms:number)=>{
+    const f=Math.floor(ms/TRINEO.ciclo*cuadros.length)%cuadros.length;
+    ctx.clearRect(0,0,w,H);ctx.drawImage(cuadros[f],0,0);
+    if(cuadros.length>1)raf=requestAnimationFrame(pintar);
+   };
+   raf=requestAnimationFrame(pintar);
+  };
+  return()=>{vivo=false;cancelAnimationFrame(raf)};
+ },[]);
+ return <canvas ref={ref} className="nv-trineo-img" width={TRINEO.w} height={TRINEO.h+TRINEO.margen*2} style={{aspectRatio:`${TRINEO.w}/${TRINEO.h+TRINEO.margen*2}`,height:"auto"}}/>;
+}
+
 export function NavidadIntro(){
  const activa=useNavidad();
  if(!activa)return null;
@@ -290,7 +342,7 @@ export function NavidadIntro(){
     <path className="nv-estela" d="M4 60C-30 50-62 68-100 56C-130 47-162 60-198 52"/>
     <path className="nv-estela nv-estela-fina" d="M6 54C-24 44-58 58-96 48C-126 40-160 50-196 44"/>
    </svg>
-   <img className="nv-trineo-img" src="/navidad-trineo.webp" alt="" width={641} height={249} decoding="async" fetchPriority="high"/>
+   <TrineoVivo/>
   </div></div></div>
   <div className="nv-escena">
    <svg className="nv-suelo" viewBox="0 0 400 70" preserveAspectRatio="none">

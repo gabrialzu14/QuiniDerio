@@ -31,7 +31,8 @@ html[data-theme="light"] .nv-cristal{opacity:.7}
 
 /* Nieve colgando por dentro de la tarjeta */
 .nv-recuadros{position:absolute;left:0;top:0;width:0;height:0;overflow:visible;z-index:6;pointer-events:none}
-.nv-caja{position:absolute;left:0;top:0;width:0;height:0;animation:nvAparece .5s ease-out both}
+.nv-caja{position:absolute;left:0;top:0;width:0;height:0}
+.nv-caja.nv-nueva{animation:nvAparece .5s ease-out both}
 @keyframes nvAparece{from{opacity:0}to{opacity:1}}
 .nv-caja>svg,.nv-adorno{position:absolute;overflow:visible}
 .nv-tapa{filter:drop-shadow(0 1.5px 1.5px rgba(0,15,40,.28))}
@@ -51,7 +52,7 @@ html[data-theme="light"] .nv-cristal{opacity:.7}
 
 .nv-vuelo{position:absolute;left:0;top:calc(var(--qd-crest-top,16dvh) - min(30vw,128px));width:min(80vw,340px);animation:nvCruza 6.4s 1.95s cubic-bezier(.4,.1,.6,.9) both}
 .nv-vaiven{animation:nvVaiven 6.4s 1.95s ease-in-out both;transform-origin:70% 60%}
-.nv-galope{position:relative;animation:nvGalope .42s ease-in-out infinite alternate}
+.nv-galope{position:relative}
 .nv-trineo-img{display:block;width:100%;height:auto;filter:drop-shadow(0 0 10px rgba(255,214,120,.35)) drop-shadow(0 6px 10px rgba(0,0,0,.45))}
 .nv-estela-svg{position:absolute;right:62%;bottom:2%;width:70%;height:auto;overflow:visible}
 @keyframes nvGalope{from{transform:translateY(0)}to{transform:translateY(-4px)}}
