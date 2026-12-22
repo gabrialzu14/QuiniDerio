@@ -1,7 +1,7 @@
 "use client";
 import {useEffect,useLayoutEffect,useRef,useState} from "react";
 import type {CSSProperties,ReactNode} from "react";
-import {createPortal} from "react-dom";
+import {createPortal,flushSync} from "react-dom";
 import "./bottom-navigation.css";
 import {NieveBarra,useNavidad} from "./Navidad";
 export type MainTab="inicio"|"quiniela"|"pronosticos"|"clasificacion"|"mas";
@@ -16,7 +16,13 @@ export default function BottomNavigation({tab,onNavigate}:{tab:MainTab,onNavigat
   const [mounted,setMounted]=useState(false);
   const navidad=useNavidad();
   useEffect(()=>setMounted(true),[]);
-  const active=items.findIndex(([id])=>id===tab);
+  // La barra marca la pestaña pulsada al instante, sin esperar a que se pinte su contenido.
+  const [pressed,setPressed]=useState<MainTab|null>(null);
+  const [prevTab,setPrevTab]=useState(tab);
+  if(prevTab!==tab){setPrevTab(tab);setPressed(null)}
+  const shown=pressed??tab;
+  const active=items.findIndex(([id])=>id===shown);
+  const go=(id:MainTab)=>{if(id!==tab)flushSync(()=>setPressed(id));onNavigate(id)};
   const navRef=useRef<HTMLElement|null>(null);
   const [marker,setMarker]=useState<{x:number,w:number}|null>(null);
   // Each tab is as wide as its label plus an equal share of the spare room, so the gaps between labels
@@ -36,7 +42,7 @@ export default function BottomNavigation({tab,onNavigate}:{tab:MainTab,onNavigat
   return createPortal(<><nav ref={navRef} className={"liquidNav qdMotionNav"+(marker?" qdNavMeasured":"")} aria-label="Navegación principal" style={indicatorStyle}>
     <span className="navIndicator" aria-hidden="true"/>
     {items.map(([id,label,icon])=><button type="button" key={id} aria-label={label}
-      aria-current={tab===id?"page":undefined} className={tab===id?"active":""} onClick={()=>onNavigate(id)}>
+      aria-current={shown===id?"page":undefined} className={shown===id?"active":""} onClick={()=>go(id)}>
       <span className="navIcon">{icon}</span><small>{label}</small>
     </button>)}
     {navidad&&<NieveBarra/>}

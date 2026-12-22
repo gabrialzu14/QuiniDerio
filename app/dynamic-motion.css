@@ -193,3 +193,11 @@ html body.qdModern .qdRoundNavigator .qdScopeSwitch button:active:not(:disabled)
 html body.qdModern .qdRoundNavigator .qdScopeSwitch button:disabled{opacity:.45;cursor:default}
 html body.qdModern .qdRoundNavigator .qdScopeSwitch button:focus-visible{outline:2px solid #8cc8ff;outline-offset:2px}
 @media(prefers-reduced-motion:reduce){html body.qdModern .qdRoundNavigator .qdScopeThumb{transition:opacity .15s ease}html body.qdModern .qdRoundNavigator .qdScopeSwitch button{transition:color .15s ease}}
+/* Cambio de pestaña instantáneo: el contenido nuevo entra con un fundido corto, sin capturas del navegador. */
+@keyframes qdTabQuick{from{opacity:0}to{opacity:1}}
+html body.qdModern main.dashboard>.qdTabEnter{animation:qdTabQuick .14s ease-out both!important}
+@media (prefers-reduced-motion:reduce){html body.qdModern main.dashboard>.qdTabEnter{animation:none!important}}
+/* Con las pestañas preparadas en segundo plano, el fundido va en el contenido que aparece. */
+html body.qdModern main.dashboard>.qdTabEnter{animation:none!important}
+html body.qdModern main.dashboard>.qdTabEnter>*{animation:qdTabQuick .14s ease-out both!important}
+@media (prefers-reduced-motion:reduce){html body.qdModern main.dashboard>.qdTabEnter>*{animation:none!important}}

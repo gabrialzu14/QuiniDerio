@@ -60,7 +60,7 @@ html[data-theme="light"] .nr-capa,html[data-theme="light"] .nr-adorno svg{filter
 .nv-copito{position:absolute;top:-10px;border-radius:50%;background:radial-gradient(circle,#fff 0,#e4f1ff 45%,rgba(200,225,255,0) 72%);animation:nvCopito linear infinite}
 @keyframes nvCopito{to{transform:translate3d(18px,105dvh,0)}}
 
-.nv-vuelo{position:absolute;left:0;top:calc(var(--qd-crest-top,16dvh) - min(30vw,128px));width:min(80vw,340px);animation:nvCruza 6.4s .15s cubic-bezier(.4,.1,.6,.9) both}
+.nv-vuelo{position:absolute;left:0;top:calc(var(--qd-crest-top,16dvh) - min(22vw,94px));width:min(80vw,340px);animation:nvCruza 6.4s .15s cubic-bezier(.4,.1,.6,.9) both}
 .nv-vaiven{animation:nvVaiven 6.4s .15s ease-in-out both;transform-origin:70% 60%}
 .nv-galope{position:relative}
 .nv-trineo-img{display:block;width:100%;height:auto;filter:drop-shadow(0 0 10px rgba(255,214,120,.35)) drop-shadow(0 6px 10px rgba(0,0,0,.45))}

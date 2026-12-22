@@ -9,7 +9,7 @@ function harness(){
  const react={
   useState:initial=>{const i=index++;if(!(i in slots))slots[i]=typeof initial==='function'?initial():initial;return [slots[i],next=>{slots[i]=typeof next==='function'?next(slots[i]):next}]},
   useRef:initial=>{const i=index++;if(!(i in slots))slots[i]={current:initial};return slots[i]},
-  useEffect:effect,useLayoutEffect:effect,
+  useEffect:effect,useLayoutEffect:effect,startTransition:fn=>fn(),
   useMemo:(fn,deps)=>{const i=index++;if(!slots[i]||!same(slots[i].deps,deps))slots[i]={deps,value:fn()};return slots[i].value}
  };
  const jsx={jsx:(type,props)=>({type,props}),jsxs:(type,props)=>({type,props}),Fragment:'fragment'};
@@ -66,8 +66,16 @@ for(const destination of ['hits','pot','self'])assert.equal(pageFixture('Ranking
  Object.assign(h.context,{location:{href:'https://quiniderio.app/',pathname:'/',hash:''},navigator:{},URL,URLSearchParams});
  const useNavigation=h.load(read('app/components/useTabNavigation.ts')).default;
  const render=()=>h.render(()=>useNavigation());
- let nav=render();h.flush();assert.equal(nav.tab,'inicio');assert.equal(nav.entryKey,0);
- for(const next of ['pronosticos','clasificacion','pronosticos','pronosticos']){const before=nav.entryKey;nav.navigateTab(next);nav=render();h.flush();assert.equal(nav.tab,next);assert.equal(nav.entryKey,before+1,'Every tab entry, including tapping the current tab again, resets its round view')}
+ let nav=render();h.flush();assert.equal(nav.tab,'inicio');assert.equal(nav.tabKeys.pronosticos,0);
+ // Tabs stay prepared in the background: the one left gets a fresh copy, so re-entering resets its round view.
+ const shown={};
+ for(const next of ['pronosticos','clasificacion','pronosticos','pronosticos']){
+  const left=nav.tab,keys={...nav.tabKeys};nav.navigateTab(next);nav=render();h.flush();nav=render();h.flush();
+  assert.equal(nav.tab,next);
+  if(left===next)assert.equal(nav.tabKeys[next],keys[next]+1,'Tapping the current tab again resets its round view');
+  else{assert.equal(nav.tabKeys[left],keys[left]+1,'The tab left behind is renewed in the background');if(next in shown)assert.notEqual(nav.tabKeys[next],shown[next],'Re-entering a tab shows a fresh round view')}
+  shown[next]=nav.tabKeys[next];
+ }
  assert.ok(scrolls.some(s=>s.behavior==='smooth'),'Tapping the active tab still scrolls to the top');
  assert.equal(history.length,2,'Switching between tabs keeps a single entry above Inicio');
  history.back();nav=render();h.flush();

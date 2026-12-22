@@ -187,8 +187,16 @@ export default function CreateRound({nextRound,onCreated}:{nextRound:number,onCr
   if(submitLock.current)return;
   const scheduled=games.filter(g=>!g.rest);
   if(!scheduled.length){setError("Añade al menos un partido. Los demás equipos pueden descansar.");return}
-  const empty=scheduled.find(g=>!g.opponent.trim()||!g.date||!g.time||!g.venue.trim());
-  if(empty){setError("Completa el rival, la fecha, la hora y el campo de "+empty.team+".");return}
+  // El navegador no valida (en iPhone bloqueaba el botón sin avisar): se revisa aquí y se abre lo que falta.
+  const missing=(g:GameForm)=>[!g.opponent.trim()&&"rival",!g.date&&"fecha",!g.time&&"hora",!g.venue.trim()&&"campo"].filter(Boolean) as string[];
+  const formOk=(v:string)=>/^[VvEeDd]{0,5}$/.test(v);
+  const pending=scheduled.filter(g=>missing(g).length||!formOk(g.derioForm)||!formOk(g.opponentForm));
+  if(pending.length){
+   setExpanded(prev=>[...new Set([...prev,...pending.map(g=>g.team)])]);
+   setError("Falta completar: "+pending.map(g=>g.team+" ("+(missing(g).join(", ")||"forma: solo V, E o D")+")").join(" · ")+". Si un equipo no juega, marca «Descansa».");
+   window.setTimeout(()=>document.querySelector(".qdCreateRoundError")?.scrollIntoView({behavior:"smooth",block:"center"}),50);
+   return;
+  }
   if(!window.confirm("¿Publicar la jornada "+round+" con "+scheduled.length+" partidos y "+(games.length-scheduled.length)+" descansos? Si es la siguiente jornada, se activará automáticamente. Después podrás editar los partidos en el panel."))return;
   submitLock.current=true;setBusy(true);setError("");setProgress("Comprobando datos…");
   try{
@@ -276,7 +284,7 @@ export default function CreateRound({nextRound,onCreated}:{nextRound:number,onCr
    <span>Actualizados el {new Date(fedDraft.updated_at).toLocaleString("es-ES",{weekday:"long",day:"numeric",month:"long",hour:"2-digit",minute:"2-digit"})}. Revisa cada partido, añade los escudos que falten y publica.</span>
    {fedDraft.notes.length>0&&<ul>{fedDraft.notes.map(note=><li key={note}>{note}</li>)}</ul>}
   </div>}
-  <form onSubmit={publish} className="qdCreateRoundForm">
+  <form onSubmit={publish} className="qdCreateRoundForm" noValidate>
    {games.map(g=><article className={"qdCreateRoundMatch "+(g.rest?"isRest":"")} key={g.team}>
     <header>
      <div><span className="qdCreateTeamIndex">{ROUND_TEAMS.indexOf(g.team)+1}</span>
