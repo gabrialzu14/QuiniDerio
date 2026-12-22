@@ -52,7 +52,8 @@ export default function WrappedStory({snapshot, players, meId, onDone}: {snapsho
   const hitsRank = byHits.find(s => s.player.userId === meId)?.rank;
   const totalRank = byTotal.find(s => s.player.userId === meId)?.rank;
   const bestHits = byHits[0];
-  const exactAll = scores.reduce((n, s) => n + s.exact, 0);
+  const bestExact = Math.max(0, ...scores.map(s => s.exact));
+  const exactLeaders = scores.filter(s => bestExact > 0 && s.exact === bestExact).map(s => s.player.name);
   const teamCrowd = TEAMS.map(team => ({team, n: scores.filter(s => s.teams.find(t => t.key === team)?.state === "hit").length}));
 
   const go = useCallback((n: number) => {
@@ -144,7 +145,7 @@ export default function WrappedStory({snapshot, players, meId, onDone}: {snapsho
     {index === 1 && <section className="qdWrSlide" key="s1">
       <p className="qdWrEyebrow">TU QUINIELA</p>
       <h2 className="qdWrRise d1">Has acertado</h2>
-      <div className="qdWrHuge qdWrRise d2"><span>{hits}</span><small>partidos</small></div>
+      <div className="qdWrHuge qdWrRise d2"><span>{hits}</span><small>{snapshot.matches ? <>de {snapshot.matches}<br/>partidos</> : "partidos"}</small></div>
       {hitsRank && <p className="qdWrRise d3 qdWrPill">Ahora mismo eres <b>{hitsRank}º</b> de {n}</p>}
       {bestHits && <p className="qdWrRise d4 qdWrNote">{bestHits.player.userId === meId ? "¡Nadie ha acertado más que tú! 👑" : <>El que más: <b>{bestHits.player.name}</b> con {bestHits.player.hits}</>}</p>}
       <p className="qdWrRise d5 qdWrNote dim">Pero la quiniela no lo es todo…</p>
@@ -170,12 +171,12 @@ export default function WrappedStory({snapshot, players, meId, onDone}: {snapsho
       <div className="qdWrCrowd">{teamCrowd.map((c, i) => <div key={c.team} style={{"--i": i, "--w": n ? c.n / n : 0} as React.CSSProperties}>
         <span>{c.team} <small>{snapshot.positions[c.team]}º</small></span><i><em/></i><b>{c.n}</b>
       </div>)}</div>
-      <p className="qdWrRise d5 qdWrNote">{exactAll ? <>Entre los {n} solo habéis clavado <b>{exactAll}</b> {exactAll === 1 ? "posición" : "posiciones"}.</> : "Nadie ha clavado todavía ninguna posición."}</p>
+      <p className="qdWrRise d5 qdWrNote">{exactLeaders.length ? <>{exactLeaders.length === 1 ? "Quien más posiciones acierta es " : "Los que más posiciones aciertan son "}<b>{exactLeaders.length === 1 ? exactLeaders[0] : exactLeaders.slice(0, -1).join(", ") + " y " + exactLeaders.at(-1)}</b>, con un total de <b>{bestExact}</b>.</> : "Nadie ha clavado todavía ninguna posición."}</p>
     </section>}
 
     {index === 4 && me && <section className="qdWrSlide" key="s4">
-      <p className="qdWrEyebrow">COMPARATIVA, BANQUILLO Y DINIO</p>
-      <h2 className="qdWrRise d1">Toca cada carta</h2>
+      <p className="qdWrEyebrow">PREDICCIONES INICIALES</p>
+      <h2 className="qdWrRise d1">Comparativa y tarjetas</h2>
       <div className="qdWrCards">{me.extras.map((l, i) => {
         const open = i < 2 || flipped[l.key];
         return <button type="button" key={l.key} className={"qdWrCard qdWrInteractive is" + l.state + (open ? " isOpen" : "")} style={{"--i": i} as React.CSSProperties}
@@ -194,7 +195,7 @@ export default function WrappedStory({snapshot, players, meId, onDone}: {snapsho
       <div className="qdWrSum">
         <p className="qdWrSumRow r1"><span>Quiniela</span><b>{sumHits}</b></p>
         <p className="qdWrSumRow r2"><span>Posiciones de los Derio</span><b>+{sumTeams}</b></p>
-        <p className="qdWrSumRow r3"><span>Comparativa, banquillo y Dinio</span><b>+{sumExtras}</b></p>
+        <p className="qdWrSumRow r3"><span>Comparativa y tarjetas</span><b>+{sumExtras}</b></p>
         <p className="qdWrSumTotal r4"><span>TOTAL</span><b>{sumTotal}</b></p>
       </div>
       {totalRank && hitsRank && <p className="qdWrRise d6 qdWrPill">{totalRank < hitsRank ? <>Subirías del <b>{hitsRank}º</b> al <b>{totalRank}º</b> ▲</> : totalRank > hitsRank ? <>Bajarías del <b>{hitsRank}º</b> al <b>{totalRank}º</b> ▼</> : <>Te mantendrías <b>{totalRank}º</b></>}</p>}
@@ -224,7 +225,7 @@ export default function WrappedStory({snapshot, players, meId, onDone}: {snapsho
             {isOpen && <div className="qdWrDetail">
               <p><span>Quiniela</span><b>{s.player.hits}</b></p>
               <p><span>Posiciones ({s.exact}/7)</span><b>+{s.teamPoints}</b></p>
-              <p><span>Comparativa, banquillo y Dinio</span><b>+{s.extraPoints}</b></p>
+              <p><span>Comparativa y tarjetas</span><b>+{s.extraPoints}</b></p>
               <p className="qdWrDetailHits">{[...s.teams, ...s.extras].filter(l => l.state === "hit").map(l => <i key={l.key}>{l.label}</i>)}</p>
             </div>}
           </div>;

@@ -39,7 +39,8 @@ export default function BottomNavigation({tab,onNavigate}:{tab:MainTab,onNavigat
       aria-current={tab===id?"page":undefined} className={tab===id?"active":""} onClick={()=>onNavigate(id)}>
       <span className="navIcon">{icon}</span><small>{label}</small>
     </button>)}
-  </nav>{navidad&&<NieveBarra nav={navRef}/>}</>,document.body);
+    {navidad&&<NieveBarra/>}
+  </nav></>,document.body);
 }
 function HomeIcon(){return <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5V21h-6v-6H9v6H3Z"/></svg>}
 function TargetIcon(){return <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9"/><path d="M12 7a5 5 0 1 0 5 5"/><path d="M12 11a1 1 0 1 0 1 1"/><path d="m14.5 9.5 5-5"/><path d="M17 4.5h2.5V7"/></svg>}

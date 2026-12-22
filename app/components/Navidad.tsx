@@ -92,29 +92,29 @@ function guirnaldaSvg(x0:number,x1:number){
   luces+=`<g class="nv-bombilla" style="--c:${LUCES[i%LUCES.length]};--d:${(i*.14-14).toFixed(2)}s" transform="translate(${m.toFixed(1)} 4.6)"><rect x="-1.4" y="-1.6" width="2.8" height="2.4" rx=".5" class="nv-casquillo"/><ellipse cy="3" rx="2.4" ry="3.4" class="nv-cristal"/></g>`}
  return`<path class="nv-cable" d="${cable}"/>`+luces;
 }
-export function NieveBarra({nav}:{nav:RefObject<HTMLElement|null>}){
- const[caja,setCaja]=useState<{x:number;y:number;w:number;r:number}|null>(null);
+/** Nieve fija sobre la barra de navegación. Va DENTRO de la propia barra (que no recorta lo que sobresale):
+ *  se mueve con ella sin medir posiciones ni recolocarse, así que no puede parpadear al cambiar de pestaña.
+ *  Solo se vuelve a dibujar si cambia el ancho de la barra (girar el móvil). */
+export function NieveBarra(){
+ const ref=useRef<SVGSVGElement>(null);
+ const[forma,setForma]=useState<{w:number;r:number}>({w:0,r:24});
  useLayoutEffect(()=>{
-  const el=nav.current;if(!el)return;
-  const medir=()=>{const b=el.getBoundingClientRect(),r=parseFloat(getComputedStyle(el).borderTopLeftRadius)||24;
-   setCaja(c=>c&&c.x===b.left&&c.y===b.top&&c.w===b.width&&c.r===r?c:{x:b.left,y:b.top,w:b.width,r})};
+  const nav=ref.current?.parentElement;if(!nav)return;
+  const medir=()=>{const w=Math.round(nav.offsetWidth),r=Math.round(parseFloat(getComputedStyle(nav).borderTopLeftRadius)||24);
+   setForma(f=>f.w===w&&f.r===r?f:{w,r})};
   medir();
-  const ro=new ResizeObserver(medir);ro.observe(el);
-  const mo=new MutationObserver(medir);mo.observe(document.documentElement,{attributes:true,attributeFilter:["data-nav","data-theme"]});
-  window.addEventListener("resize",medir);
-  // La barra entra con una animación: se vuelve a medir cuando termina.
-  const t=window.setTimeout(medir,900);
-  return()=>{ro.disconnect();mo.disconnect();window.removeEventListener("resize",medir);window.clearTimeout(t)};
- },[nav]);
- const w=caja?.w||0,r=caja?.r||24;
+  const ro=new ResizeObserver(medir);ro.observe(nav);
+  return()=>ro.disconnect();
+ },[]);
+ const{w,r}=forma;
  const dibujo=useMemo(()=>{
   if(!w)return null;
   const atras=trazarNieve({ancho:w,radio:r,semilla:77,forma:7,alto:17,caida:1});
   const frente=trazarNieve({ancho:w,radio:r,semilla:2026,forma:9,alto:10,caida:6.5});
   return{atras,frente,destellos:destellosSvg([...frente.destellos,...atras.destellos])};
  },[w,r]);
- if(!caja||!dibujo)return null;
- return <svg className="nv-barra" style={{left:caja.x,top:caja.y-30,width:w}} width={w} height={50} viewBox={`0 -30 ${w} 50`} aria-hidden="true">
+ return <svg ref={ref} className="nv-barra" width={w||1} height={50} viewBox={`0 -30 ${w||1} 50`} aria-hidden="true">
+  {dibujo&&<>
   <path className="nv-n-fondo" d={dibujo.atras.nieve}/>
   <path className="nv-n-grano" d={dibujo.atras.nieve}/>
   <path className="nv-n-brillo nv-n-brillo-fondo" d={dibujo.atras.brillo}/>
@@ -122,7 +122,7 @@ export function NieveBarra({nav}:{nav:RefObject<HTMLElement|null>}){
   <path className="nv-n-nieve" d={dibujo.frente.nieve}/>
   <path className="nv-n-grano" d={dibujo.frente.nieve}/>
   <path className="nv-n-brillo" d={dibujo.frente.brillo}/>
-  <g dangerouslySetInnerHTML={{__html:dibujo.destellos}}/>
+  <g dangerouslySetInnerHTML={{__html:dibujo.destellos}}/></>}
  </svg>;
 }
 

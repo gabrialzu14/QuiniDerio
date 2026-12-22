@@ -3,6 +3,8 @@ import {currentCoachName} from "./coach-change";
 /** «Si la temporada acabase hoy»: lo que ha pasado hasta ahora, guardado en quini_wrapped. */
 export type WrappedSnapshot = {
   rounds: number;
+  /** Partidos disputados hasta ahora (para «41 de 83»). */
+  matches?: number;
   positions: Record<string, number>;
   highest: string[];
   lowest: string[];

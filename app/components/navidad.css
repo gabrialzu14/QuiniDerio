@@ -14,7 +14,7 @@ html[data-theme="light"] .nv-n-sombra{fill:#8eb2da}
 
 /* Barra: nieve en almohadas, destellos y guirnalda de luces que se persiguen */
 /* Capa propia, sin filtro ni animaciones: en iPhone, una capa fija con filtro sobre la barra de cristal se volvía a pintar (parpadeaba) al cambiar de pestaña. */
-.nv-barra{position:fixed;z-index:1001;pointer-events:none;overflow:visible;transform:translateZ(0);will-change:transform;-webkit-backface-visibility:hidden;backface-visibility:hidden;contain:layout paint style}
+.nv-barra{position:absolute;left:-1px;top:-31px;z-index:3;height:50px;max-width:none;pointer-events:none;overflow:visible}
 .nv-barra .nv-destello{animation:none!important;opacity:.85}
 .nv-destello{fill:#fff;transform-box:fill-box;transform-origin:center;animation:nvDestello 2.6s ease-in-out infinite}
 @keyframes nvDestello{0%,70%,100%{opacity:0;transform:scale(.3)}82%{opacity:1;transform:scale(1)}}
