@@ -124,3 +124,5 @@ html[data-theme="light"] .nr-capa,html[data-theme="light"] .nr-adorno svg{filter
 /* Botones 1 X 2 bloqueados: se atenúa el contenido, no la nieve, para que siga blanca. */
 html:has(.nv-nevada) body.qdModern .qdTab-quiniela .qdStadiumMatch .oneXtwo button:disabled:not([aria-pressed="true"]){opacity:1!important;filter:none!important;border-color:rgba(150,170,210,.18)!important;box-shadow:none!important}
 html:has(.nv-nevada) body.qdModern .qdTab-quiniela .qdStadiumMatch .oneXtwo button:disabled:not([aria-pressed="true"])>:not(.nv-copete){opacity:.61;filter:saturate(.62)}
+/* Pantallas bajas (Safari con barras, Android con barra de navegación): árbol y muñeco más pequeños y abiertos a los lados, para no tapar el nombre. */
+@media (min-aspect-ratio:1/2){.nv-arbol{left:2.5vw;width:min(18vw,11dvh)}.nv-muneco{right:3vw;width:min(16vw,9.5dvh)}}
