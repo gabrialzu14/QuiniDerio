@@ -298,3 +298,10 @@ html[data-theme="light"] .admTabs button.is-on{background:#fff;box-shadow:0 0 0 
  .adm *{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
  .admLivePill i,.admBadge.live i{animation:none}
 }
+/* Aviso push a todos */
+.admBroadcastField{display:grid;gap:6px;font-size:12.5px;font-weight:800;color:var(--ad-text-3)}
+.admBroadcastField input,.admBroadcastField textarea{width:100%;padding:11px 12px;border:1px solid color-mix(in srgb,var(--ad-text-3) 30%,transparent);border-radius:12px;background:color-mix(in srgb,var(--ad-surface) 70%,#000 10%);color:inherit;font:inherit;font-size:15px;font-weight:600;resize:vertical}
+.admBroadcastField input:focus,.admBroadcastField textarea:focus{outline:2px solid var(--ad-accent);outline-offset:1px}
+.admBroadcastPreview{display:grid;gap:3px;padding:12px 14px;border-radius:16px;background:color-mix(in srgb,var(--ad-text-3) 12%,transparent);font-size:13.5px;line-height:1.4}
+.admBroadcastPreview span{color:var(--ad-text-3)}
+.admActionCard small.admBroadcastOk{color:var(--ad-ok,#22c55e)}

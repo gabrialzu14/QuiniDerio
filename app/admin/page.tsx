@@ -10,6 +10,7 @@ import MatchEditor from "./MatchEditor";
 import usePageScrollLock from "../components/usePageScrollLock";
 import CreateRound from "./CreateRound";
 import FederationImport from "./FederationImport";
+import Broadcast from "./Broadcast";
 import {venueLabel,type ManagedMatch,type MatchDetails} from "../lib/match-details";
 import {derioCrestFor} from "../lib/derio-crest";
 const ADMIN="gabrialzueta@gmail.com";
@@ -367,6 +368,7 @@ export default function AdminPage(){
       {activeRound!==null&&!publishedRounds.includes(activeRound+1)&&<small>Primero crea y publica la Jornada {activeRound+1} desde «Nueva».</small>}
       {activeRoundError&&<small role="alert">{activeRoundError}</small>}</div>
      <Armed className="admBtn admBtnPrimary" disabled={!!busy||loading||activeRound===null||!publishedRounds.includes((activeRound??0)+1)} label={busy==="advance"?"Activando…":activeRound===null?"Cargando…":"Avanzar a J"+(activeRound+1)} armedLabel={"Confirmar · activar J"+((activeRound??0)+1)} onConfirm={()=>void advanceRound()} icon={<Icon name="next"/>}/></div>
+    <Broadcast/>
     <details className="admTool"><summary>Cargar datos de la federación</summary><FederationImport onSaved={()=>void load(round,true)}/></details>
    </section>}
   </>}
