@@ -41,13 +41,6 @@ function Swap({from, to, on, delay = 0}: {from: React.ReactNode, to: React.React
   return <span className={"qdWrSwap" + (on ? " isOn" : "")} style={{"--d": delay + "ms"} as React.CSSProperties}><em>{from}</em><em aria-hidden={!on}>{to}</em></span>;
 }
 
-/** Lluvia de confeti de neón. */
-const CONFETI = Array.from({length: 36}, (_, i) => {const r = Math.sin(i * 91.7) * 10000; const f = r - Math.floor(r); const g = Math.sin(i * 37.3) * 10000; const h = g - Math.floor(g);
-  return {l: f * 100, d: 1.6 + h * 1.6, w: i % 3 ? 6 : 9, c: ["#ff2448", "#b833ff", "#2470ff", "#3df58a", "#ffd23f"][i % 5], r: h * 360, t: f * .5}});
-function Confetti({delay = 0}: {delay?: number}) {
-  return <div className="qdWrConfetti" aria-hidden="true">{CONFETI.map((c, i) => <i key={i} style={{left: c.l + "%", width: c.w, background: c.c, animationDuration: c.d + "s", animationDelay: delay + c.t + "s", "--r": c.r + "deg"} as React.CSSProperties}/>)}</div>;
-}
-
 function Mark({state}: {state: WrappedLine["state"]}) {
   return <i className={"qdWrMark is" + state} aria-label={state === "hit" ? "Acierto" : state === "miss" ? "Fallo" : "Sin decidir"}>{state === "hit" ? "✓" : state === "miss" ? "✕" : "…"}</i>;
 }
@@ -206,7 +199,7 @@ export default function WrappedStory({snapshot, players, meId, onDone}: {snapsho
         const open = !!flipped[l.key];
         return <button type="button" key={l.key} className={"qdWrCard qdWrInteractive is" + l.state + (open ? " isOpen" : "")} style={{"--i": i} as React.CSSProperties}
           aria-label={`${l.label}: tu predicción ${l.guess}, ahora ${l.actual}`} onClick={() => setFlipped(f => ({...f, [l.key]: !f[l.key]}))}>
-          <span className="qdWrCardIn"><i className="qdWrTap" aria-hidden="true"/>
+          <span className="qdWrCardIn">
             <span className="qdWrCardFront"><small>{l.label}</small><b>{l.guess}</b><em>+{l.max} en juego</em></span>
             <span className="qdWrCardBack"><small>{l.label}</small><b>{l.actual}</b><em>{l.state === "hit" ? `¡+${l.max}!` : l.state === "pending" ? "Aún por decidir" : "Tú: " + l.guess}</em><Mark state={l.state}/></span>
           </span>
@@ -223,7 +216,6 @@ export default function WrappedStory({snapshot, players, meId, onDone}: {snapsho
         <p className="qdWrSumRow r3"><span>Comparativa y tarjetas</span><b>+{sumExtras}</b></p>
         <p className="qdWrSumTotal r4"><span>TOTAL</span><b>{sumTotal}</b></p>
       </div>
-      <Confetti delay={4.9}/>
       {totalRank && hitsRank && <p className="qdWrRise d6 qdWrPill">{totalRank < hitsRank ? <>Subirías del <b>{hitsRank}º</b> al <b>{totalRank}º</b> ▲</> : totalRank > hitsRank ? <>Bajarías del <b>{hitsRank}º</b> al <b>{totalRank}º</b> ▼</> : <>Te mantendrías <b>{totalRank}º</b></>}</p>}
     </section>}
 
@@ -256,7 +248,6 @@ export default function WrappedStory({snapshot, players, meId, onDone}: {snapsho
           </div>;
         })}
       </div>
-      {reordered && <Confetti delay={1.1}/>}
       <div className="qdWrActions">
         <button type="button" className="qdWrGhost" onClick={() => {setFlipped({}); go(1)}}>Ver otra vez</button>
         <button type="button" className="qdWrGo" onClick={close}>Cerrar</button>
