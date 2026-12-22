@@ -2,6 +2,7 @@
 
 import {useCallback, useEffect, useMemo, useRef, useState} from "react";
 import {rankScores, wrappedScore, type WrappedLine, type WrappedPlayer, type WrappedScore, type WrappedSnapshot} from "../lib/wrapped";
+import WrappedCrest from "./WrappedCrest";
 import "./wrapped-story.css";
 
 const TEAMS = ["Derio A", "Derio B", "Derio Fem", "Derio Fem B", "Juvenil A", "Juvenil B", "Cadete B"];
@@ -153,7 +154,7 @@ export default function WrappedStory({snapshot, players, meId, onDone}: {snapsho
     className={"qdWrStory isSlide" + index + (held ? " isHeld" : "") + (leaving ? " isLeaving" : "")}
     onPointerDown={onDown} onPointerUp={onUp} onPointerCancel={() => setHeld(false)} onContextMenu={e => e.preventDefault()}>
     <div className="qdWrAurora" aria-hidden="true"><i/><i/><i/></div>
-    <div className="qdWrShapes" aria-hidden="true"><i/><i/><i/><i/></div>
+    <WrappedCrest key={"c" + index} piece={(["escudo", "iglesia", "arbol", "cdd", "iglesia", "arbol", "escudo"] as const)[index]}/>
     {index > 0 && <div className="qdWrBurst" key={"b" + index} aria-hidden="true"/>}
     {index > 0 && <div className="qdWrBars" aria-hidden="true">{Array.from({length: COUNT - 1}, (_, i) => <i key={i}><em ref={el => {bars.current[i] = el}}/></i>)}</div>}
     <button type="button" className="qdWrClose" aria-label="Cerrar repaso" onClick={close}><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>

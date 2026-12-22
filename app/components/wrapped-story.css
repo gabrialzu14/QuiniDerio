@@ -216,3 +216,15 @@ html body.qdModern .qdWrStory button:focus{outline:none!important}
 @keyframes qdWrConfetti{0%{opacity:1;transform:translateY(0) rotate(var(--r))}85%{opacity:1}100%{opacity:0;transform:translateY(105vh) rotate(calc(var(--r) + 540deg))}}
 @media(prefers-reduced-motion:reduce){.qdWrShapes,.qdWrBurst,.qdWrConfetti{display:none}.qdWrSwap em{transition:none}}
 .qdWrEmoji{font-style:normal;color:#fff;-webkit-text-fill-color:#fff}
+/* escudo del CD Derio en neón de fondo */
+.qdWrCrest{position:absolute;left:50%;top:50%;z-index:1;width:min(130vw,720px);height:min(130vw,720px);--ty:-56%;transform:translate(-50%,var(--ty));pointer-events:none;overflow:visible;opacity:.3;
+ filter:drop-shadow(0 0 6px #b833ff) drop-shadow(0 0 18px #2470ff99);animation:qdWrCrestIn 1.2s ease-out both,qdWrCrestDrift 18s ease-in-out infinite alternate}
+.qdWrCrest.is-escudo{--ty:-47%;width:min(104vw,600px);height:min(96vh,820px);opacity:.2}
+.qdWrCrest polyline{fill:none;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1 1;stroke-dashoffset:1;animation:qdWrDraw var(--l) var(--d) cubic-bezier(.65,0,.35,1) forwards}
+.qdWrCrestTube{stroke:url(#qdWrCrestG)}
+.qdWrCrestCore{stroke:#fff;opacity:.8}
+.qdWrStory.isHeld .qdWrCrest,.qdWrStory.isHeld .qdWrCrest polyline{animation-play-state:paused}
+@keyframes qdWrDraw{to{stroke-dashoffset:0}}
+@keyframes qdWrCrestIn{from{opacity:0}}
+@keyframes qdWrCrestDrift{from{transform:translate(-50%,var(--ty)) scale(1)}to{transform:translate(-49%,calc(var(--ty) + 1.5%)) scale(1.05)}}
+@media(prefers-reduced-motion:reduce){.qdWrCrest polyline{stroke-dashoffset:0;animation:none}.qdWrCrest{animation:none}}
