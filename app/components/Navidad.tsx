@@ -154,10 +154,14 @@ const REGALOS_P=`<rect x="17" y="6" width="25" height="27" rx="2.5" fill="#c81e3
 const ARBOL_P=`<path d="M16 42H22V51H16Z" fill="#6b4529"/><path d="M19 24L37 45Q28 48 19 45Q10 48 1 45Z" fill="#176040"/><path d="M19 14L33 33Q26 36 19 33.5Q12 36 5 33Z" fill="#1f7a4d"/><path d="M19 5L29 21Q24 24 19 21.5Q14 24 9 21Z" fill="#2f8a58"/>
 <path d="M19 6.5L23.5 13.5Q21 13 19 15Q16.5 13 14.5 13.5ZM9.5 27.5L5 33Q8 34 10.5 33Q11 30 9.5 27.5ZM28.5 27.5L33 33Q30 34.5 27.5 33Q27 30 28.5 27.5ZM7 38.5L1 45Q5 46.7 8.5 45.5Q9.5 41.5 7 38.5ZM31 38.5L37 45Q33 46.7 29.5 45.5Q28.5 41.5 31 38.5Z" fill="#f9fcff"/>
 <path d="M19 0L20.5 3.4L24 3.8L21.4 6.2L22.1 9.8L19 8L15.9 9.8L16.6 6.2L14 3.8L17.5 3.4Z" fill="#ffd34d"/><g><circle cx="15" cy="19" r="1.7" fill="#ff4d5e"/><circle cx="23" cy="29" r="1.9" fill="#ffc93c"/><circle cx="14" cy="30" r="1.8" fill="#46b8ff"/><circle cx="19" cy="40" r="2" fill="#ff4d5e"/><circle cx="26" cy="41" r="1.8" fill="#46b8ff"/><circle cx="12" cy="41" r="1.8" fill="#ffc93c"/></g>`;
-// Sin bastones: se quitaron a petición.
+const BOLAS_NIEVE=`<ellipse cx="22" cy="31" rx="21" ry="3.2" fill="#a8c8e4"/><circle cx="12" cy="22" r="8.6" fill="#a8c8e4"/><circle cx="11.4" cy="21.4" r="8" fill="#f7fbff"/><circle cx="32" cy="22.5" r="8.2" fill="#a8c8e4"/><circle cx="31.4" cy="21.9" r="7.6" fill="#f7fbff"/><circle cx="21.5" cy="11.5" r="8" fill="#a8c8e4"/><circle cx="20.9" cy="10.9" r="7.4" fill="#f7fbff"/><g fill="#fff"><circle cx="8.5" cy="18.5" r="1.8"/><circle cx="18" cy="8" r="1.7"/><circle cx="29" cy="19" r="1.6"/></g><g fill="#cfe2f3"><circle cx="14" cy="25" r=".9"/><circle cx="24" cy="14" r=".8"/><circle cx="34" cy="25" r=".8"/></g>`;
+const CAMPANA=(x:number,g:number)=>`<g transform="rotate(${g} ${x} 11)"><path d="M${x} 11C${x-5.5} 11 ${x-6.5} 16 ${x-6.5} 21.5C${x-6.5} 25.5 ${x-8.5} 27.5 ${x-8.5} 28.5H${x+8.5}C${x+8.5} 27.5 ${x+6.5} 25.5 ${x+6.5} 21.5C${x+6.5} 16 ${x+5.5} 11 ${x} 11Z" fill="#f2b534"/><path d="M${x-3.5} 15Q${x-4.5} 20 ${x-4} 24" fill="none" stroke="#ffe08a" stroke-width="1.6" stroke-linecap="round"/><path d="M${x-8.5} 28.5H${x+8.5}" stroke="#c98a12" stroke-width="2" stroke-linecap="round"/><circle cx="${x}" cy="31" r="2.3" fill="#c98a12"/></g>`;
+const CAMPANAS_P=`<path d="M19 0V9" stroke="#b81828" stroke-width="2"/>${CAMPANA(12,-16)}${CAMPANA(26,16)}<path d="M19 9C13.5 3.5 7 5.5 10 10C11.5 12 15.5 11.5 19 9C24.5 3.5 31 5.5 28 10C26.5 12 22.5 11.5 19 9Z" fill="#d81f2f"/><path d="M19 9L15 17M19 9L23 17" stroke="#d81f2f" stroke-width="2.4" stroke-linecap="round"/><circle cx="19" cy="9" r="2.6" fill="#ffd34d"/>`;
+// Sin bastones: se quitaron a petición. Las campanas van colgadas arriba, en algún recuadro suelto.
 const ADORNOS_P:{svg:string;w:number;h:number;vivo?:boolean}[]=[
- {svg:MUNECO(false),w:44,h:60,vivo:true},{svg:REGALOS_P,w:44,h:36},{svg:MUNECO(true),w:44,h:60,vivo:true},{svg:ARBOL_P,w:38,h:52},
+ {svg:MUNECO(false),w:44,h:60,vivo:true},{svg:REGALOS_P,w:44,h:36},{svg:MUNECO(true),w:44,h:60,vivo:true},{svg:ARBOL_P,w:38,h:52},{svg:BOLAS_NIEVE,w:44,h:34},
 ];
+const COLGADO={svg:CAMPANAS_P,w:38,h:34},MAX_COLGADOS=3;
 const MAX_ADORNOS=5,ALTO_BASE=10,MARGEN=16;
 /** Recuadro de contenido: redondeado, con fondo o borde, de buen tamaño y que no sea un botón. */
 function esRecuadro(el:HTMLElement){
@@ -181,6 +185,16 @@ function elegirAdorno(el:HTMLElement,desde:number){
   const n=(desde+k)%ADORNOS_P.length,a=ADORNOS_P[n],x=lado==="der"?c.right-a.w-MARGEN:c.left+MARGEN;
   if(c.height<a.h+16)continue;
   if(zonaLibre(el,[{l:x-4,r:x+a.w+4,t:c.bottom-a.h-6,b:c.bottom},{l:c.left,r:c.right,t:c.bottom-ALTO_BASE,b:c.bottom}]))return{n,lado};
+ }
+ return null;
+}
+/** Campanas colgadas en una esquina de arriba, bajo la nieve: solo si no tapan nada. */
+function elegirColgado(el:HTMLElement){
+ const c=el.getBoundingClientRect(),a=COLGADO;
+ if(c.height<a.h+40)return null;
+ for(const lado of ["der","izq"] as const){
+  const x=lado==="der"?c.right-a.w-MARGEN-6:c.left+MARGEN+6;
+  if(zonaLibre(el,[{l:x-4,r:x+a.w+4,t:c.top+4,b:c.top+a.h+8}]))return lado;
  }
  return null;
 }
@@ -209,7 +223,7 @@ export function NieveRecuadros({tab}:{tab:string}){
   const puestos=new Map<HTMLElement,Posado>();
   let siguiente=base%REPARTO.length;
   const colocar=()=>{
-   const vistos=new Set<HTMLElement>();let puestosBase=0,turno=base%ADORNOS_P.length,i=0,previo=false;
+   const vistos=new Set<HTMLElement>();let colgados=0,previoColgado=false,puestosBase=0,turno=base%ADORNOS_P.length,i=0,previo=false;
    const cajas:HTMLElement[]=[];
    const tw=document.createTreeWalker(pagina,NodeFilter.SHOW_ELEMENT,{acceptNode:n=>{
     const el=n as HTMLElement;
@@ -247,9 +261,18 @@ export function NieveRecuadros({tab}:{tab:string}){
       p.adorno=e.n;p.base=document.createElement("div");p.base.className="nr-base";
       p.base.innerHTML=`<svg class="nr-monton" width="${w}" height="40" viewBox="0 -40 ${w} 40"><path class="nr-sombra" d="${t.sombra}"/><path class="nr-blanco" d="${t.blanco}"/></svg><div class="nr-adorno${a.vivo?" nr-muneco":""}" style="${e.lado==="der"?`left:${w-a.w-MARGEN}px`:`left:${MARGEN}px`}"><svg viewBox="-1 -3 ${a.w+2} ${a.h+3}" width="${a.w+2}" height="${a.h+3}">${a.svg}</svg></div>`;
       p.g.append(p.base);
+     }else if(colgados<MAX_COLGADOS&&!previoColgado&&h>=80){
+      // De vez en cuando, campanas colgadas arriba en vez de adorno abajo.
+      const lado=elegirColgado(el);
+      if(lado){const a=COLGADO;p.base=document.createElement("div");p.base.className="nr-colgado";p.base.dataset.cuelga="1";
+       p.base.style.left=`${lado==="der"?w-a.w-MARGEN-6:MARGEN+6}px`;
+       p.base.innerHTML=`<div class="nr-adorno"><svg viewBox="-1 -1 ${a.w+2} ${a.h+2}" width="${a.w+2}" height="${a.h+2}">${a.svg}</svg></div>`;
+       p.g.append(p.base)}
      }
     }
-    if(p.base){p.base.style.top=`${h}px`;puestosBase++;turno=p.adorno+1}
+    previoColgado=!!p.base?.dataset.cuelga;
+    if(p.base?.dataset.cuelga){p.base.style.top="2px";colgados++}
+    else if(p.base){p.base.style.top=`${h}px`;puestosBase++;turno=p.adorno+1}
     previo=!!p.base;
    }
    for(const[el,p]of puestos)if(!vistos.has(el)){p.g.remove();puestos.delete(el)}

@@ -13,8 +13,9 @@ html[data-theme="light"] .nv-n-sombra{fill:#8eb2da}
 .nv-nevada{position:fixed;inset:0;width:100vw;height:100dvh;z-index:1002;pointer-events:none}
 
 /* Barra: nieve en almohadas, destellos y guirnalda de luces que se persiguen */
-.nv-barra{position:fixed;z-index:1001;pointer-events:none;overflow:visible;filter:drop-shadow(0 2px 3px rgba(0,10,30,.4))}
-html[data-theme="light"] .nv-barra{filter:drop-shadow(0 2px 2px rgba(40,80,130,.22))}
+/* Capa propia, sin filtro ni animaciones: en iPhone, una capa fija con filtro sobre la barra de cristal se volvía a pintar (parpadeaba) al cambiar de pestaña. */
+.nv-barra{position:fixed;z-index:1001;pointer-events:none;overflow:visible;transform:translateZ(0);will-change:transform;-webkit-backface-visibility:hidden;backface-visibility:hidden;contain:layout paint style}
+.nv-barra .nv-destello{animation:none!important;opacity:.85}
 .nv-destello{fill:#fff;transform-box:fill-box;transform-origin:center;animation:nvDestello 2.6s ease-in-out infinite}
 @keyframes nvDestello{0%,70%,100%{opacity:0;transform:scale(.3)}82%{opacity:1;transform:scale(1)}}
 .nv-cable{fill:none;stroke:#1e5a3a;stroke-width:1.2}
@@ -42,9 +43,12 @@ html[data-theme="light"] .nv-cristal{opacity:.7}
 .nr-adorno{position:absolute;bottom:3px}
 .nr-adorno svg{display:block;max-width:none}
 .nr-muneco{transform-origin:50% 94%;animation:nrMuneco 4.6s ease-in-out infinite}
+@keyframes nrCampana{0%,100%{transform:rotate(-7deg)}50%{transform:rotate(7deg)}}
+.nr-colgado{position:absolute}
+.nr-colgado .nr-adorno{position:static;transform-origin:50% 0;animation:nrCampana 3.2s ease-in-out infinite}
 @keyframes nrMuneco{0%,100%{transform:rotate(-2deg)}50%{transform:rotate(2deg)}}
 html[data-theme="light"] .nr-capa,html[data-theme="light"] .nr-adorno svg{filter:drop-shadow(0 0 1px rgba(60,110,160,.6)) drop-shadow(0 1px 2px rgba(40,80,120,.3))}
-@media (prefers-reduced-motion:reduce){.nr-muneco{animation:none}}
+@media (prefers-reduced-motion:reduce){.nr-muneco,.nr-colgado .nr-adorno{animation:none}}
 @keyframes nvBalanceo{0%,100%{transform:rotate(-4deg)}50%{transform:rotate(4deg)}}
 
 /* Gorro del líder */
