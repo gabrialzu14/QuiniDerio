@@ -277,7 +277,6 @@ export function GorroNavidad(){
 }
 
 /* ---------- Intro de carga: Papá Noel cruza en trineo y abajo esperan el árbol y el muñeco de nieve ---------- */
-const RENO="M8 20Q9 14 17 14L32 14Q38 14 39 18Q39 23 34 24L14 24Q8 24 8 20ZM35 15L40 8Q42 4 46 5L50 7.5Q51.5 9.5 48.5 10L44 10L39 17M42 5L39-1M40.5 2L37 1.5M44 4.5L46-1.5M45.2 1.5L48.5 .5M34 23L41 28L44 27M31 24L35 31M13 23L6 27L3 26M16 24L11 31M8.5 18L4.5 16";
 const COPITOS=Array.from({length:26},(_,i)=>{const r=azar(900+i);return{l:r()*100,s:2+r()*3.5,d:5+r()*5,t:-r()*8,o:.35+r()*.5}});
 const BOLAS:[number,number,number][]=[[38,36,0],[50,38.5,1],[62,34,2],[32,67,3],[44,70.5,0],[56,70,1],[68,65,2],[24,103,1],[37,107.5,3],[50,109,0],[63,107.5,2],[76,102,1]];
 export function NavidadIntro(){
@@ -285,24 +284,14 @@ export function NavidadIntro(){
  if(!activa)return null;
  return <div className="nv-intro" aria-hidden="true">
   {COPITOS.map((c,i)=><i key={i} className="nv-copito" style={{left:c.l+"%",width:c.s,height:c.s,opacity:c.o,animationDuration:c.d+"s",animationDelay:c.t+"s"}}/>)}
-  <div className="nv-vuelo"><div className="nv-vaiven">
-   <svg viewBox="-200 -8 420 80">
+  <div className="nv-vuelo"><div className="nv-vaiven"><div className="nv-galope">
+   <svg className="nv-estela-svg" viewBox="-200 20 210 50">
     <defs><linearGradient id="nv-estela" x1="0" x2="1"><stop offset="0" stopColor="#ffd56a" stopOpacity="0"/><stop offset="1" stopColor="#ffe9a8"/></linearGradient></defs>
     <path className="nv-estela" d="M4 60C-30 50-62 68-100 56C-130 47-162 60-198 52"/>
     <path className="nv-estela nv-estela-fina" d="M6 54C-24 44-58 58-96 48C-126 40-160 50-196 44"/>
-    <path className="nv-riendas" d="M84 30Q110 36 140 38M84 31Q140 28 182 30"/>
-    <g className="nv-reno" transform="translate(128 26)"><path d={RENO}/><circle cx="45.5" cy="7" r=".9" className="nv-ojo"/></g>
-    <g className="nv-reno" transform="translate(170 20)"><path d={RENO}/><circle cx="45.5" cy="7" r=".9" className="nv-ojo"/><circle cx="50.6" cy="8.6" r="2" className="nv-nariz"/></g>
-    <path className="nv-saco" d="M22 42Q18 26 28 21Q37 18 40 27Q45 33 43 42Z"/>
-    <path className="nv-santa" d="M48 42Q48 28 59 25Q70 27 70 42ZM66 32L84 30"/>
-    <circle cx="60" cy="19.5" r="6" className="nv-cara"/>
-    <path className="nv-barba" d="M52 18.5Q51 29 55 34Q57.5 37.5 60 37.5Q62.5 37.5 65 34Q69 29 68 18.5Q65 23 60 23Q55 23 52 18.5Z"/><path className="nv-bigote" d="M55.5 22.6Q58 20.6 60 22.4Q62 20.6 64.5 22.6"/>
-    <path className="nv-santa" d="M53.5 16Q57 3 70 7L75 12"/><circle cx="75.5" cy="13" r="2.4" className="nv-blanca"/>
-    <path className="nv-ribete" d="M53 16L67 16"/>
-    <path className="nv-trineo" d="M10 58L78 58Q88 58 90 46L90 38Q84 42 74 42L30 42Q20 42 16 30Q6 30 6 40Q6 52 10 58Z"/>
-    <path className="nv-patin" d="M4 58Q-2 64 8 66L80 66Q92 66 94 56M22 66L24 58M66 66L64 58"/>
    </svg>
-  </div></div>
+   <img className="nv-trineo-img" src="/navidad-trineo.webp" alt="" width={641} height={249} decoding="async" fetchPriority="high"/>
+  </div></div></div>
   <div className="nv-escena">
    <svg className="nv-suelo" viewBox="0 0 400 70" preserveAspectRatio="none">
     <defs><linearGradient id="nv-suelo-g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#eef7ff" stopOpacity=".95"/><stop offset=".55" stopColor="#9cc4ea" stopOpacity=".55"/><stop offset="1" stopColor="#3d6fa8" stopOpacity=".15"/></linearGradient></defs>
