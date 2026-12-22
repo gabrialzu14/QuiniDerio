@@ -70,11 +70,19 @@ html body.qdModern .qdWrStory button:focus{outline:none!important}
 .qdWrCards{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:8px}
 .qdWrCard{position:relative;min-height:96px;padding:0;border:0;background:none;color:inherit;perspective:700px;text-align:left;animation:qdWrPop .5s calc(.3s + var(--i)*.12s) cubic-bezier(.34,1.4,.64,1) both}
 .qdWrCard:last-child{grid-column:1/-1}
-.qdWrCardIn{position:absolute;inset:0;transform-style:preserve-3d;transition:transform .6s cubic-bezier(.23,1,.32,1)}
-.qdWrCard.isOpen .qdWrCardIn{transform:rotateY(180deg)}
-.qdWrCardFront,.qdWrCardBack{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:space-between;gap:4px;padding:11px 12px;border-radius:16px;backface-visibility:hidden;-webkit-backface-visibility:hidden;box-shadow:inset 0 0 0 1px #ffffff26}
+.qdWrCardIn{position:absolute;inset:0;border-radius:16px}
+.qdWrCard.isOpen .qdWrCardIn{animation:qdWrPress .42s cubic-bezier(.23,1,.32,1)}
+.qdWrCardFront,.qdWrCardBack{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:space-between;gap:4px;padding:11px 12px;border-radius:16px;box-shadow:inset 0 0 0 1px #ffffff26;transition:opacity .28s ease .16s,transform .36s cubic-bezier(.23,1,.32,1) .16s,filter .28s ease .16s}
 .qdWrCardFront{background:linear-gradient(150deg,#1c2f55,#121c35)}
-.qdWrCardBack{transform:rotateY(180deg);background:linear-gradient(150deg,#22233f,#151628)}
+.qdWrCardBack{background:linear-gradient(150deg,#22233f,#151628);opacity:0;transform:scale(.92);filter:blur(4px);pointer-events:none}
+.qdWrCard.isOpen .qdWrCardFront{opacity:0;transform:scale(1.04);filter:blur(3px)}
+.qdWrCard.isOpen .qdWrCardBack{opacity:1;transform:none;filter:none}
+/* dedo invisible: un círculo de luz se hunde en la tarjeta y se expande al pulsar */
+.qdWrTap{position:absolute;z-index:2;left:50%;top:50%;width:34px;height:34px;margin:-17px 0 0 -17px;border-radius:50%;background:#ffffffd9;box-shadow:0 0 0 6px #ffffff40;opacity:0;pointer-events:none}
+.qdWrCard.isOpen .qdWrTap{animation:qdWrTapDot .7s cubic-bezier(.23,1,.32,1) both}
+@keyframes qdWrPress{0%{transform:scale(1)}35%{transform:scale(.93)}100%{transform:scale(1)}}
+@keyframes qdWrTapDot{0%{opacity:0;transform:scale(1.5)}25%{opacity:.95;transform:scale(.8)}100%{opacity:0;transform:scale(4)}}
+@media(prefers-reduced-motion:reduce){.qdWrCard.isOpen .qdWrCardIn,.qdWrCard.isOpen .qdWrTap{animation:none}}
 .qdWrCard.ishit .qdWrCardBack{background:linear-gradient(150deg,#0f4a36,#0b2a22);box-shadow:inset 0 0 0 1px #3ee08f99,0 0 26px -10px #3ee08f}
 .qdWrCard.ispending .qdWrCardBack{box-shadow:inset 0 0 0 1px #f4c95d66}
 .qdWrCard small{color:var(--wr-dim);font-size:10px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;line-height:1.25}
@@ -119,16 +127,16 @@ html body.qdModern .qdWrStory button:focus{outline:none!important}
 @keyframes qdWrFloat{to{transform:translate(12%,-8%) scale(1.15)}}
 @media(prefers-reduced-motion:reduce){.qdWrStory *,.qdWrStory{animation-duration:.01ms!important;animation-delay:0s!important;transition-duration:.01ms!important}}
 .qdWrStory.isSlide6::after{content:"";position:absolute;left:0;right:0;top:0;z-index:2;height:calc(70px + env(safe-area-inset-top));background:linear-gradient(#050d1c,#050d1cee 62%,transparent);pointer-events:none}
-/* botón de Inicio para volver a ver el Wrapped */
-.qdWrHomeButton{position:relative;display:flex;align-items:center;gap:12px;width:100%;min-height:64px;margin:0 0 14px;padding:10px 14px 10px 12px;border:0;border-radius:18px;color:#fff;text-align:left;overflow:hidden;isolation:isolate;
- background:linear-gradient(110deg,#1f5fd0,#6b3fd6 55%,#c9283f);box-shadow:0 14px 30px -16px #6b3fd6cc,inset 0 0 0 1px #ffffff2e;animation:qdWrHomeIn .6s cubic-bezier(.23,1,.32,1) both;transition:transform .16s cubic-bezier(.23,1,.32,1)}
-.qdWrHomeButton::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(105deg,transparent 30%,#ffffff2e 48%,transparent 66%);transform:translateX(-100%);animation:qdWrShine 4.5s 1s ease-in-out infinite}
+/* botón de Inicio para volver a ver el Wrapped: letrero de neón */
+.qdWrHomeButton{position:relative;display:flex;align-items:center;gap:12px;width:100%;min-height:66px;margin:4px 0 16px;padding:11px 16px 11px 14px;border:0;border-radius:18px;color:#fff;text-align:left;
+ background:#070b1c;box-shadow:0 0 0 2px #ff2448,0 0 14px #ff244899,0 0 26px #2470ff66,inset 0 0 18px #2470ff55;animation:qdWrHomeIn .6s cubic-bezier(.23,1,.32,1) both,qdWrNeonHum 5s 1.2s ease-in-out infinite;transition:transform .16s cubic-bezier(.23,1,.32,1)}
 .qdWrHomeButton:active{transform:scale(.98)}
-.qdWrHomeIcon{display:grid;place-items:center;flex:none;width:42px;height:42px;border-radius:13px;background:#ffffff26;font-size:22px;animation:qdWrWiggle 3.2s 1.2s ease-in-out infinite}
+.qdWrHomeIcon{display:grid;place-items:center;flex:none;width:40px;height:40px;font-size:30px;filter:drop-shadow(0 0 8px #3df58a)}
 .qdWrHomeText{display:flex;flex:1;flex-direction:column;gap:2px;min-width:0}
-.qdWrHomeText b{font-size:16px;font-weight:800;letter-spacing:-.01em}
-.qdWrHomeText small{overflow:hidden;color:#e6ecff;font-size:12.5px;white-space:nowrap;text-overflow:ellipsis}
+.qdWrHomeText b{font-size:16px;font-weight:800;letter-spacing:-.01em;text-shadow:0 0 6px #fff,0 0 14px #b833ff}
+.qdWrHomeText small{overflow:hidden;color:#9fb8ff;font-size:12.5px;font-weight:600;white-space:nowrap;text-overflow:ellipsis}
+.qdWrHomeButton>svg{flex:none;color:#fff;filter:drop-shadow(0 0 5px #b833ff)}
 @keyframes qdWrHomeIn{from{opacity:0;transform:translateY(-8px)}}
-@keyframes qdWrShine{0%,60%{transform:translateX(-100%)}100%{transform:translateX(100%)}}
-@keyframes qdWrWiggle{0%,80%,100%{transform:rotate(0)}85%{transform:rotate(-10deg)}90%{transform:rotate(10deg)}95%{transform:rotate(-5deg)}}
-@media(prefers-reduced-motion:reduce){.qdWrHomeButton,.qdWrHomeButton::after,.qdWrHomeIcon{animation:none}}
+/* parpadeo breve de letrero, como al encenderse */
+@keyframes qdWrNeonHum{0%,90%,100%{box-shadow:0 0 0 2px #ff2448,0 0 14px #ff244899,0 0 26px #2470ff66,inset 0 0 18px #2470ff55}92%,95%{box-shadow:0 0 0 2px #ff244866,0 0 6px #ff244844,0 0 10px #2470ff33,inset 0 0 10px #2470ff33}93.5%{box-shadow:0 0 0 2px #ff2448,0 0 16px #ff2448aa,0 0 30px #2470ff77,inset 0 0 20px #2470ff66}}
+@media(prefers-reduced-motion:reduce){.qdWrHomeButton{animation:none}}

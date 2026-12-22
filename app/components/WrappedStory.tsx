@@ -79,11 +79,11 @@ export default function WrappedStory({snapshot, players, meId, onDone}: {snapsho
     return () => cancelAnimationFrame(frame);
   }, [index, held, go]);
 
-  // Las cartas del banquillo se van girando solas; el jugador también puede tocarlas.
+  // Una a una, cada tarjeta recibe una pulsación automática y enseña el resultado.
   useEffect(() => {
     if (index !== 4) return;
-    const keys = me?.extras.slice(2).map(l => l.key) || [];
-    const timers = keys.map((k, i) => setTimeout(() => setFlipped(f => ({...f, [k]: true})), 1400 + i * 1100));
+    const keys = me?.extras.map(l => l.key) || [];
+    const timers = keys.map((k, i) => setTimeout(() => setFlipped(f => ({...f, [k]: true})), 1000 + i * 1000));
     return () => timers.forEach(clearTimeout);
   }, [index, me]);
 
@@ -178,10 +178,10 @@ export default function WrappedStory({snapshot, players, meId, onDone}: {snapsho
       <p className="qdWrEyebrow">PREDICCIONES INICIALES</p>
       <h2 className="qdWrRise d1">Comparativa y tarjetas</h2>
       <div className="qdWrCards">{me.extras.map((l, i) => {
-        const open = i < 2 || flipped[l.key];
+        const open = !!flipped[l.key];
         return <button type="button" key={l.key} className={"qdWrCard qdWrInteractive is" + l.state + (open ? " isOpen" : "")} style={{"--i": i} as React.CSSProperties}
           aria-label={`${l.label}: tu predicción ${l.guess}, ahora ${l.actual}`} onClick={() => setFlipped(f => ({...f, [l.key]: !f[l.key]}))}>
-          <span className="qdWrCardIn">
+          <span className="qdWrCardIn"><i className="qdWrTap" aria-hidden="true"/>
             <span className="qdWrCardFront"><small>{l.label}</small><b>{l.guess}</b><em>+{l.max} en juego</em></span>
             <span className="qdWrCardBack"><small>{l.label}</small><b>{l.actual}</b><em>{l.state === "hit" ? `¡+${l.max}!` : l.state === "pending" ? "Aún por decidir" : "Tú: " + l.guess}</em><Mark state={l.state}/></span>
           </span>

@@ -8,7 +8,8 @@ import {preload} from "react-dom";
 
 const sinCambios=()=>()=>{};
 /** En el servidor siempre es false: el tema se decide con la fecha del móvil y no hay desajustes al hidratar. */
-export function useNavidad(){return useSyncExternalStore(sinCambios,()=>esNavidad(),()=>false)}
+/** El servidor también decide si es Navidad: así la escena de la intro llega en el primer pintado y no aparece de golpe al arrancar. */
+export function useNavidad(){return useSyncExternalStore(sinCambios,()=>esNavidad(),()=>esNavidad())}
 const claro=()=>document.documentElement.dataset.theme==="light";
 
 /* ---------- Nevada de cristales: tres planos de profundidad, 10 s al entrar en la app ---------- */

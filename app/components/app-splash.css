@@ -1,5 +1,5 @@
 /* Neon intro splash (AppSplash) */
-.qdNeonIntro{position:fixed;inset:0;z-index:100000;display:block;width:100vw;height:100dvh;margin:0;padding:0;background:#020308;cursor:pointer;overflow:hidden;-webkit-tap-highlight-color:transparent;outline:none}
+.qdNeonIntro{position:fixed;inset:0;z-index:100000;display:block;width:100vw;height:100dvh;margin:0;padding:0;background:#020308 radial-gradient(circle calc(max(100vw,100dvh)*.8) at 50% 36%,#0b0f22,#020308);cursor:pointer;overflow:hidden;-webkit-tap-highlight-color:transparent;outline:none}
 .qdNeonIntro.is-leaving{animation:qdNeonOut .42s cubic-bezier(.23,1,.32,1) forwards;pointer-events:none}
 .qdNeonIntro.is-leaving .qdNeonWord b{opacity:1}
 @keyframes qdNeonOut{to{opacity:0;transform:scale(1.04)}}
