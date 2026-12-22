@@ -134,7 +134,7 @@ export default function WrappedStory({snapshot, players, meId, onDone}: {snapsho
     <button type="button" className="qdWrClose" aria-label="Cerrar repaso" onClick={close}><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
 
     {index === 0 && <section className="qdWrSlide qdWrIntro" key="s0">
-      <p className="qdWrEyebrow">QUINIDERIO · REPASO</p>
+      <p className="qdWrEyebrow">🎄 TU WRAPPED NAVIDEÑO 🎁</p>
       <h1><span className="qdWrLine l1">Tras las primeras</span><span className="qdWrLine l2"><b className="qdWrBig">{snapshot.rounds}</b> jornadas</span><span className="qdWrLine l3">de QuiniDerio<span className="qdWrDots"><i>.</i><i>.</i><i>.</i></span></span></h1>
       <p className="qdWrLine l4 qdWrLead">vamos a hacer un repaso.</p>
       <p className="qdWrLine l5 qdWrSub">¿Y si la temporada acabase hoy?</p>

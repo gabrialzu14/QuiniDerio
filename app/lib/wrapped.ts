@@ -13,7 +13,19 @@ export type WrappedSnapshot = {
   firstDelegate: string | null;
   delegateCards: {name: string, cards: number} | null;
   dinio: "SI" | "NO" | null;
+  /** El repaso deja de mostrarse cuando termina esta jornada de QuiniDerio… */
+  untilRound?: number;
+  /** …o, como red de seguridad, en esta fecha. */
+  expiresAt?: string;
 };
+
+const DONE = new Set(["finished", "final", "suspended", "postponed", "cancelled"]);
+/** Termina cuando la jornada `untilRound` tiene partidos y todos están acabados (o suspendidos/aplazados). */
+export function wrappedExpired(snap: WrappedSnapshot, untilRoundStatuses: string[], now = Date.now()): boolean {
+  if (snap.expiresAt && Date.parse(snap.expiresAt) <= now) return true;
+  if (!snap.untilRound) return false;
+  return untilRoundStatuses.length > 0 && untilRoundStatuses.every(s => DONE.has(String(s)));
+}
 
 export type WrappedSeason = Partial<{
   positions: Record<string, string>;

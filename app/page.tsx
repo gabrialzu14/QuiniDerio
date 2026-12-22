@@ -34,6 +34,7 @@ import IbarluWinsPopup from "./components/IbarluWinsPopup";
 import PlenoJ8Popup from "./components/PlenoJ8Popup";
 import FarewellStoryPopup from "./components/FarewellStoryPopup";
 import WrappedPopup from "./components/WrappedPopup";
+import WrappedHomeButton from "./components/WrappedHomeButton";
 import AvatarZoom from "./components/AvatarZoom";
 import {derioCrestFor} from "./lib/derio-crest";
 import {DERIO_COACH_CHANGE,currentCoachName,normalizeCoachPredictions} from "./lib/coach-change";
@@ -313,6 +314,7 @@ function HomeOverview({savedRounds,onOpenQuiniela,onTab,onRanking,picks,liveMatc
    <div className="qdSeason"><small>TEMPORADA</small><b>2026/27</b></div>
   </aside>
   <div className="qdHomeMain">
+   <WrappedHomeButton/>
    <HomeSummary round={currentRound} stage={(()=>{
     if(liveRound!==currentRound)return "open";
     const current=weeklyTeams.map(team=>quizFixtures[currentRound]?.[team]).filter(game=>game&&game.status!=="rest");
@@ -770,7 +772,7 @@ function More({name,dinio,season,onTab,onProfilePicChange,onRequireLogin}:{name:
   </div>
   <div className="accountSection accountQuick"><h3>Cuenta</h3><div className="accountList">
    <button type="button" onClick={()=>onTab("pronosticos")}><span><TargetIcon/></span><div><b>Mis pronósticos</b><small>Consulta tus pronósticos de jornada</small></div><em>›</em></button>
-   <button type="button" onClick={()=>window.dispatchEvent(new Event("quiniderio-open-wrapped"))}><span><StandingsIcon/></span><div><b>Repaso de temporada</b><small>¿Y si la temporada acabase hoy?</small></div><em>›</em></button><button type="button" onClick={()=>setPanel("rules")}><span><ScoreRulesIcon/></span><div><b>Cómo se puntúa</b><small>Reglas y sistema de puntos</small></div><em>›</em></button><button type="button" onClick={()=>setPanel("potRules")}><span><PotRulesIcon/></span><div><b>Reglas del bote</b><small>Penalizaciones y recuperación del bote</small></div><em>›</em></button><button type="button" onClick={()=>setPanel("classificationFormat")}><span><ClassificationFormatIcon/></span><div><b>Formato de clasificación</b><small>Ajuste final del bote según tu posición</small></div><em>›</em></button>
+   <button type="button" onClick={()=>setPanel("rules")}><span><ScoreRulesIcon/></span><div><b>Cómo se puntúa</b><small>Reglas y sistema de puntos</small></div><em>›</em></button><button type="button" onClick={()=>setPanel("potRules")}><span><PotRulesIcon/></span><div><b>Reglas del bote</b><small>Penalizaciones y recuperación del bote</small></div><em>›</em></button><button type="button" onClick={()=>setPanel("classificationFormat")}><span><ClassificationFormatIcon/></span><div><b>Formato de clasificación</b><small>Ajuste final del bote según tu posición</small></div><em>›</em></button>
   </div></div>
   <div className="accountSection"><h3>Apariencia</h3><div className="accountList settingList">
    <div className="settingRow"><span className="settingIcon">◐</span><div><b>Modo de visualización</b><small>Elige el aspecto de la aplicación</small></div><div className="segmented"><button className={theme==="dark"?"active":""} onClick={()=>setTheme("dark")}>Oscuro</button><button className={theme==="light"?"active":""} onClick={()=>setTheme("light")}>Claro</button></div></div>

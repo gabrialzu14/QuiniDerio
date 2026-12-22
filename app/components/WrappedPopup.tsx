@@ -3,15 +3,25 @@
 import {useEffect, useRef, useState} from "react";
 import {createPortal} from "react-dom";
 import {supabase} from "../lib/supabase";
-import type {WrappedPlayer, WrappedSnapshot} from "../lib/wrapped";
+import {wrappedExpired, type WrappedPlayer, type WrappedSnapshot} from "../lib/wrapped";
 import usePageScrollLock from "./usePageScrollLock";
 import WrappedStory from "./WrappedStory";
 
 const OTHER_DIALOG = '[aria-modal="true"],.roundPendingOverlay,.pushPromptBackdrop,.assistantPredictionOverlay';
 const SEEN_KEY = "quiniderio-wrapped-seen";
 const AFTER_OTHERS_EVENTS = ["quiniderio-david-popup-closed", "quiniderio-suspended-popup-closed", "quiniderio-coach-popup-closed", "quiniderio-first-coach-popup-closed", "quiniderio-farewell-popup-closed"];
-/** Lanzar este evento abre el repaso de nuevo (botón de Mi cuenta). */
+/** Lanzar este evento abre el repaso de nuevo (botón de Inicio). */
 export const OPEN_WRAPPED_EVENT = "quiniderio-open-wrapped";
+
+/** Estado compartido con el botón de Inicio: solo aparece cuando el jugador ya lo ha visto y sigue vigente. */
+let replayable = false;
+const listeners = new Set<(v: boolean) => void>();
+function setReplayable(v: boolean) {if (replayable === v) return; replayable = v; listeners.forEach(fn => fn(v))}
+export function useWrappedReplay(): boolean {
+  const [v, setV] = useState(replayable);
+  useEffect(() => {setV(replayable); listeners.add(setV); return () => {listeners.delete(setV)}}, []);
+  return v;
+}
 
 type Loaded = {id: string, snapshot: WrappedSnapshot, players: WrappedPlayer[]};
 
@@ -21,6 +31,12 @@ async function loadWrapped(signal?: AbortSignal): Promise<Loaded | null> {
   if (error) throw error;
   const row = rows?.[0];
   if (!row) return null;
+  const snap = row.data as WrappedSnapshot;
+  if (snap.untilRound || snap.expiresAt) {
+    const {data: live, error: e0} = snap.untilRound ? await supabase.from("quini_live_matches").select("status").eq("round", snap.untilRound) : {data: [], error: null};
+    if (e0) throw e0;
+    if (wrappedExpired(snap, (live || []).map((r: any) => r.status))) return null;
+  }
   const [{data: standings, error: e1}, {data: profiles, error: e2}] = await Promise.all([
     supabase.from("quini_standings").select("user_id,username,hits"),
     supabase.from("quini_public_profiles").select("user_id,username,season,dinio,has_profile_pic"),
@@ -47,7 +63,7 @@ export default function WrappedPopup() {
 
   useEffect(() => {
     let active = true, observed = false;
-    const sync = (id: string) => {if (!active || identity.current === id) return; identity.current = id; opened.current = false; setData(null); setUserId(id)};
+    const sync = (id: string) => {if (!active || identity.current === id) return; identity.current = id; opened.current = false; setData(null); setUserId(id); setReplayable(false)};
     const {data: {subscription}} = supabase.auth.onAuthStateChange((_e, session) => {observed = true; sync(session?.user?.id || "")});
     void supabase.auth.getSession().then(({data: {session}}) => {if (!observed) sync(session?.user?.id || "")}).catch(() => {});
     return () => {active = false; identity.current = ""; subscription.unsubscribe()};
@@ -74,13 +90,13 @@ export default function WrappedPopup() {
       try {
         const loaded = await loadWrapped(controller.signal);
         if (!active || identity.current !== userId) return;
-        if (!loaded) {done = true; return}
-        try {if (sessionStorage.getItem(SEEN_KEY) === loaded.id + ":" + userId) {done = true; return}} catch {}
+        if (!loaded) {done = true; setReplayable(false); return}
+        try {if (sessionStorage.getItem(SEEN_KEY) === loaded.id + ":" + userId) {done = true; setReplayable(true); return}} catch {}
         const {data: ack, error} = await supabase.from("quini_announcement_acknowledgements").select("announcement_id")
           .eq("user_id", userId).eq("announcement_id", loaded.id).abortSignal(controller.signal);
         if (!active || identity.current !== userId) return;
         if (error || !Array.isArray(ack)) {schedule(5000); return}
-        if (ack.length) {done = true; return}
+        if (ack.length) {done = true; setReplayable(true); return}
         if (!loaded.players.some(p => p.userId === userId)) {done = true; return}
         if (document.hidden || blocked()) {schedule(900); return}
         opened.current = true; setData(loaded);
@@ -97,6 +113,7 @@ export default function WrappedPopup() {
   const close = async () => {
     const id = identity.current, current = data;
     opened.current = false; setData(null);
+    if (id && current) setReplayable(true);
     window.dispatchEvent(new Event("quiniderio-wrapped-popup-closed"));
     if (!id || !current) return;
     try {sessionStorage.setItem(SEEN_KEY, current.id + ":" + id)} catch {}

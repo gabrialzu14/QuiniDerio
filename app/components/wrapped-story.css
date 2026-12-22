@@ -119,3 +119,16 @@ html body.qdModern .qdWrStory button:focus{outline:none!important}
 @keyframes qdWrFloat{to{transform:translate(12%,-8%) scale(1.15)}}
 @media(prefers-reduced-motion:reduce){.qdWrStory *,.qdWrStory{animation-duration:.01ms!important;animation-delay:0s!important;transition-duration:.01ms!important}}
 .qdWrStory.isSlide6::after{content:"";position:absolute;left:0;right:0;top:0;z-index:2;height:calc(70px + env(safe-area-inset-top));background:linear-gradient(#050d1c,#050d1cee 62%,transparent);pointer-events:none}
+/* botón de Inicio para volver a ver el Wrapped */
+.qdWrHomeButton{position:relative;display:flex;align-items:center;gap:12px;width:100%;min-height:64px;margin:0 0 14px;padding:10px 14px 10px 12px;border:0;border-radius:18px;color:#fff;text-align:left;overflow:hidden;isolation:isolate;
+ background:linear-gradient(110deg,#1f5fd0,#6b3fd6 55%,#c9283f);box-shadow:0 14px 30px -16px #6b3fd6cc,inset 0 0 0 1px #ffffff2e;animation:qdWrHomeIn .6s cubic-bezier(.23,1,.32,1) both;transition:transform .16s cubic-bezier(.23,1,.32,1)}
+.qdWrHomeButton::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(105deg,transparent 30%,#ffffff2e 48%,transparent 66%);transform:translateX(-100%);animation:qdWrShine 4.5s 1s ease-in-out infinite}
+.qdWrHomeButton:active{transform:scale(.98)}
+.qdWrHomeIcon{display:grid;place-items:center;flex:none;width:42px;height:42px;border-radius:13px;background:#ffffff26;font-size:22px;animation:qdWrWiggle 3.2s 1.2s ease-in-out infinite}
+.qdWrHomeText{display:flex;flex:1;flex-direction:column;gap:2px;min-width:0}
+.qdWrHomeText b{font-size:16px;font-weight:800;letter-spacing:-.01em}
+.qdWrHomeText small{overflow:hidden;color:#e6ecff;font-size:12.5px;white-space:nowrap;text-overflow:ellipsis}
+@keyframes qdWrHomeIn{from{opacity:0;transform:translateY(-8px)}}
+@keyframes qdWrShine{0%,60%{transform:translateX(-100%)}100%{transform:translateX(100%)}}
+@keyframes qdWrWiggle{0%,80%,100%{transform:rotate(0)}85%{transform:rotate(-10deg)}90%{transform:rotate(10deg)}95%{transform:rotate(-5deg)}}
+@media(prefers-reduced-motion:reduce){.qdWrHomeButton,.qdWrHomeButton::after,.qdWrHomeIcon{animation:none}}
