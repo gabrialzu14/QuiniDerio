@@ -45,22 +45,6 @@ const REGALOS=`<rect x="2" y="12" width="22" height="18" rx="2" fill="#d8263b"/>
 <path d="M31.5 16C29 12.5 25.8 13.6 27 15.4C27.8 16.4 29.8 16.4 31.5 16C34 12.5 37.2 13.6 36 15.4C35.2 16.4 33.2 16.4 31.5 16Z" fill="#fff"/>
 <path d="M1.5 9.4Q5 7.4 9 9.2Q4 10.6 1.5 9.4ZM23.5 16.4Q26 15 28.5 16.4Q26 17.4 23.5 16.4Z" fill="#f7fbff"/>`;
 
-const baston=(t:string)=>`<g transform="${t}"><path d="M6 38V12C6 3 18 3 18 12V15" fill="none" stroke="#c3d7e8" stroke-width="6" stroke-linecap="round"/><path d="M6 38V12C6 3 18 3 18 12V15" fill="none" stroke="#fff" stroke-width="4.8" stroke-linecap="round"/><path d="M6 36V12C6 3 18 3 18 12V15" fill="none" stroke="#e02537" stroke-width="4.8" stroke-dasharray="3.6 4"/></g>`;
-const BASTONES=baston("rotate(-10 6 38)")+baston("translate(36 0) scale(-1 1) rotate(-10 6 38)")
- +`<path d="M18 27C12 21 7 24 9 27C7 30.5 12 32.5 18 27C24 21 29 24 27 27C29 30.5 24 32.5 18 27Z" fill="#2f8a58"/><circle cx="16.4" cy="27" r="1.9" fill="#e0263d"/><circle cx="19.6" cy="27.6" r="1.9" fill="#e0263d"/><circle cx="18" cy="25.2" r="1.7" fill="#e0263d"/>`;
-
-const GALLETA=`<path d="M10 14Q4.5 14.6 2.4 18.4Q1.2 21.6 4.4 21.8L9.2 20.4L8.4 30Q6.4 34 9.2 35Q12.4 35.8 13.4 32L15 27.4L16.6 32Q17.6 35.8 20.8 35Q23.6 34 21.6 30L20.8 20.4L25.6 21.8Q28.8 21.6 27.6 18.4Q25.5 14.6 20 14Z" fill="#b86b34"/>
-<circle cx="15" cy="8" r="6.6" fill="#b86b34"/><g fill="#3a2214"><circle cx="12.7" cy="7" r="1"/><circle cx="17.3" cy="7" r="1"/></g><path d="M12.2 10Q15 12.6 17.8 10" stroke="#fff" stroke-width="1" fill="none" stroke-linecap="round"/>
-<path d="M3.6 17.4Q4.5 19.6 5.6 17.6Q6.6 19.6 7.4 17.8M22.6 17.8Q23.4 19.6 24.4 17.6Q25.4 19.6 26.4 17.4M8.4 31Q9.5 33 10.6 31.2Q11.6 33 12.4 31.4M17.6 31.4Q18.4 33 19.4 31.2Q20.5 33 21.6 31" stroke="#fff" stroke-width=".9" fill="none" stroke-linecap="round"/>
-<circle cx="15" cy="17.5" r="1.4" fill="#e0263d"/><circle cx="15" cy="21.6" r="1.4" fill="#2ea063"/><circle cx="15" cy="25.6" r="1.4" fill="#f3b928"/><path d="M12 14.2L15 15.6L18 14.2" stroke="#e0263d" stroke-width="1.5" fill="none"/>`;
-
-const PINGUINO=`<ellipse cx="10.5" cy="34.8" rx="3.4" ry="1.5" fill="#ff9a2b"/><ellipse cx="17.5" cy="34.8" rx="3.4" ry="1.5" fill="#ff9a2b"/>
-<path d="M5 24Q2 26 2.6 29Q5 28 6 26ZM23 24Q26 26 25.4 29Q23 28 22 26Z" fill="#1f2c3d"/><ellipse cx="14" cy="22" rx="10" ry="13" fill="#1f2c3d"/><ellipse cx="14" cy="24.5" rx="6.6" ry="10" fill="#f7fbff"/>
-<g fill="#fff"><circle cx="11.4" cy="15" r="2"/><circle cx="16.6" cy="15" r="2"/></g><g fill="#1d2a38"><circle cx="11.8" cy="15.2" r="1"/><circle cx="16.2" cy="15.2" r="1"/></g><path d="M12.4 18L15.6 18L14 20.6Z" fill="#ff9a2b"/>
-<circle cx="9.6" cy="19" r="1.2" fill="#ff9db0" opacity=".7"/><circle cx="18.4" cy="19" r="1.2" fill="#ff9db0" opacity=".7"/>
-<path d="M5.4 22Q14 25.6 22.6 22L22.2 24.6Q14 28 5.8 24.6Z" fill="#d8263b"/><path d="M18 24.4L20 30.6L17.6 31L16.4 25Z" fill="#b51b2e"/>
-<path d="M5.2 12.4Q5 3.4 14 3.4Q23 3.4 22.8 12.4Z" fill="#2ea063"/><rect x="4.4" y="10.6" width="19.2" height="3.4" rx="1.7" fill="#f4f8fc"/><circle cx="14" cy="2.6" r="2.6" fill="#f4f8fc"/>`;
-
 export const ADORNOS:Adorno[]=[
  {id:"bolas",svg:BOLAS,w:38,h:32,modo:"cuelga"},
  {id:"arbol",svg:ARBOL,w:36,h:48,modo:"pie"},
@@ -68,9 +52,6 @@ export const ADORNOS:Adorno[]=[
  {id:"muneco",svg:MUNECO_GORRO,w:34,h:46,modo:"pie"},
  {id:"regalos",svg:REGALOS,w:40,h:30,modo:"pie"},
  {id:"calcetin",svg:CALCETIN,w:26,h:36,modo:"cuelga"},
- {id:"pinguino",svg:PINGUINO,w:28,h:36,modo:"pie"},
- {id:"bastones",svg:BASTONES,w:36,h:40,modo:"pie"},
  {id:"estrella",svg:ESTRELLA,w:22,h:33,modo:"cuelga"},
  {id:"muneco-copa",svg:MUNECO_COPA,w:34,h:48,modo:"pie"},
- {id:"galleta",svg:GALLETA,w:30,h:36,modo:"pie"},
 ];
