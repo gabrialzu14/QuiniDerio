@@ -1,9 +1,10 @@
 "use client";
 import {useEffect,useLayoutEffect,useMemo,useRef,useState,useSyncExternalStore,type CSSProperties,type RefObject} from "react";
 import {esNavidad} from "../lib/navidad";
-import {azar,FORMAS_NIEVE,trazarCopete,trazarNieve} from "../lib/nieve-trazo";
-import {ADORNOS} from "./navidad-adornos";
+import {azar,trazarCopete,trazarNieve} from "../lib/nieve-trazo";
+import {trazarBase,trazarNieve as trazarNieveP3,type TipoNieve} from "../lib/nieve-p3";
 import "./navidad.css";
+import {preload} from "react-dom";
 
 const sinCambios=()=>()=>{};
 /** En el servidor siempre es false: el tema se decide con la fecha del móvil y no hay desajustes al hidratar. */
@@ -137,133 +138,136 @@ export function CopeteBoton({partido,boton}:{partido:number;boton:number}){
 }
 
 /* ---------- Nieve encima de los recuadros (10 formas) y adornos repartidos ---------- */
-type Zona={l:number;t:number;r:number;b:number};
-const MAX_ADORNOS=ADORNOS.length;
-const choca=(z:Zona,lista:Zona[])=>lista.some(q=>z.l<q.r&&z.r>q.l&&z.t<q.b&&z.b>q.t);
-/** ¿Es un recuadro de contenido? Redondeado, con fondo o borde y de buen tamaño. */
-function esRecuadro(el:HTMLElement,anchoMax:number){
- if(el.matches("a,input,label,select,textarea,img,nav,ul"))return false;
- const w=el.offsetWidth,h=el.offsetHeight;if(w<(el.matches("button")?96:120)||h<(el.matches("li,[class*='Row']")?44:54)||w>anchoMax+4)return false;
+/* ---------- Nieve de los recuadros: la misma que en Porra 3 RFEF ----------
+   Se coloca por la posición del recuadro dentro de la pestaña (offsetTop/offsetLeft), no por cómo se ve en pantalla,
+   así no se descoloca con animaciones ni scroll, y se dibuja antes de que el navegador pinte: no parpadea. */
+const REPARTO:(TipoNieve|null)[]=["izquierda","claros","manto","derecha",null,"islas","centro"];
+const MUNECO=(txapela:boolean)=>`<ellipse cx="22" cy="55" rx="21" ry="5" fill="#a8c8e4"/><ellipse cx="22" cy="54" rx="20" ry="4" fill="#f7fbff"/>
+<path d="M12 33L3 26M5.5 28L3.5 31M32 33L41 25M38.5 27L41 30" stroke="#7a4d2c" stroke-width="1.7" stroke-linecap="round"/>
+<circle cx="22" cy="42" r="13" fill="#a8c8e4"/><circle cx="21.3" cy="41.3" r="12.3" fill="#f7fbff"/><circle cx="22" cy="22" r="9.5" fill="#a8c8e4"/><circle cx="21.5" cy="21.5" r="8.9" fill="#f7fbff"/>
+<g fill="#1d2a38"><circle cx="18.5" cy="20" r="1.3"/><circle cx="25" cy="20" r="1.3"/><circle cx="21.5" cy="39.5" r="1.3"/><circle cx="21.5" cy="45" r="1.3"/></g><path d="M21.5 22L29.5 24L21.5 24.8Z" fill="#ff8a2b"/><path d="M17.8 25.8Q20.5 28.2 23.5 27" fill="none" stroke="#1d2a38" stroke-width="1.1" stroke-linecap="round"/>
+${txapela?`<path d="M14 30Q22 34 30 30L29 34Q22 37 15 34Z" fill="#3b78c9"/><path d="M25 33L31 42L27 43L22.5 34.5Z" fill="#2c60a8"/><path d="M9.5 14.5C9 9 16 7.5 22 7.5C29 7.5 35.5 9.5 34 14C31 17 13 17.5 9.5 14.5Z" fill="#33445a" stroke="#8fa9c4" stroke-width=".8"/><path d="M22 8V5.5" stroke="#8fa9c4" stroke-width="1.8" stroke-linecap="round"/>`
+:`<path d="M14 30Q22 34 30 30L29 34Q22 37 15 34Z" fill="#d81f2f"/><path d="M18 33L13.5 42L17.5 43L21.5 34.5Z" fill="#a81322"/><path d="M15 13L15.7 3.5H27.3L28 13Z" fill="#33445a" stroke="#8fa9c4" stroke-width=".8"/><rect x="15.2" y="9.5" width="12.7" height="2.6" fill="#d81f2f"/><rect x="11" y="12.3" width="21" height="2.7" rx="1.3" fill="#1b222c"/>`}`;
+const REGALOS_P=`<rect x="17" y="6" width="25" height="27" rx="2.5" fill="#c81e30"/><rect x="33" y="6" width="9" height="27" rx="2.5" fill="#a31425"/><rect x="26.5" y="6" width="5" height="27" fill="#ffd34d"/><rect x="15.5" y="4" width="28" height="7" rx="2" fill="#e23546"/><rect x="26.5" y="4" width="5" height="7" fill="#ffe28a"/><path d="M29 4C24-3 18-1 20 2.5C21.5 4.5 26 4.5 29 4C34-3 40-1 38 2.5C36.5 4.5 32 4.5 29 4Z" fill="#ffd34d"/>
+<rect x="2" y="18" width="20" height="16" rx="2" fill="#2f8a58"/><rect x="15" y="18" width="7" height="16" rx="2" fill="#1f6b43"/><rect x="10" y="18" width="4" height="16" fill="#fff"/><rect x="1" y="16" width="22" height="5.5" rx="1.7" fill="#3ba56b"/><rect x="10" y="16" width="4" height="5.5" fill="#fff"/><path d="M12 16C8 10.5 3.5 12 5 14.5C6 16.2 9.5 16.3 12 16C16 10.5 20.5 12 19 14.5C18 16.2 14.5 16.3 12 16Z" fill="#fff"/>
+<path d="M15.5 5.2C18 2.8 21 4.6 24 3.2" fill="none" stroke="#f9fcff" stroke-width="2.6" stroke-linecap="round"/>`;
+const ARBOL_P=`<path d="M16 42H22V51H16Z" fill="#6b4529"/><path d="M19 24L37 45Q28 48 19 45Q10 48 1 45Z" fill="#176040"/><path d="M19 14L33 33Q26 36 19 33.5Q12 36 5 33Z" fill="#1f7a4d"/><path d="M19 5L29 21Q24 24 19 21.5Q14 24 9 21Z" fill="#2f8a58"/>
+<path d="M19 6.5L23.5 13.5Q21 13 19 15Q16.5 13 14.5 13.5ZM9.5 27.5L5 33Q8 34 10.5 33Q11 30 9.5 27.5ZM28.5 27.5L33 33Q30 34.5 27.5 33Q27 30 28.5 27.5ZM7 38.5L1 45Q5 46.7 8.5 45.5Q9.5 41.5 7 38.5ZM31 38.5L37 45Q33 46.7 29.5 45.5Q28.5 41.5 31 38.5Z" fill="#f9fcff"/>
+<path d="M19 0L20.5 3.4L24 3.8L21.4 6.2L22.1 9.8L19 8L15.9 9.8L16.6 6.2L14 3.8L17.5 3.4Z" fill="#ffd34d"/><g><circle cx="15" cy="19" r="1.7" fill="#ff4d5e"/><circle cx="23" cy="29" r="1.9" fill="#ffc93c"/><circle cx="14" cy="30" r="1.8" fill="#46b8ff"/><circle cx="19" cy="40" r="2" fill="#ff4d5e"/><circle cx="26" cy="41" r="1.8" fill="#46b8ff"/><circle cx="12" cy="41" r="1.8" fill="#ffc93c"/></g>`;
+// Sin bastones: se quitaron a petición.
+const ADORNOS_P:{svg:string;w:number;h:number;vivo?:boolean}[]=[
+ {svg:MUNECO(false),w:44,h:60,vivo:true},{svg:REGALOS_P,w:44,h:36},{svg:MUNECO(true),w:44,h:60,vivo:true},{svg:ARBOL_P,w:38,h:52},
+];
+const MAX_ADORNOS=5,ALTO_BASE=10,MARGEN=16;
+/** Recuadro de contenido: redondeado, con fondo o borde, de buen tamaño y que no sea un botón. */
+function esRecuadro(el:HTMLElement){
+ if(el.matches("a,button,input,label,select,textarea,img,nav,ul,li"))return false;
+ if(el.offsetWidth<150||el.offsetHeight<56)return false;
  const st=getComputedStyle(el);
  if((parseFloat(st.borderTopLeftRadius)||0)<12||st.position==="fixed"||st.visibility==="hidden")return false;
  return st.backgroundImage!=="none"||!/^(transparent|rgba\(0, 0, 0, 0\))$/.test(st.backgroundColor)||parseFloat(st.borderTopWidth)>0;
 }
-/** Todo lo que un adorno no puede tapar: textos, iconos, imágenes y botones. */
-function obstaculos(raiz:HTMLElement,capa:HTMLElement,o:DOMRect,cajas:HTMLElement[]){
- const rs:Zona[]=[],add=(q:DOMRect)=>{if(q.width>0&&q.height>0)rs.push({l:q.left-o.left,t:q.top-o.top,r:q.right-o.left,b:q.bottom-o.top})};
- for(const n of raiz.querySelectorAll<HTMLElement>("img,svg,canvas,video,button,input,select,textarea,a,[role=img]")){
-  if(capa.contains(n)||cajas.includes(n))continue;
-  // Fondos grandes (fotos de cabecera, decorados) no cuentan: los adornos pueden ir encima.
-  const q=n.getBoundingClientRect();if(n.matches("img,svg,canvas,video,[role=img]")&&(q.width>150||q.height>120))continue;
-  if(getComputedStyle(n).visibility==="hidden")continue;add(q)}
- const w=document.createTreeWalker(raiz,NodeFilter.SHOW_TEXT,{acceptNode:n=>capa.contains(n)||!n.textContent?.trim()?NodeFilter.FILTER_REJECT:NodeFilter.FILTER_ACCEPT});
- const rango=document.createRange();
- while(w.nextNode()){rango.selectNodeContents(w.currentNode);for(const q of rango.getClientRects())add(q)}
- return rs;
+/** ¿Está libre esa zona del recuadro? Nunca se tapa texto, iconos ni botones. */
+function zonaLibre(el:HTMLElement,zonas:{l:number;r:number;t:number;b:number}[]){
+ const choca=(q:DOMRect)=>q.width>0&&q.height>0&&zonas.some(z=>q.left<z.r&&q.right>z.l&&q.top<z.b&&q.bottom>z.t);
+ for(const n of el.querySelectorAll("svg,img,button,input,textarea,a"))if(choca(n.getBoundingClientRect()))return false;
+ const w=document.createTreeWalker(el,NodeFilter.SHOW_TEXT),rango=document.createRange();
+ while(w.nextNode()){if(!w.currentNode.textContent?.trim())continue;rango.selectNodeContents(w.currentNode);for(const q of rango.getClientRects())if(choca(q))return false}
+ return true;
 }
-const MODOS=["cuelga","arriba","base"] as const;
-
-/** Capa dentro de la pestaña: sigue a cada recuadro, así la nieve se mueve con él y no cambia ni su tamaño ni su recorte. */
-/** Pestañas en las que la nieve ya se posó: al volver o al refrescar no se repite el fundido (parpadeaba). */
-const POSADA=new Set<string>();
+function elegirAdorno(el:HTMLElement,desde:number){
+ const c=el.getBoundingClientRect();
+ for(const lado of ["der","izq"] as const)for(let k=0;k<ADORNOS_P.length;k++){
+  const n=(desde+k)%ADORNOS_P.length,a=ADORNOS_P[n],x=lado==="der"?c.right-a.w-MARGEN:c.left+MARGEN;
+  if(c.height<a.h+16)continue;
+  if(zonaLibre(el,[{l:x-4,r:x+a.w+4,t:c.bottom-a.h-6,b:c.bottom},{l:c.left,r:c.right,t:c.bottom-ALTO_BASE,b:c.bottom}]))return{n,lado};
+ }
+ return null;
+}
+type Posado={g:HTMLDivElement;n:number;clave:string;claveBase:string;base:HTMLDivElement|null;adorno:number};
+/** Si el recuadro entra animado, su nieve hace exactamente la misma entrada. */
+function acompanar(el:HTMLElement,g:HTMLElement,pagina:HTMLElement){
+ for(let n:HTMLElement|null=el;n&&n!==pagina;n=n.parentElement)for(const a of n.getAnimations()){
+  if(!(a.effect instanceof KeyframeEffect)||a.effect.getTiming().iterations===Infinity)continue;
+  const c=a.effect.getKeyframes();
+  if(!c.some(k=>"opacity" in k||"transform" in k))continue;
+  const e=el.getBoundingClientRect(),q=n.getBoundingClientRect();
+  g.style.transformOrigin=`${q.left-e.left+q.width/2}px ${q.top-e.top+q.height/2}px`;
+  const copia=g.animate(c,{...a.effect.getTiming(),fill:"both"});copia.currentTime=a.currentTime;
+  return;
+ }
+}
+/** Va dentro de la pestaña: la capa se mueve con ella y no altera el tamaño ni el recorte de los recuadros. */
 export function NieveRecuadros({tab}:{tab:string}){
  const activa=useNavidad();
  const ref=useRef<HTMLDivElement|null>(null);
+ // Todo ocurre antes de que el navegador pinte: al cambiar de pestaña o refrescar, la nieve ya está puesta.
  useLayoutEffect(()=>{
-  const capa=ref.current,raiz=capa?.parentElement;
-  if(!activa||!capa||!raiz)return;
-  const base=[...tab].reduce((a,c)=>(a*31+c.charCodeAt(0))>>>0,11);
-  const puestos=new Map<HTMLElement,{g:HTMLDivElement;clave:string;x:string}>();
-  const fundido=!POSADA.has(tab);POSADA.add(tab);
-  let raf=0,hasta=0,espera=0,vivo=true,ro2:ResizeObserver|null=null;
-  const seguir=()=>{
-   const o=capa.getBoundingClientRect();
-   for(const[el,p]of puestos){const b=el.getBoundingClientRect(),t=`translate(${(b.left-o.left).toFixed(1)}px,${(b.top-o.top).toFixed(1)}px)`;if(t!==p.x){p.x=t;p.g.style.transform=t}}
-   raf=performance.now()<hasta?requestAnimationFrame(seguir):0;
-  };
-  const animar=(ms:number)=>{hasta=Math.max(hasta,performance.now()+ms);if(!raf)raf=requestAnimationFrame(seguir)};
-  const construir=()=>{
-   espera=0;if(!vivo)return;
-   const anchoMax=raiz.clientWidth,cajas:HTMLElement[]=[];
-   const tw=document.createTreeWalker(raiz,NodeFilter.SHOW_ELEMENT,{acceptNode:n=>{
+  const capa=ref.current,pagina=capa?.parentElement;
+  if(!activa||!capa||!pagina)return;
+  const base=[...tab].reduce((a,c)=>(a*31+c.charCodeAt(0))>>>0,7);
+  const puestos=new Map<HTMLElement,Posado>();
+  let siguiente=base%REPARTO.length;
+  const colocar=()=>{
+   const vistos=new Set<HTMLElement>();let puestosBase=0,turno=base%ADORNOS_P.length,i=0,previo=false;
+   const cajas:HTMLElement[]=[];
+   const tw=document.createTreeWalker(pagina,NodeFilter.SHOW_ELEMENT,{acceptNode:n=>{
     const el=n as HTMLElement;
-    if(el===capa||el.matches('[role="dialog"],[aria-modal="true"]'))return NodeFilter.FILTER_REJECT;
-    if(esRecuadro(el,anchoMax)){cajas.push(el);return NodeFilter.FILTER_REJECT}
+    if(el===capa||el.matches('[role="dialog"],[aria-modal="true"],[data-revealed="no"]'))return NodeFilter.FILTER_REJECT;
+    if(esRecuadro(el)){cajas.push(el);return NodeFilter.FILTER_REJECT} // nunca un recuadro dentro de otro
     return NodeFilter.FILTER_SKIP;
    }});
    while(tw.nextNode()){/* recorre */}
-   const o=capa.getBoundingClientRect();let obs:Zona[]|null=null;const ocupado:Zona[]=[];
-   let adornos=0,turnoAdorno=base%ADORNOS.length,turnoModo=base%3,previo=false;
-   const vistos=new Set<HTMLElement>(),usados=new Set<string>();
-   cajas.forEach((el,i)=>{
-    vistos.add(el);
-    const w=el.offsetWidth,h=el.offsetHeight,radio=parseFloat(getComputedStyle(el).borderTopLeftRadius)||16,clave=`${w}|${h}|${radio}`;
-    const viejo=puestos.get(el);
-    if(viejo&&viejo.clave===clave){const z=viejo.g.dataset.zona;if(z){ocupado.push(JSON.parse(z));adornos++;previo=true;if(viejo.g.dataset.adorno)usados.add(viejo.g.dataset.adorno)}else previo=false;return}
-    const b=el.getBoundingClientRect(),bx=b.left-o.left,by=b.top-o.top;
-    const s=base*7919+i*104729,r=azar(s),forma=(base+i)%FORMAS_NIEVE;
-    const alto=8+r()*5,caida=forma===9?6+r()*3:2.5+r()*3.5;
-    const n=trazarNieve({ancho:w,radio,semilla:s,forma,alto,caida});
-    const tapa=`<svg class="nv-tapa" style="left:-6px;top:-30px" width="${w+12}" height="${36+caida}" viewBox="-6 -30 ${w+12} ${36+caida}"><path class="nv-n-sombra" d="${n.sombra}"/><path class="nv-n-nieve" d="${n.nieve}"/><path class="nv-n-grano" d="${n.nieve}"/><path class="nv-n-brillo" d="${n.brillo}"/>${destellosSvg(n.destellos)}</svg>`;
-    // Un adorno por recuadro como mucho, nunca encima de textos ni botones, y no en todos.
-    let adorno="",zona:Zona|null=null,antes="",elegido="";
-    if(adornos<MAX_ADORNOS&&!el.matches("li,[class*='Row']")){
-     obs??=obstaculos(raiz,capa,o,cajas);
-     const margen=Math.max(14,radio*.8),lados=r()<.5?(["der","izq"] as const):(["izq","der"] as const);
-     busca:for(const esc of [1.2,.85])for(let k=0;k<3;k++){const modo=MODOS[(turnoModo+k)%3];
-      for(const lado of lados)for(const dentro of [0,w*.2])for(let j=0;j<ADORNOS.length;j++){
-       const n2=(turnoAdorno+j)%ADORNOS.length,a0=ADORNOS[n2],a={...a0,w:Math.round(a0.w*esc),h:Math.round(a0.h*esc)};
-       if((modo==="cuelga")!==(a.modo==="cuelga")||usados.has(a0.id))continue;
-       const x=lado==="der"?w-margen-a.w-dentro:margen+dentro;let top:number;
-       if(modo==="cuelga"){if(h<a.h+24)continue;top=2}
-       else if(modo==="arriba"){top=n.cimaEn(x+a.w/2)+2.5-a.h;if(by+top<0)continue}
-       else{if(h<a.h+30)continue;top=h-6-a.h}
-       const z={l:bx+x-4,t:by+top-2,r:bx+x+a.w+4,b:by+(modo==="cuelga"?top+a.h+4:modo==="arriba"?2:h)};
-       if(choca(z,obs)||choca(z,ocupado))continue;
-       zona=z;
-       const dibujo=`<div class="nv-adorno nv-${modo}" style="left:${x}px;top:${top.toFixed(1)}px;width:${a.w}px;height:${a.h}px"><svg viewBox="0 0 ${a0.w} ${a0.h}" width="${a.w}" height="${a.h}">${a.svg}</svg></div>`;
-       
-       adorno=dibujo;turnoAdorno=n2+1;usados.add(a0.id);elegido=a0.id;turnoModo=(turnoModo+k+1)%3;
-       if(modo==="cuelga"){antes=dibujo;adorno=""}
-       break busca;
-      }}
+   for(const el of cajas){
+    const w=el.offsetWidth,h=el.offsetHeight;
+    let x=0,y=0,o:HTMLElement|null=el;
+    while(o&&o!==pagina){x+=o.offsetLeft;y+=o.offsetTop;o=o.offsetParent as HTMLElement|null}
+    if(!o)continue; // fijo en pantalla
+    vistos.add(el);i++;
+    let p=puestos.get(el);const nuevo=!p;
+    if(!p){const g=document.createElement("div");g.className="nr-posada";capa.append(g);p={g,n:siguiente++,clave:"",claveBase:"",base:null,adorno:-1};puestos.set(el,p)}
+    const estilo=getComputedStyle(el),radio=parseFloat(estilo.borderTopLeftRadius)||20,relleno=parseFloat(estilo.paddingTop)||16;
+    const clave=`${w}|${radio}`;
+    if(clave!==p.clave){
+     p.clave=clave;
+     const tipo=REPARTO[p.n%REPARTO.length],s=base+p.n*7919,r=azar(s);
+     const t=tipo&&trazarNieveP3({ancho:w,radio,semilla:s,tipo,alto:5+r()*4.5,caida:Math.min(6+r()*5,relleno-2)});
+     p.g.querySelector(".nr-capa")?.remove();
+     if(t)p.g.insertAdjacentHTML("afterbegin",`<svg class="nr-capa" width="${w+12}" height="70" viewBox="-6 -24 ${w+12} 70"><path class="nr-sombra" d="${t.sombra}"/><path class="nr-blanco" d="${t.blanco}"/></svg>`);
     }
-    // Si el recuadro ya tenía nieve se cambia en el sitio, sin quitarla ni volver a fundirla.
-    const g=viejo?.g??document.createElement("div");
-    if(!viejo){g.className=fundido?"nv-caja nv-nueva":"nv-caja";capa.append(g)}
-    g.innerHTML=antes+tapa+adorno;
-    delete g.dataset.zona;delete g.dataset.adorno;
-    if(zona){g.dataset.zona=JSON.stringify(zona);g.dataset.adorno=elegido;ocupado.push(zona);adornos++;previo=true}else previo=false;
-    const x=`translate(${bx.toFixed(1)}px,${by.toFixed(1)}px)`;g.style.transform=x;
-    puestos.set(el,{g,clave,x});
-   });
+    p.g.style.left=`${x}px`;p.g.style.top=`${y}px`;
+    if(nuevo)acompanar(el,p.g,pagina);
+    // Base nevada con adorno: solo donde sobra sitio, y de vez en cuando se salta uno para que no vayan seguidos.
+    const claveBase=`${w}|${h}|${el.textContent?.length}|${i}|${previo}`;
+    if(claveBase!==p.claveBase){
+     p.claveBase=claveBase;p.base?.remove();p.base=null;p.adorno=-1;
+     const e=!(previo&&i%3===2)&&h>=70&&puestosBase<MAX_ADORNOS?elegirAdorno(el,turno):null;
+     if(e){
+      const a=ADORNOS_P[e.n],s=base+p.n*104729,t=trazarBase({ancho:w,radio,semilla:s,lado:e.lado,alto:ALTO_BASE});
+      p.adorno=e.n;p.base=document.createElement("div");p.base.className="nr-base";
+      p.base.innerHTML=`<svg class="nr-monton" width="${w}" height="40" viewBox="0 -40 ${w} 40"><path class="nr-sombra" d="${t.sombra}"/><path class="nr-blanco" d="${t.blanco}"/></svg><div class="nr-adorno${a.vivo?" nr-muneco":""}" style="${e.lado==="der"?`left:${w-a.w-MARGEN}px`:`left:${MARGEN}px`}"><svg viewBox="-1 -3 ${a.w+2} ${a.h+3}" width="${a.w+2}" height="${a.h+3}">${a.svg}</svg></div>`;
+      p.g.append(p.base);
+     }
+    }
+    if(p.base){p.base.style.top=`${h}px`;puestosBase++;turno=p.adorno+1}
+    previo=!!p.base;
+   }
    for(const[el,p]of puestos)if(!vistos.has(el)){p.g.remove();puestos.delete(el)}
-   animar(1200);
   };
-  const pedir=(ms=250)=>{if(!espera)espera=window.setTimeout(construir,ms)};
-  const mo=new MutationObserver(m=>{if(m.some(x=>!capa.contains(x.target)))pedir()});
-  mo.observe(raiz,{childList:true,subtree:true,attributes:true,attributeFilter:["class","data-revealed"]});
-  const ro=new ResizeObserver(()=>{pedir(120);animar(600)});ro.observe(raiz);
-  // Los recuadros también se mueven sin cambiar de tamaño (entradas animadas, scroll interno, contenido que crece arriba):
-  // se sigue su posición y solo se toca el estilo si de verdad cambió.
-  const moverse=()=>animar(400);
-  raiz.addEventListener("animationend",moverse);raiz.addEventListener("transitionend",moverse);
-  window.addEventListener("scroll",moverse,{capture:true,passive:true});
-  const vigia=window.setInterval(()=>{if(!raf&&!document.hidden)seguir()},700);
-  // En Inicio la guirnalda cuelga de la línea que hay bajo el título de la app.
-  let guirnalda:SVGSVGElement|null=null;
+  const mo=new MutationObserver(m=>{if(m.some(x=>!capa.contains(x.target)))colocar()});
+  mo.observe(pagina,{childList:true,subtree:true,attributes:true,attributeFilter:["data-revealed"]});
+  const ro=new ResizeObserver(colocar);ro.observe(pagina);
+  let guirnalda:SVGSVGElement|null=null,ro2:ResizeObserver|null=null;
   const cabecera=tab==="inicio"?document.querySelector<HTMLElement>(".brandBar"):null;
   if(cabecera){const colgar=()=>{guirnalda?.remove();const ln=getComputedStyle(cabecera,"::after"),l=parseFloat(ln.left)||0,rr=parseFloat(ln.right)||0,ancho=cabecera.clientWidth-l-rr,y=parseFloat(ln.top)||cabecera.clientHeight;
     if(ancho<60)return;const d=document.createElement("div");d.innerHTML=`<svg class="nv-luces" style="left:${l}px;top:${y}px" width="${ancho}" height="16" viewBox="0 -2 ${ancho} 16" aria-hidden="true">${guirnaldaSvg(0,ancho)}</svg>`;guirnalda=d.firstElementChild as SVGSVGElement;cabecera.append(guirnalda)};
    colgar();ro2=new ResizeObserver(colgar);ro2.observe(cabecera)}
-  // La pestaña entra animada: la nieve se posa cuando ya está quieta.
-  pedir(450);
-  return()=>{vivo=false;window.clearInterval(vigia);raiz.removeEventListener("animationend",moverse);raiz.removeEventListener("transitionend",moverse);window.removeEventListener("scroll",moverse,{capture:true});guirnalda?.remove();ro2?.disconnect();mo.disconnect();ro.disconnect();cancelAnimationFrame(raf);window.clearTimeout(espera);capa.replaceChildren()};
+  colocar();
+  return()=>{mo.disconnect();ro.disconnect();ro2?.disconnect();guirnalda?.remove();capa.replaceChildren()};
  },[activa,tab]);
- return activa?<div ref={ref} className="nv-recuadros" aria-hidden="true"/>:null;
+ return activa?<div ref={ref} className="nr-recuadros" aria-hidden="true"/>:null;
 }
 
-/* ---------- Gorro de Papá Noel para el líder de la clasificación ---------- */
 /** Va dentro de la fila (no del nombre, que recorta): se coloca sobre la foto midiendo dónde está. */
 export function GorroNavidad(){
  const activa=useNavidad();
@@ -293,6 +297,7 @@ const BOLAS:[number,number,number][]=[[38,36,0],[50,38.5,1],[62,34,2],[32,67,3],
 /** Trineo de la imagen con vida: las patas de los renos galopan, los cuerpos trotan y el trineo se mece. */
 const TRINEO={src:"/navidad-trineo.webp",w:641,h:249,margen:8,fotos:16,ciclo:520};
 function TrineoVivo(){
+ preload(TRINEO.src,{as:"image",fetchPriority:"high"});
  const ref=useRef<HTMLCanvasElement|null>(null);
  useEffect(()=>{
   const lienzo=ref.current;if(!lienzo)return;

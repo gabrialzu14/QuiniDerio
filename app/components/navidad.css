@@ -30,15 +30,21 @@ html[data-theme="light"] .nv-cristal{opacity:.7}
 .nv-copete svg{display:block;width:100%;height:100%}
 
 /* Nieve colgando por dentro de la tarjeta */
-.nv-recuadros{position:absolute;left:0;top:0;width:0;height:0;overflow:visible;z-index:6;pointer-events:none}
-.nv-caja{position:absolute;left:0;top:0;width:0;height:0}
-.nv-caja.nv-nueva{animation:nvAparece .5s ease-out both}
-@keyframes nvAparece{from{opacity:0}to{opacity:1}}
-.nv-caja>svg,.nv-adorno{position:absolute;overflow:visible}
-.nv-tapa{filter:drop-shadow(0 1.5px 1.5px rgba(0,15,40,.28))}
-.nv-adorno svg{display:block;overflow:visible}
-.nv-arriba,.nv-base{filter:drop-shadow(0 2px 2px rgba(0,10,30,.3))}
-.nv-cuelga{transform-origin:50% 0;animation:nvBalanceo 3.6s ease-in-out infinite;filter:drop-shadow(0 2px 2px rgba(0,10,30,.3))}
+/* Nieve de los recuadros (la misma que Porra 3 RFEF): capa aparte dentro de la pestaña, colocada por offsets */
+:has(>.nr-recuadros){position:relative}
+.nr-recuadros{position:absolute;left:0;top:0;width:0;height:0;z-index:6;pointer-events:none}
+.nr-posada{position:absolute;left:0;top:0}
+.nr-capa{position:absolute;left:-6px;top:-24px;height:70px;max-width:none;pointer-events:none}
+.nr-blanco{fill:#f9fcff}.nr-sombra{fill:#a8c8e4}
+.nr-capa,.nr-adorno svg{filter:drop-shadow(0 1px 1.5px rgba(3,15,30,.35))}
+.nr-base{position:absolute;left:0;width:0;height:0}
+.nr-monton{position:absolute;left:0;bottom:1px;max-width:none}
+.nr-adorno{position:absolute;bottom:3px}
+.nr-adorno svg{display:block;max-width:none}
+.nr-muneco{transform-origin:50% 94%;animation:nrMuneco 4.6s ease-in-out infinite}
+@keyframes nrMuneco{0%,100%{transform:rotate(-2deg)}50%{transform:rotate(2deg)}}
+html[data-theme="light"] .nr-capa,html[data-theme="light"] .nr-adorno svg{filter:drop-shadow(0 0 1px rgba(60,110,160,.6)) drop-shadow(0 1px 2px rgba(40,80,120,.3))}
+@media (prefers-reduced-motion:reduce){.nr-muneco{animation:none}}
 @keyframes nvBalanceo{0%,100%{transform:rotate(-4deg)}50%{transform:rotate(4deg)}}
 
 /* Gorro del líder */
@@ -50,8 +56,8 @@ html[data-theme="light"] .nv-cristal{opacity:.7}
 .nv-copito{position:absolute;top:-10px;border-radius:50%;background:radial-gradient(circle,#fff 0,#e4f1ff 45%,rgba(200,225,255,0) 72%);animation:nvCopito linear infinite}
 @keyframes nvCopito{to{transform:translate3d(18px,105dvh,0)}}
 
-.nv-vuelo{position:absolute;left:0;top:calc(var(--qd-crest-top,16dvh) - min(30vw,128px));width:min(80vw,340px);animation:nvCruza 6.4s 1.95s cubic-bezier(.4,.1,.6,.9) both}
-.nv-vaiven{animation:nvVaiven 6.4s 1.95s ease-in-out both;transform-origin:70% 60%}
+.nv-vuelo{position:absolute;left:0;top:calc(var(--qd-crest-top,16dvh) - min(30vw,128px));width:min(80vw,340px);animation:nvCruza 6.4s .15s cubic-bezier(.4,.1,.6,.9) both}
+.nv-vaiven{animation:nvVaiven 6.4s .15s ease-in-out both;transform-origin:70% 60%}
 .nv-galope{position:relative}
 .nv-trineo-img{display:block;width:100%;height:auto;filter:drop-shadow(0 0 10px rgba(255,214,120,.35)) drop-shadow(0 6px 10px rgba(0,0,0,.45))}
 .nv-estela-svg{position:absolute;right:62%;bottom:2%;width:70%;height:auto;overflow:visible}
@@ -107,7 +113,7 @@ html[data-theme="light"] .nv-cristal{opacity:.7}
 
 @media(prefers-reduced-motion:reduce){
  .nv-vuelo{display:none}
- .nv-copito,.nv-bombilla .nv-cristal,.nv-destello,.nv-cuelga,.nv-gorro,.nv-bola,.nv-estrella,.nv-saludo,.nv-nariz{animation:none}
+ .nv-copito,.nv-bombilla .nv-cristal,.nv-destello,.nv-gorro,.nv-bola,.nv-estrella,.nv-saludo,.nv-nariz{animation:none}
  .nv-copito{display:none}
 }
 .nv-luces{position:absolute;overflow:visible;pointer-events:none;z-index:3}

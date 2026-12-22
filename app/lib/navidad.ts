@@ -12,4 +12,4 @@ export const FELICITACION={
  icon:"/navidad-arbol.png",
 };
 /** Vuelo de Papá Noel en la intro (segundos): la app no entra hasta que ha salido de la pantalla. */
-export const VUELO_INICIO=1.95,VUELO_DURACION=6.4;
+export const VUELO_INICIO=.15,VUELO_DURACION=6.4;
