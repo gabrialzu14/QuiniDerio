@@ -281,12 +281,15 @@ export function NieveRecuadros({tab}:{tab:string}){
   mo.observe(pagina,{childList:true,subtree:true,attributes:true,attributeFilter:["data-revealed"]});
   const ro=new ResizeObserver(colocar);ro.observe(pagina);
   let guirnalda:SVGSVGElement|null=null,ro2:ResizeObserver|null=null;
-  const cabecera=tab==="inicio"?document.querySelector<HTMLElement>(".brandBar"):null;
-  if(cabecera){const colgar=()=>{guirnalda?.remove();const ln=getComputedStyle(cabecera,"::after"),l=parseFloat(ln.left)||0,rr=parseFloat(ln.right)||0,ancho=cabecera.clientWidth-l-rr,y=parseFloat(ln.top)||cabecera.clientHeight;
-    if(ancho<60)return;const d=document.createElement("div");d.innerHTML=`<svg class="nv-luces" style="left:${l}px;top:${y}px" width="${ancho}" height="16" viewBox="0 -2 ${ancho} 16" aria-hidden="true">${guirnaldaSvg(0,ancho)}</svg>`;guirnalda=d.firstElementChild as SVGSVGElement;cabecera.append(guirnalda)};
+  const cabecera=document.querySelector<HTMLElement>(".brandBar");
+  // La cabecera no cambia entre pestañas: si la guirnalda ya está y mide lo mismo, se deja tal cual (no parpadea).
+  if(cabecera){const colgar=()=>{const ln=getComputedStyle(cabecera,"::after"),l=parseFloat(ln.left)||0,rr=parseFloat(ln.right)||0,ancho=cabecera.clientWidth-l-rr,y=parseFloat(ln.top)||cabecera.clientHeight;
+    const clave=`${l}|${y}|${ancho}`;guirnalda=cabecera.querySelector<SVGSVGElement>(":scope>.nv-luces");
+    if(guirnalda?.dataset.clave===clave)return;guirnalda?.remove();guirnalda=null;
+    if(ancho<60)return;const d=document.createElement("div");d.innerHTML=`<svg class="nv-luces" style="left:${l}px;top:${y}px" width="${ancho}" height="16" viewBox="0 -2 ${ancho} 16" aria-hidden="true">${guirnaldaSvg(0,ancho)}</svg>`;guirnalda=d.firstElementChild as SVGSVGElement;guirnalda.dataset.clave=clave;cabecera.append(guirnalda)};
    colgar();ro2=new ResizeObserver(colgar);ro2.observe(cabecera)}
   colocar();
-  return()=>{mo.disconnect();ro.disconnect();ro2?.disconnect();guirnalda?.remove();capa.replaceChildren()};
+  return()=>{mo.disconnect();ro.disconnect();ro2?.disconnect();capa.replaceChildren()};
  },[activa,tab]);
  return activa?<div ref={ref} className="nr-recuadros" aria-hidden="true"/>:null;
 }
