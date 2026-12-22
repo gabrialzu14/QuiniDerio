@@ -140,3 +140,79 @@ html body.qdModern .qdWrStory button:focus{outline:none!important}
 /* parpadeo breve de letrero, como al encenderse */
 @keyframes qdWrNeonHum{0%,90%,100%{box-shadow:0 0 0 2px #ff2448,0 0 14px #ff244899,0 0 26px #2470ff66,inset 0 0 18px #2470ff55}92%,95%{box-shadow:0 0 0 2px #ff244866,0 0 6px #ff244844,0 0 10px #2470ff33,inset 0 0 10px #2470ff33}93.5%{box-shadow:0 0 0 2px #ff2448,0 0 16px #ff2448aa,0 0 30px #2470ff77,inset 0 0 20px #2470ff66}}
 @media(prefers-reduced-motion:reduce){.qdWrHomeButton{animation:none}}
+
+/* ================= Tema neón de la app para todo el Wrapped ================= */
+.qdWrStory{--wr-red:#ff2448;--wr-vio:#b833ff;--wr-blue:#2470ff;--wr-hit:#3df58a;--wr-miss:#ff4d6a;--wr-wait:#ffd23f;--wr-dim:#9fb0d8;--wr-glass:#0a0e22;
+ background:radial-gradient(circle at 50% 36%,#0b0f22,#020308 80%)}
+/* aurora con los tres tonos del letrero */
+.qdWrAurora{opacity:.55}
+.qdWrAurora i:nth-child(1){background:radial-gradient(circle,#2470ffaa,transparent 65%)}
+.qdWrAurora i:nth-child(2){background:radial-gradient(circle,#b833ff99,transparent 65%)}
+.qdWrAurora i:nth-child(3){background:radial-gradient(circle,#ff244888,transparent 65%)}
+/* formas de neón que flotan y giran detrás (típico de un Wrapped) */
+.qdWrShapes{position:absolute;inset:0;z-index:1;pointer-events:none;overflow:hidden}
+.qdWrShapes i{position:absolute;border-radius:50%;border:2px solid;opacity:.28;animation:qdWrOrbit 22s linear infinite}
+.qdWrShapes i:nth-child(1){width:62vmax;height:62vmax;left:-38vmax;top:-30vmax;border-color:#ff2448;box-shadow:0 0 22px #ff2448,inset 0 0 22px #ff2448}
+.qdWrShapes i:nth-child(2){width:46vmax;height:46vmax;right:-30vmax;bottom:-16vmax;border-color:#2470ff;box-shadow:0 0 22px #2470ff,inset 0 0 22px #2470ff;animation-duration:28s;animation-direction:reverse}
+.qdWrShapes i:nth-child(3){width:14vmax;height:14vmax;right:8%;top:16%;border-radius:28%;border-color:#b833ff;box-shadow:0 0 16px #b833ff;animation:qdWrSpin 16s linear infinite}
+.qdWrShapes i:nth-child(4){width:9vmax;height:9vmax;left:6%;bottom:12%;border-radius:0;border-color:#3df58a;box-shadow:0 0 14px #3df58a;opacity:.18;animation:qdWrSpin 20s linear infinite reverse}
+.qdWrStory.isSlide1 .qdWrShapes i:nth-child(3){transform:none;width:22vmax;height:22vmax;top:8%}
+.qdWrStory.isSlide6 .qdWrShapes{opacity:.5}
+.qdWrStory.isHeld .qdWrShapes i{animation-play-state:paused}
+@keyframes qdWrOrbit{to{transform:rotate(360deg) translate(2%,1%)}}
+@keyframes qdWrSpin{0%{transform:rotate(0) scale(1)}50%{transform:rotate(180deg) scale(1.15)}100%{transform:rotate(360deg) scale(1)}}
+/* destello de luz al cambiar de pantalla */
+.qdWrBurst{position:absolute;left:50%;top:42%;z-index:1;width:40vmax;height:40vmax;margin:-20vmax 0 0 -20vmax;border-radius:50%;pointer-events:none;
+ background:radial-gradient(circle,#b833ff55,#2470ff22 45%,transparent 70%);box-shadow:0 0 0 2px #ff244866;animation:qdWrBurst .9s cubic-bezier(.23,1,.32,1) both}
+@keyframes qdWrBurst{0%{opacity:0;transform:scale(.2)}25%{opacity:1}100%{opacity:0;transform:scale(2.4)}}
+/* barras de progreso como tubos encendidos */
+.qdWrBars i{background:#ffffff26}
+.qdWrBars em{background:linear-gradient(90deg,#ff2448,#b833ff,#2470ff);box-shadow:0 0 8px #b833ff}
+/* textos */
+.qdWrEyebrow{background:linear-gradient(90deg,#ff5c79,#c77dff,#5c95ff);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 6px #b833ff88)}
+.qdWrSlide h2,.qdWrIntro h1{text-shadow:0 0 18px #b833ff55}
+.qdWrBig{background:linear-gradient(100deg,#ff2448,#b833ff 50%,#2470ff);-webkit-background-clip:text;background-clip:text;filter:drop-shadow(0 0 16px #b833ff) drop-shadow(0 0 4px #ff244888)}
+.qdWrHuge span{background:none;color:#fff;-webkit-text-fill-color:#fff;text-shadow:0 0 8px #fff,0 0 22px #b833ff,0 0 44px #2470ff,0 0 70px #ff244888}
+/* cifras que se encienden como un letrero: parpadean y se quedan */
+.qdWrNeonOn{animation:qdWrNeonOn 1.2s .2s steps(1,end) both}
+@keyframes qdWrNeonOn{0%{opacity:.08}12%{opacity:1}20%{opacity:.25}30%{opacity:1}42%{opacity:.5}50%,100%{opacity:1}}
+/* superficies: cristal oscuro con borde de tubo de neón */
+.qdWrPill,.qdWrTeam,.qdWrSubtotal,.qdWrSumRow,.qdWrRowHead,.qdWrDetail,.qdWrCardFront,.qdWrCardBack,.qdWrGhost{background:#0a0e22cc;box-shadow:inset 0 0 0 1px #5c7cff40,0 0 16px -8px #2470ff}
+.qdWrPill{box-shadow:inset 0 0 0 1.5px #b833ff,0 0 16px -4px #b833ff}
+.qdWrTeam.ishit,.qdWrCard.ishit .qdWrCardBack{background:linear-gradient(90deg,#3df58a26,#0a0e22cc);box-shadow:inset 0 0 0 1.5px #3df58a,0 0 22px -6px #3df58a}
+.qdWrTeam.ismiss{box-shadow:inset 0 0 0 1px #ff244855,0 0 14px -8px #ff2448}
+.qdWrCard.ismiss .qdWrCardBack{box-shadow:inset 0 0 0 1.5px #ff244899,0 0 18px -8px #ff2448}
+.qdWrCard.ispending .qdWrCardBack{box-shadow:inset 0 0 0 1.5px #ffd23f88,0 0 18px -8px #ffd23f}
+.qdWrMark.ishit{box-shadow:0 0 10px #3df58a}.qdWrMark.ismiss{box-shadow:0 0 8px #ff244866}
+.qdWrPlus{background:#3df58a;box-shadow:0 0 12px #3df58a}
+.qdWrSubtotal b,.qdWrCard.ishit em{text-shadow:0 0 10px #3df58a}
+.qdWrCrowd i{background:#ffffff12}
+.qdWrCrowd em{background:linear-gradient(90deg,#ff2448,#b833ff,#2470ff);box-shadow:0 0 10px #b833ff}
+.qdWrTap{background:#fff;box-shadow:0 0 0 6px #b833ff66,0 0 24px #b833ff}
+/* total con borde de neón tricolor que late */
+.qdWrSumTotal{background:#070b1c;box-shadow:0 0 0 2px #ff2448,0 0 18px #ff244899,0 0 32px #2470ff77,inset 0 0 22px #2470ff55;animation:qdWrSlideRow .55s cubic-bezier(.23,1,.32,1) both,qdWrNeonHum 3.5s 5s ease-in-out infinite}
+.qdWrSumTotal b{text-shadow:0 0 8px #fff,0 0 22px #b833ff,0 0 40px #2470ff}
+/* botones */
+.qdWrGo{background:#070b1c;color:#fff;box-shadow:0 0 0 2px #ff2448,0 0 14px #ff244899,0 0 26px #2470ff66,inset 0 0 16px #2470ff55;text-shadow:0 0 8px #b833ff}
+/* clasificación */
+.qdWrRow.isMe .qdWrRowHead{background:linear-gradient(90deg,#2470ff40,#b833ff26);box-shadow:inset 0 0 0 1.5px #b833ff,0 0 22px -4px #b833ff}
+.qdWrMove.up{text-shadow:0 0 8px #3df58a}.qdWrMove.down{text-shadow:0 0 8px #ff2448}
+.qdWrStory.isSlide6::after{background:linear-gradient(#020308,#020308ee 62%,transparent)}
+.qdWrDetailHits i{background:#3df58a1f;box-shadow:inset 0 0 0 1px #3df58a66}
+/* avatares: la inicial debajo y la foto entra con fundido */
+.qdWrAvatar{position:relative;background:#141a3a;box-shadow:0 0 0 1.5px #5c7cff66}
+.qdWrAvatar img{position:absolute;inset:0;opacity:0;transition:opacity .35s ease}
+.qdWrAvatar img.isOn{opacity:1}
+/* cambio de cifra con fundido */
+.qdWrSwap{display:inline-grid;justify-items:end}
+.qdWrRank .qdWrSwap{justify-items:center}
+.qdWrSwap em{grid-area:1/1;font-style:normal;transition:opacity .7s ease var(--d),filter .7s ease var(--d),transform .7s cubic-bezier(.23,1,.32,1) var(--d)}
+.qdWrSwap em:last-child{opacity:0;filter:blur(6px);transform:translateY(8px)}
+.qdWrSwap.isOn em:first-child{opacity:0;filter:blur(6px);transform:translateY(-8px)}
+.qdWrSwap.isOn em:last-child{opacity:1;filter:none;transform:none}
+/* confeti */
+.qdWrConfetti{position:fixed;inset:0;z-index:5;pointer-events:none;overflow:hidden}
+.qdWrConfetti i{position:absolute;top:-16px;height:14px;border-radius:2px;opacity:0;box-shadow:0 0 8px currentColor;animation:qdWrConfetti 2.4s cubic-bezier(.25,.6,.4,1) both}
+@keyframes qdWrConfetti{0%{opacity:1;transform:translateY(0) rotate(var(--r))}85%{opacity:1}100%{opacity:0;transform:translateY(105vh) rotate(calc(var(--r) + 540deg))}}
+@media(prefers-reduced-motion:reduce){.qdWrShapes,.qdWrBurst,.qdWrConfetti{display:none}.qdWrSwap em{transition:none}}
+.qdWrEmoji{font-style:normal;color:#fff;-webkit-text-fill-color:#fff}

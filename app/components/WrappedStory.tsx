@@ -1,7 +1,6 @@
 "use client";
 
 import {useCallback, useEffect, useMemo, useRef, useState} from "react";
-import AvatarImage from "./AvatarImage";
 import {rankScores, wrappedScore, type WrappedLine, type WrappedPlayer, type WrappedScore, type WrappedSnapshot} from "../lib/wrapped";
 import "./wrapped-story.css";
 
@@ -26,6 +25,26 @@ function useCountUp(target: number, run: boolean, ms = 1200, delay = 0) {
     return () => cancelAnimationFrame(frame);
   }, [target, run, ms, delay]);
   return value;
+}
+
+/** Foto del jugador: se ve la inicial hasta que llega la imagen, que entra con un fundido. */
+function Avatar({p}: {p: WrappedPlayer}) {
+  const src = avatar(p), [ok, setOk] = useState(false), [failed, setFailed] = useState(false), img = useRef<HTMLImageElement>(null);
+  useEffect(() => {if (img.current?.complete && img.current.naturalWidth) setOk(true)}, []);
+  return <span className="qdWrAvatar"><span aria-hidden="true">{(p.name || "?").trim()[0]?.toUpperCase() || "?"}</span>
+    {src && !failed && <img ref={img} src={src} alt="" decoding="async" className={ok ? "isOn" : ""} onLoad={() => setOk(true)} onError={() => setFailed(true)}/>}</span>;
+}
+
+/** Cambio de cifra con fundido: la anterior se va difuminada hacia arriba y la nueva entra desde abajo. */
+function Swap({from, to, on, delay = 0}: {from: React.ReactNode, to: React.ReactNode, on: boolean, delay?: number}) {
+  return <span className={"qdWrSwap" + (on ? " isOn" : "")} style={{"--d": delay + "ms"} as React.CSSProperties}><em>{from}</em><em aria-hidden={!on}>{to}</em></span>;
+}
+
+/** Lluvia de confeti de neón. */
+const CONFETI = Array.from({length: 36}, (_, i) => {const r = Math.sin(i * 91.7) * 10000; const f = r - Math.floor(r); const g = Math.sin(i * 37.3) * 10000; const h = g - Math.floor(g);
+  return {l: f * 100, d: 1.6 + h * 1.6, w: i % 3 ? 6 : 9, c: ["#ff2448", "#b833ff", "#2470ff", "#3df58a", "#ffd23f"][i % 5], r: h * 360, t: f * .5}});
+function Confetti({delay = 0}: {delay?: number}) {
+  return <div className="qdWrConfetti" aria-hidden="true">{CONFETI.map((c, i) => <i key={i} style={{left: c.l + "%", width: c.w, background: c.c, animationDuration: c.d + "s", animationDelay: delay + c.t + "s", "--r": c.r + "deg"} as React.CSSProperties}/>)}</div>;
 }
 
 function Mark({state}: {state: WrappedLine["state"]}) {
@@ -55,6 +74,9 @@ export default function WrappedStory({snapshot, players, meId, onDone}: {snapsho
   const bestExact = Math.max(0, ...scores.map(s => s.exact));
   const exactLeaders = scores.filter(s => bestExact > 0 && s.exact === bestExact).map(s => s.player.name);
   const teamCrowd = TEAMS.map(team => ({team, n: scores.filter(s => s.teams.find(t => t.key === team)?.state === "hit").length}));
+
+  // Las fotos se piden en cuanto se abre el repaso, para que estén listas en la clasificación.
+  useEffect(() => {players.forEach(p => {if (p.hasPic) {const i = new Image(); i.decoding = "async"; i.src = avatar(p)!}})}, [players]);
 
   const go = useCallback((n: number) => {
     const next = Math.max(0, Math.min(COUNT - 1, n));
@@ -131,11 +153,13 @@ export default function WrappedStory({snapshot, players, meId, onDone}: {snapsho
     className={"qdWrStory isSlide" + index + (held ? " isHeld" : "") + (leaving ? " isLeaving" : "")}
     onPointerDown={onDown} onPointerUp={onUp} onPointerCancel={() => setHeld(false)} onContextMenu={e => e.preventDefault()}>
     <div className="qdWrAurora" aria-hidden="true"><i/><i/><i/></div>
+    <div className="qdWrShapes" aria-hidden="true"><i/><i/><i/><i/></div>
+    {index > 0 && <div className="qdWrBurst" key={"b" + index} aria-hidden="true"/>}
     {index > 0 && <div className="qdWrBars" aria-hidden="true">{Array.from({length: COUNT - 1}, (_, i) => <i key={i}><em ref={el => {bars.current[i] = el}}/></i>)}</div>}
     <button type="button" className="qdWrClose" aria-label="Cerrar repaso" onClick={close}><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
 
     {index === 0 && <section className="qdWrSlide qdWrIntro" key="s0">
-      <p className="qdWrEyebrow">🎄 TU WRAPPED NAVIDEÑO 🎁</p>
+      <p className="qdWrEyebrow"><i className="qdWrEmoji">🎄</i> TU WRAPPED NAVIDEÑO <i className="qdWrEmoji">🎁</i></p>
       <h1><span className="qdWrLine l1">Tras las primeras</span><span className="qdWrLine l2"><b className="qdWrBig">{snapshot.rounds}</b> jornadas</span><span className="qdWrLine l3">de QuiniDerio<span className="qdWrDots"><i>.</i><i>.</i><i>.</i></span></span></h1>
       <p className="qdWrLine l4 qdWrLead">vamos a hacer un repaso.</p>
       <p className="qdWrLine l5 qdWrSub">¿Y si la temporada acabase hoy?</p>
@@ -145,7 +169,7 @@ export default function WrappedStory({snapshot, players, meId, onDone}: {snapsho
     {index === 1 && <section className="qdWrSlide" key="s1">
       <p className="qdWrEyebrow">TU QUINIELA</p>
       <h2 className="qdWrRise d1">Has acertado</h2>
-      <div className="qdWrHuge qdWrRise d2"><span>{hits}</span><small>{snapshot.matches ? <>de {snapshot.matches}<br/>partidos</> : "partidos"}</small></div>
+      <div className="qdWrHuge qdWrRise d2"><span className="qdWrNeonOn">{hits}</span><small>{snapshot.matches ? <>de {snapshot.matches}<br/>partidos</> : "partidos"}</small></div>
       {hitsRank && <p className="qdWrRise d3 qdWrPill">Ahora mismo eres <b>{hitsRank}º</b> de {n}</p>}
       {bestHits && <p className="qdWrRise d4 qdWrNote">{bestHits.player.userId === meId ? "¡Nadie ha acertado más que tú! 👑" : <>El que más: <b>{bestHits.player.name}</b> con {bestHits.player.hits}</>}</p>}
       <p className="qdWrRise d5 qdWrNote dim">Pero la quiniela no lo es todo…</p>
@@ -198,29 +222,29 @@ export default function WrappedStory({snapshot, players, meId, onDone}: {snapsho
         <p className="qdWrSumRow r3"><span>Comparativa y tarjetas</span><b>+{sumExtras}</b></p>
         <p className="qdWrSumTotal r4"><span>TOTAL</span><b>{sumTotal}</b></p>
       </div>
+      <Confetti delay={4.9}/>
       {totalRank && hitsRank && <p className="qdWrRise d6 qdWrPill">{totalRank < hitsRank ? <>Subirías del <b>{hitsRank}º</b> al <b>{totalRank}º</b> ▲</> : totalRank > hitsRank ? <>Bajarías del <b>{hitsRank}º</b> al <b>{totalRank}º</b> ▼</> : <>Te mantendrías <b>{totalRank}º</b></>}</p>}
     </section>}
 
     {index === COUNT - 1 && <section className="qdWrSlide qdWrFinal" key="s6">
       <p className="qdWrEyebrow">CLASIFICACIÓN SI ACABASE HOY</p>
-      <h2 className="qdWrRise d1">{reordered ? "Así quedaría todo" : "Así vais ahora…"}</h2>
-      <p className="qdWrNote dim qdWrRise d1">{reordered ? "Quiniela + predicciones iniciales. Toca a cualquiera para ver su desglose." : "Solo con la quiniela. Sumamos las predicciones…"}</p>
+      <h2 className="qdWrRise d1" key={reordered ? "h1" : "h0"}>{reordered ? "Así quedaría todo" : "Así vais ahora…"}</h2>
+      <p className="qdWrNote dim qdWrRise d1" key={reordered ? "p1" : "p0"}>{reordered ? "Quiniela + predicciones iniciales. Toca a cualquiera para ver su desglose." : "Solo con la quiniela. Sumamos las predicciones…"}</p>
       <div className={"qdWrBoard qdWrInteractive" + (settled ? " isSettled" : "")} style={{height: n * ROW + (openRow ? DETAIL : 0)}}>
         {byHits.map(s => {
           const target = reordered ? byTotal.findIndex(x => x.player.userId === s.player.userId) : byHits.indexOf(s);
           const from = byHits.indexOf(s);
           const openIdx = openRow ? (reordered ? byTotal : byHits).findIndex(x => x.player.userId === openRow) : -1;
           const y = target * ROW + (openIdx >= 0 && target > openIdx ? DETAIL : 0);
-          const rank = reordered ? byTotal[target].rank : s.rank;
           const move = (byHits.find(x => x.player.userId === s.player.userId)?.rank || 0) - (byTotal.find(x => x.player.userId === s.player.userId)?.rank || 0);
           const isOpen = openRow === s.player.userId;
           return <div key={s.player.userId} className={"qdWrRow" + (s.player.userId === meId ? " isMe" : "") + (isOpen ? " isOpen" : "")} style={{transform: `translateY(${y}px)`, transitionDelay: reordered && !settled ? `${Math.abs(target - from) * 25}ms` : "0ms"}}>
             <button type="button" className="qdWrRowHead" onClick={() => {setSettled(true); setReordered(true); setOpenRow(isOpen ? null : s.player.userId)}} aria-expanded={isOpen}>
-              <span className="qdWrRank">{rank}</span>
-              <span className="qdWrAvatar"><AvatarImage src={avatar(s.player)} name={s.player.name}/></span>
+              <span className="qdWrRank"><Swap from={s.rank} to={byTotal[byTotal.findIndex(x => x.player.userId === s.player.userId)].rank} on={reordered} delay={settled ? 0 : 250 + Math.abs(target - from) * 25}/></span>
+              <Avatar p={s.player}/>
               <span className="qdWrName">{s.player.name}</span>
               {reordered && move !== 0 && <span className={"qdWrMove " + (move > 0 ? "up" : "down")}>{move > 0 ? "▲" : "▼"}{Math.abs(move)}</span>}
-              <b className="qdWrPts">{reordered ? s.total : s.player.hits}<small>pts</small></b>
+              <b className="qdWrPts"><Swap from={s.player.hits} to={s.total} on={reordered} delay={settled ? 0 : 250 + Math.abs(target - from) * 25}/><small>pts</small></b>
             </button>
             {isOpen && <div className="qdWrDetail">
               <p><span>Quiniela</span><b>{s.player.hits}</b></p>
@@ -231,6 +255,7 @@ export default function WrappedStory({snapshot, players, meId, onDone}: {snapsho
           </div>;
         })}
       </div>
+      {reordered && <Confetti delay={1.1}/>}
       <div className="qdWrActions">
         <button type="button" className="qdWrGhost" onClick={() => {setFlipped({}); go(1)}}>Ver otra vez</button>
         <button type="button" className="qdWrGo" onClick={close}>Cerrar</button>
