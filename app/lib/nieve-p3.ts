@@ -23,7 +23,7 @@ export function trazarNieve({ancho,radio,semilla,tipo,alto,caida}:{ancho:number;
     [[.14+r()*.1,.76+r()*.12]];
   // Las esquinas del recuadro son redondas: la nieve sigue esa curva.
   const borde=(x:number)=>{const c=x<radio?radio-x:x>ancho-radio?x-(ancho-radio):0;return c?radio-Math.sqrt(Math.max(0,radio*radio-c*c)):0};
-  let blanco="",sombra="";
+  let blanco="",sombra="",brillo="";const destellos:[number,number][]=[];
   for(const[a,b]of tramos){
     const x0=margen+a*util,x1=margen+b*util,largo=x1-x0;
     const sube=a===0?16:Math.min(largo*.45,26+r()*34),baja=b===1?16:Math.min(largo*.45,26+r()*34);
@@ -39,10 +39,13 @@ export function trazarNieve({ancho,radio,semilla,tipo,alto,caida}:{ancho:number;
       const baja0=env*caida*(.2+.14*Math.sin(x/l1*1.6+f3)+.66*g);
       cima.push([x,e-env*alto*(.38+.62*monte)]);pie.push([x,e+baja0]);pieBlanco.push([x,e+baja0*.7-env*.9]);
     }
-    const arriba=curva(cima,"M");
+    const arriba=curva(cima,"M"),nucleo=cima.slice(2,-2);
+    // Filo de luz justo bajo la cresta y algún destello donde la nieve es más alta.
+    if(nucleo.length>3)brillo+=curva(nucleo.map(([x,y])=>[x,y+1.1]),"M");
+    for(let k=Math.max(1,Math.round(largo/110));k--;){const[x,y]=nucleo[Math.floor(r()*nucleo.length)]||cima[0];if(borde(x)-y>alto*.45)destellos.push([Math.round(x*10)/10,Math.round((y+2.6)*10)/10])}
     sombra+=arriba+curva(pie.reverse(),"L")+"Z";blanco+=arriba+curva(pieBlanco.reverse(),"L")+"Z";
   }
-  return{blanco,sombra};
+  return{blanco,sombra,brillo,destellos};
 }
 
 /** Nieve amontonada en la base, por dentro del recuadro. El suelo es y=0 y sigue las esquinas redondas. */
@@ -58,8 +61,9 @@ export function trazarBase({ancho,radio,semilla,lado,alto}:{ancho:number;radio:n
     const h=env*alto*(.72+.2*Math.sin(d/l1+f1)+.08*Math.sin(d/l2+f2));
     cima.push([x,-e-h]);pie.push([x,-e]);
   }
+  const brillo=curva(cima.slice(1,-3).map(([x,y])=>[x,y+2.2]),"M");
   pie.reverse();
-  return{sombra:curva(cima,"M")+curva(pie,"L")+"Z",blanco:curva(cima.map(([x,y],i)=>[x,Math.min(y+1.5,pie[pasos-i][1])]),"M")+curva(pie,"L")+"Z"};
+  return{brillo,sombra:curva(cima,"M")+curva(pie,"L")+"Z",blanco:curva(cima.map(([x,y],i)=>[x,Math.min(y+1.5,pie[pasos-i][1])]),"M")+curva(pie,"L")+"Z"};
 }
 
 /** Nieve en la base de un botón 1 X 2, en una caja de 100×12. Hay seis formas; la semilla cambia el detalle. */

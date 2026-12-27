@@ -18,12 +18,14 @@ html[data-theme="light"] .nv-n-sombra{fill:#8eb2da}
 .nv-barra .nv-destello{animation:none!important;opacity:.85}
 .nv-destello{fill:#fff;transform-box:fill-box;transform-origin:center;animation:nvDestello 2.6s ease-in-out infinite}
 @keyframes nvDestello{0%,70%,100%{opacity:0;transform:scale(.3)}82%{opacity:1;transform:scale(1)}}
-.nv-cable{fill:none;stroke:#1e5a3a;stroke-width:1.2}
-.nv-casquillo{fill:#3b4d5e}
-.nv-cristal{fill:var(--c);opacity:.45;filter:drop-shadow(0 0 2px var(--c))}
-.nv-bombilla .nv-cristal{animation:nvLuz 1.4s linear infinite;animation-delay:var(--d)}
-@keyframes nvLuz{0%,100%{opacity:.4}12%{opacity:1;filter:drop-shadow(0 0 4px var(--c)) drop-shadow(0 0 8px var(--c))}36%{opacity:.55}}
-html[data-theme="light"] .nv-cristal{opacity:.7}
+/* Guirnalda: bombillas dibujadas una vez; solo cambia la opacidad de los halos (una capa por color) */
+.nv-luces{position:absolute;height:0;pointer-events:none;z-index:3}
+.nv-luces svg{position:absolute;left:0;top:-2px;overflow:visible;max-width:none}
+.nv-luces i{position:absolute;left:0;top:-11px;width:100%;height:38px;opacity:.35;animation:nvLuz 2.8s ease-in-out infinite;will-change:opacity}
+@keyframes nvLuz{0%,46%,100%{opacity:.18}14%,30%{opacity:1}}
+.nv-cable{fill:none;stroke:#14532f;stroke-width:1.7}
+.nv-cable-luz{stroke:#58b884;stroke-width:.55;stroke-dasharray:2.4 1.6}
+html[data-theme="light"] .nv-luces i{filter:none;mix-blend-mode:multiply}
 
 /* Copete en los botones 1 X 2 */
 .oneXtwo button{position:relative}
@@ -36,24 +38,29 @@ html[data-theme="light"] .nv-cristal{opacity:.7}
 .nr-recuadros{position:absolute;left:0;top:0;width:0;height:0;z-index:6;pointer-events:none}
 .nr-posada{position:absolute;left:0;top:0}
 .nr-capa{position:absolute;left:-6px;top:-24px;height:70px;max-width:none;pointer-events:none}
-.nr-blanco{fill:#f9fcff}.nr-sombra{fill:#a8c8e4}
-.nr-capa,.nr-adorno svg{filter:drop-shadow(0 1px 1.5px rgba(3,15,30,.35))}
+.nr-blanco{fill:url(#nv-g-caja) #f6faff}
+.nr-sombra{fill:url(#nv-g-bajo) #a8c0ee}
+.nr-hondo{fill:rgba(2,9,26,.34)}
+.nr-brillo{fill:none;stroke:#fff;stroke-width:1.1;stroke-linecap:round}
+.nr-destello{fill:#fff;opacity:.95}
+.nr-pisada{fill:rgba(38,66,130,.42)}
+.nr-posada .nv-n-grano{opacity:.6}
+html[data-theme="light"] .nr-sombra{fill:#96bbe4}
+html[data-theme="light"] .nr-hondo{fill:rgba(52,96,150,.26)}
 .nr-base{position:absolute;left:0;width:0;height:0}
 .nr-monton{position:absolute;left:0;bottom:1px;max-width:none}
-.nr-adorno{position:absolute;bottom:3px}
-.nr-adorno svg{display:block;max-width:none}
+.nr-adorno{position:absolute;bottom:2px}
+.nr-adorno img{display:block;max-width:none}
 .nr-muneco{transform-origin:50% 94%;animation:nrMuneco 4.6s ease-in-out infinite}
 @keyframes nrCampana{0%,100%{transform:rotate(-7deg)}50%{transform:rotate(7deg)}}
 .nr-colgado{position:absolute}
 .nr-colgado .nr-adorno{position:static;transform-origin:50% 0;animation:nrCampana 3.2s ease-in-out infinite}
 @keyframes nrMuneco{0%,100%{transform:rotate(-2deg)}50%{transform:rotate(2deg)}}
-html[data-theme="light"] .nr-capa,html[data-theme="light"] .nr-adorno svg{filter:drop-shadow(0 0 1px rgba(60,110,160,.6)) drop-shadow(0 1px 2px rgba(40,80,120,.3))}
 @media (prefers-reduced-motion:reduce){.nr-muneco,.nr-colgado .nr-adorno{animation:none}}
-@keyframes nvBalanceo{0%,100%{transform:rotate(-4deg)}50%{transform:rotate(4deg)}}
 
 /* Gorro del líder */
-.nv-gorro{position:absolute;z-index:3;left:0;top:0;visibility:hidden;width:31px;height:24px;transform:rotate(-20deg);transform-origin:70% 90%;pointer-events:none;filter:drop-shadow(0 2px 2px rgba(0,0,0,.35));animation:nvGorro 3.2s ease-in-out infinite}
-@keyframes nvGorro{0%,100%{transform:rotate(-20deg)}50%{transform:rotate(-14deg)}}
+.nv-gorro{position:absolute;z-index:3;left:0;top:0;visibility:hidden;height:auto;max-width:none;transform:rotate(-9deg);transform-origin:44% 88%;pointer-events:none;animation:nvGorro 4s ease-in-out infinite}
+@keyframes nvGorro{0%,100%{transform:rotate(-10deg)}50%{transform:rotate(-6deg)}}
 
 /* ----- Intro de carga ----- */
 /* --nv-h: hueco libre bajo QUINIDERIO (misma cuenta que crestBox y el letrero), para que nada tape el nombre en ninguna pantalla. */
@@ -78,10 +85,9 @@ html[data-theme="light"] .nr-capa,html[data-theme="light"] .nr-adorno svg{filter
 @keyframes nvSaluda{from{transform:rotate(-9deg)}to{transform:rotate(13deg)}}
 
 @media(prefers-reduced-motion:reduce){
- .nv-bombilla .nv-cristal,.nv-destello,.nv-gorro,.nv-escena,.nv-halos,.nv-estrella,.nv-saludo{animation:none}
- .nv-halos{opacity:.6}
+ .nv-luces i,.nv-destello,.nv-gorro,.nv-escena,.nv-halos,.nv-estrella,.nv-saludo{animation:none}
+ .nv-halos,.nv-luces i{opacity:.6}
 }
-.nv-luces{position:absolute;overflow:visible;pointer-events:none;z-index:3}
 /* Botones 1 X 2 bloqueados: se atenúa el contenido, no la nieve, para que siga blanca. */
 html:has(.nv-nevada) body.qdModern .qdTab-quiniela .qdStadiumMatch .oneXtwo button:disabled:not([aria-pressed="true"]){opacity:1!important;filter:none!important;border-color:rgba(150,170,210,.18)!important;box-shadow:none!important}
 html:has(.nv-nevada) body.qdModern .qdTab-quiniela .qdStadiumMatch .oneXtwo button:disabled:not([aria-pressed="true"])>:not(.nv-copete){opacity:.61;filter:saturate(.62)}

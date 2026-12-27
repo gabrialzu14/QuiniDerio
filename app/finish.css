@@ -1,0 +1,72 @@
+/* Acabado común: superficies con profundidad para los recuadros y tabla de clasificación alineada. Va la última. */
+html{
+ --fx-surface:radial-gradient(120% 260px at 50% -70px,rgba(104,152,255,.24),rgba(104,152,255,0) 72%),linear-gradient(180deg,#0f2f62,#0a2146);
+ --fx-line:rgba(130,175,255,.2);--fx-lip:rgba(255,255,255,.11);
+ --fx-depth:0 1px 0 rgba(0,4,18,.45),0 20px 34px -20px rgba(0,5,22,.9);
+ --fx-row:linear-gradient(180deg,#103164,#0b244c);--fx-row-depth:0 1px 0 rgba(0,4,18,.4),0 9px 16px -11px rgba(0,5,22,.85);
+ --fx-zone:.24;--fx-ink:#fff;--fx-soft:#a9bde0;--fx-page:#071d40;
+}
+html[data-theme="light"]{
+ --fx-surface:radial-gradient(120% 260px at 50% -70px,rgba(36,112,255,.10),rgba(36,112,255,0) 72%),linear-gradient(180deg,#fff,#eef4fd);
+ --fx-line:rgba(27,86,190,.22);--fx-lip:#fff;
+ --fx-depth:0 1px 0 rgba(255,255,255,.8),0 18px 30px -20px rgba(24,60,130,.42);
+ --fx-row:linear-gradient(180deg,#fff,#edf3fd);--fx-row-depth:0 1px 0 rgba(255,255,255,.8),0 8px 14px -10px rgba(24,60,130,.4);
+ --fx-zone:.11;--fx-ink:#13213f;--fx-soft:#4a6290;--fx-page:#f1f5fc;
+}
+
+/* ---------- Recuadros ---------- */
+html body.qdModern.qdModern.qdModern :is(.qdHome .qdRound,.dashboard .qdCardsTable,.qdTab-quiniela .matchCard.qdStadiumMatch,.predictionsPage .matchRivalsCard,.predictionsPage .unifiedRoundPredictions,.predictionsPage .predictionOwnerSection,.predictionsPage .unifiedRivalsSection){
+ background:var(--fx-surface)!important;border:1px solid var(--fx-line)!important;box-shadow:inset 0 1px var(--fx-lip),var(--fx-depth)!important;
+}
+html body.qdModern.qdModern.qdModern .qdHome .qdOverviewSummary .qdOverviewStat{box-shadow:inset 0 1px var(--fx-lip),0 0 14px rgba(var(--stat),.16),0 16px 26px -18px rgba(0,5,22,.9)!important}
+html[data-theme="light"] body.qdModern.qdModern.qdModern .qdHome .qdOverviewSummary .qdOverviewStat{
+ background:linear-gradient(160deg,rgba(var(--stat),.10),rgba(var(--stat),0) 58%),linear-gradient(180deg,#fff,#eef4fd)!important;
+ box-shadow:inset 0 1px #fff,0 0 12px rgba(var(--stat),.12),0 14px 22px -16px rgba(24,60,130,.45)!important}
+/* Jornadas de Inicio: siempre siete por fila, todas del mismo ancho */
+html body.qdModern.qdModern .qdHome .qdRoundTabs{display:grid!important;grid-template-columns:repeat(7,minmax(0,1fr))!important;gap:7px!important}
+html body.qdModern.qdModern .qdHome .qdRoundTabs button{width:100%!important;min-width:0!important;min-height:42px!important;padding:0!important;font-size:12px!important}
+@media(min-width:760px){html body.qdModern.qdModern .qdHome .qdRoundTabs{grid-template-columns:repeat(auto-fill,minmax(56px,1fr))!important}}
+
+/* ---------- Clasificación ---------- */
+html body.qdModern .rankingTabsBar{position:sticky;top:max(8px,env(safe-area-inset-top));z-index:30;margin:0 0 14px}
+html body.qdModern .rankingTabsBar .rankingTabs{position:relative!important;top:auto!important;margin:0!important}
+.rankingTabsBar::before{content:"";position:absolute;z-index:-1;left:-28px;right:-28px;top:calc(-2px - max(8px,env(safe-area-inset-top)));bottom:-16px;pointer-events:none;opacity:0;transition:opacity .18s ease;background:linear-gradient(180deg,var(--fx-page) calc(100% - 18px),transparent)}
+.rankingTabsBar.isStuck::before{opacity:1}
+html body.qdModern.qdModern .dashboard .rankingHeader,
+html body.qdModern.qdModern.qdModern .dashboard .rankingRows .rankingRowButton.rankingRowButton.rankingRowButton.rankingRowButton.rankingRowButton{
+ display:grid!important;grid-template-columns:28px minmax(0,1fr) minmax(46px,auto)!important;column-gap:12px!important;align-items:center!important;
+}
+html body.qdModern.qdModern .dashboard .rankingHeader.hasMoves,
+html body.qdModern.qdModern.qdModern .dashboard .rankingRows.hasMoves .rankingRowButton.rankingRowButton.rankingRowButton.rankingRowButton.rankingRowButton{grid-template-columns:28px minmax(0,1fr) 34px minmax(38px,auto)!important}
+html body.qdModern.qdModern .dashboard .rankingHeader{margin:0!important;padding:4px 18px 9px 18px!important;font-size:12.5px!important;font-weight:600!important;letter-spacing:0!important;text-transform:none!important;color:var(--fx-soft)!important}
+html body.qdModern.qdModern .dashboard .rankingHeader>span:first-child{text-align:center}
+html body.qdModern.qdModern .dashboard .rankingHeader.hasMoves>span:last-child{grid-column:3/-1}
+html body.qdModern.qdModern.qdModern .dashboard .rankingRows{gap:7px!important}
+html body.qdModern.qdModern.qdModern .dashboard .rankingRows .rankingRowButton.rankingRowButton.rankingRowButton.rankingRowButton.rankingRowButton{
+ min-height:58px!important;padding:8px 17px!important;border-radius:16px!important;border:1px solid var(--fx-line)!important;
+ background:radial-gradient(58% 190% at 0 50%,rgba(var(--z),var(--fx-zone)),rgba(var(--z),0) 100%),var(--fx-row)!important;
+ box-shadow:inset 0 1px var(--fx-lip),var(--fx-row-depth)!important;
+}
+html body.qdModern.qdModern.qdModern .dashboard .rankingRows .rankingRowButton.rankingRowButton.rankingRowButton.rankingRowButton.rankingRowButton.rankingLeader{
+ border:1.5px solid transparent!important;min-height:64px!important;
+ background:radial-gradient(70% 200% at 0 50%,rgba(255,36,72,var(--fx-zone)),rgba(255,36,72,0) 80%) padding-box,radial-gradient(70% 200% at 100% 50%,rgba(36,112,255,calc(var(--fx-zone) + .1)),rgba(36,112,255,0) 80%) padding-box,var(--fx-row) padding-box,var(--neon-grad) border-box!important;
+ box-shadow:-10px 0 26px -14px rgba(255,36,72,.85),10px 0 26px -14px rgba(36,112,255,.95),var(--fx-row-depth)!important;
+}
+html body.qdModern.qdModern.qdModern .dashboard .rankingRows .rankingRowButton.rankingRowButton.rankingRowButton.rankingRowButton.rankingRowButton.rankingSelf{
+ outline:0!important;border-color:rgba(184,51,255,.8)!important;
+ background:radial-gradient(75% 200% at 0 50%,rgba(184,51,255,calc(var(--fx-zone) + .08)),rgba(184,51,255,0) 100%),var(--fx-row)!important;
+ box-shadow:inset 0 1px var(--fx-lip),0 0 14px rgba(184,51,255,.28),var(--fx-row-depth)!important;
+}
+html body.qdModern.qdModern.qdModern .dashboard .rankingRows .rankingRowButton.rankingRowButton.rankingRowButton.rankingRowButton.rankingRowButton.rankingSelf.rankingLeader{border-color:transparent!important;background:radial-gradient(75% 200% at 0 50%,rgba(184,51,255,.3),rgba(184,51,255,0) 100%) padding-box,var(--fx-row) padding-box,var(--neon-grad) border-box!important}
+html body.qdModern.qdModern.qdModern .dashboard .rankingRows .rankingRowButton.rankingRowButton.rankingRowButton.rankingRowButton.rankingRowButton>.qdStaticRank{width:auto!important;font-size:16px!important;text-align:center!important;justify-self:stretch!important;color:var(--fx-ink)!important}
+html body.qdModern.qdModern.qdModern .dashboard .rankingRows .rankingRowButton.rankingRowButton.rankingRowButton.rankingRowButton.rankingRowButton .rankingPlayer{gap:12px!important}
+html body.qdModern.qdModern.qdModern .dashboard .rankingRows .rankingRowButton.rankingRowButton.rankingRowButton.rankingRowButton.rankingRowButton .rankingAvatar{width:38px!important;height:38px!important;font-size:14px!important;box-shadow:0 0 0 2px rgba(var(--z),.28)!important}
+html body.qdModern.qdModern.qdModern .dashboard .rankingRows .rankingRowButton.rankingRowButton.rankingRowButton.rankingRowButton.rankingRowButton .rankingPlayer>span:last-child{font-size:15px!important;line-height:1.25!important;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+html body.qdModern.qdModern.qdModern .dashboard .rankingRows .rankingRowButton.rankingRowButton.rankingRowButton.rankingRowButton.rankingRowButton>strong{font-size:20px!important;letter-spacing:-.02em!important;font-variant-numeric:tabular-nums!important;text-align:right!important;justify-self:end!important}
+html body.qdModern .rankingRow .rankingMoveCell{display:grid;justify-items:end}
+html body.qdModern.qdModern .rankingRow .rankingMoveCell .rankingMove{margin:0;font:700 12.5px/1 var(--font-display);font-variant-numeric:tabular-nums}
+html body.qdModern.qdModern .rankingRow .rankingMoveCell .rankingMove :is(span){color:inherit!important}
+html body.qdModern.qdModern .rankingRow .rankingMoveCell .rankingMove.up{color:#2bf5b4!important}
+html body.qdModern.qdModern .rankingRow .rankingMoveCell .rankingMove.down{color:#ff7d92!important}
+html[data-theme="light"] body.qdModern.qdModern .rankingRow .rankingMoveCell .rankingMove.up{color:#05724f!important}
+html[data-theme="light"] body.qdModern.qdModern .rankingRow .rankingMoveCell .rankingMove.down{color:#ae1f37!important}

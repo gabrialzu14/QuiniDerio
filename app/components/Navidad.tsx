@@ -1,7 +1,7 @@
 "use client";
 import {useEffect,useLayoutEffect,useMemo,useRef,useState,useSyncExternalStore,type CSSProperties,type RefObject} from "react";
 import {esNavidad} from "../lib/navidad";
-import {azar,trazarCopete,trazarNieve} from "../lib/nieve-trazo";
+import {azar,trazarCopete,trazarMonton,trazarNieve} from "../lib/nieve-trazo";
 import {trazarBase,trazarNieve as trazarNieveP3,type TipoNieve} from "../lib/nieve-p3";
 import "./navidad.css";
 import {preload} from "react-dom";
@@ -10,6 +10,14 @@ import bosque from "./navidad-intro/bosque.webp";
 import brazo from "./navidad-intro/brazo.webp";
 import muneco from "./navidad-intro/muneco.webp";
 import suelo from "./navidad-intro/suelo.webp";
+import aArbol from "./navidad-adornos/arbol.webp";
+import aBolas from "./navidad-adornos/bolas.webp";
+import aCampanas from "./navidad-adornos/campanas.webp";
+import aChistera from "./navidad-adornos/chistera.webp";
+import aEsferas from "./navidad-adornos/esferas.webp";
+import aGorro from "./navidad-adornos/gorro.webp";
+import aRegalos from "./navidad-adornos/regalos.webp";
+import aTxapela from "./navidad-adornos/txapela.webp";
 
 const sinCambios=()=>()=>{};
 /** En el servidor siempre es false: el tema se decide con la fecha del móvil y no hay desajustes al hidratar. */
@@ -18,9 +26,10 @@ export function useNavidad(){return useSyncExternalStore(sinCambios,()=>esNavida
 const claro=()=>document.documentElement.dataset.theme==="light";
 
 /* ---------- Nevada de cristales: tres planos de profundidad, 10 s al entrar en la app ---------- */
-type Copo={x:number;y:number;v:number;fase:number;giro:number;ang:number;a:number;plano:0|1|2;s:number};
+type Copo={x:number;y:number;v:number;fase:number;giro:number;ang:number;a:number;plano:0|1|2|3;s:number;suave:boolean};
 const NEVADA_MS=10000,REENTRADA_MS=60000;
-const PLANOS=[{n:46,r:[.7,1.5],v:[20,34]},{n:34,r:[3,4.6],v:[38,58]},{n:12,r:[6,9],v:[66,92]}] as const;
+/** Polvo lejano, copos a media distancia, cristales cercanos y unos pocos copos desenfocados casi pegados a la pantalla. */
+const PLANOS=[{n:42,r:[.7,1.5],v:[18,32],a:[.35,.75]},{n:24,r:[2.1,4],v:[34,54],a:[.55,.95]},{n:7,r:[5.4,8],v:[54,74],a:[.7,1]},{n:4,r:[8,13],v:[86,120],a:[.14,.26]}] as const;
 
 /** Cristal de seis brazos con dos ramitas por brazo, pintado una vez en un lienzo pequeño. */
 function cristal(R:number,dpr:number,luz:boolean){
@@ -41,31 +50,33 @@ function NevadaCristal(){
   const lienzo=ref.current,ctx=lienzo?.getContext("2d");
   if(!lienzo||!ctx||window.matchMedia("(prefers-reduced-motion: reduce)").matches)return;
   let ancho=0,alto=0,dpr=1,raf=0,previo=0,inicio=0,oculta=0,copos:Copo[]=[],luz=claro();
-  let sprites:{c:HTMLCanvasElement;lado:number}[]=[];
-  const hacerSprites=()=>{sprites=[3.8,7.5].map(R=>cristal(R,dpr,luz))};
-  const nuevo=(plano:0|1|2,y:number):Copo=>{const p=PLANOS[plano],q=Math.random();
-   return{x:Math.random()*ancho,y,v:p.v[0]+q*(p.v[1]-p.v[0]),fase:Math.random()*6.28,giro:(Math.random()-.5)*1.4,ang:Math.random()*6.28,a:.45+Math.random()*.55,plano,s:(p.r[0]+q*(p.r[1]-p.r[0]))}};
+  let sprites:Dibujo[]=[];
+  const hacerSprites=()=>{sprites=[copoSuave(1.5,dpr,.45,luz),cristal(3.9,dpr,luz),cristal(7.5,dpr,luz),copoSuave(13,dpr,.12,luz),copoSuave(3.9,dpr,.3,luz)]};
+  const RADIO=[1.5,3.9,7.5,13];
+  const nuevo=(plano:0|1|2|3,y:number):Copo=>{const p=PLANOS[plano],q=Math.random();
+   return{x:Math.random()*ancho,y,v:p.v[0]+q*(p.v[1]-p.v[0]),fase:Math.random()*6.28,giro:(Math.random()-.5)*1.4,ang:Math.random()*6.28,a:p.a[0]+Math.random()*(p.a[1]-p.a[0]),plano,s:p.r[0]+q*(p.r[1]-p.r[0]),suave:Math.random()<.4}};
   const medir=()=>{dpr=Math.min(window.devicePixelRatio||1,2);ancho=window.innerWidth;alto=window.innerHeight;lienzo.width=ancho*dpr;lienzo.height=alto*dpr;ctx.setTransform(dpr,0,0,dpr,0,0);hacerSprites()};
   const pintar=(t:number)=>{
    const dt=Math.min((t-previo)/1000,.05);previo=t;
    const nieva=t-inicio<NEVADA_MS,l=claro();if(l!==luz){luz=l;hacerSprites()}
    ctx.clearRect(0,0,ancho,alto);
+   const brisa=9*Math.sin(t/3700)+5*Math.sin(t/1490+1);
    copos=copos.filter(c=>{
-    c.y+=c.v*dt;c.x+=Math.sin(t/1100+c.fase)*(8+c.plano*6)*dt;c.ang+=c.giro*dt;
-    if(c.y>alto+12){if(!nieva)return false;c.y=-12;c.x=Math.random()*ancho}
-    if(c.x>ancho+12)c.x=-12;else if(c.x<-12)c.x=ancho+12;
-    // Los cristales cercanos titilan.
-    const brillo=c.plano===2?.7+.3*Math.sin(t/260+c.fase*3):1;
-    ctx.globalAlpha=c.a*brillo*(c.plano===0?.55:1);
-    if(c.plano===0){ctx.fillStyle=luz?"#8fb4dc":"#e8f3ff";ctx.beginPath();ctx.arc(c.x,c.y,c.s,0,6.283);ctx.fill()}
-    else{const sp=sprites[c.plano-1],k=c.s/(c.plano===1?3.8:7.5),w=sp.lado*k;ctx.save();ctx.translate(c.x,c.y);ctx.rotate(c.ang);ctx.drawImage(sp.c,-w/2,-w/2,w,w);ctx.restore()}
+    c.y+=c.v*dt;c.x+=(Math.sin(t/1100+c.fase)*(8+c.plano*5)+brisa*(.4+c.plano*.45))*dt;c.ang+=c.giro*dt;
+    if(c.y>alto+16){if(!nieva)return false;c.y=-16;c.x=Math.random()*ancho}
+    if(c.x>ancho+16)c.x=-16;else if(c.x<-16)c.x=ancho+16;
+    // Los cristales giran sobre sí mismos y destellan al ponerse de frente.
+    const canto=c.plano===2?.45+.55*Math.abs(Math.cos(t/1000+c.fase)):1,sp=sprites[c.plano===1&&c.suave?4:c.plano],w=sp.lado*c.s/RADIO[c.plano];
+    ctx.globalAlpha=c.a*(c.plano===2?.55+.45*canto:1);
+    const cs=Math.cos(c.ang)*dpr,sn=Math.sin(c.ang)*dpr;ctx.setTransform(cs*canto,sn*canto,-sn,cs,c.x*dpr,c.y*dpr);ctx.drawImage(sp.c,-w/2,-w/2,w,w);
     return true;
    });
+   ctx.setTransform(dpr,0,0,dpr,0,0);
    ctx.globalAlpha=1;
    raf=copos.length?requestAnimationFrame(pintar):0; // sin copos no se gasta batería
   };
   const arrancar=()=>{if(!raf&&copos.length){previo=performance.now();raf=requestAnimationFrame(pintar)}};
-  const nevar=()=>{inicio=performance.now();copos=([0,1,2] as const).flatMap(p=>Array.from({length:PLANOS[p].n},()=>nuevo(p,-Math.random()*alto)));arrancar()};
+  const nevar=()=>{inicio=performance.now();copos=([0,1,2,3] as const).flatMap(p=>Array.from({length:PLANOS[p].n},()=>nuevo(p,-Math.random()*alto)));arrancar()};
   const visibilidad=()=>{if(document.hidden){cancelAnimationFrame(raf);raf=0;oculta=Date.now()}else if(oculta&&Date.now()-oculta>REENTRADA_MS)nevar();else arrancar()};
   medir();nevar();
   window.addEventListener("resize",medir);document.addEventListener("visibilitychange",visibilidad);
@@ -79,7 +90,9 @@ function NieveDefs(){
  return <svg className="nv-defs" width="0" height="0" aria-hidden="true"><defs>
   <linearGradient id="nv-g-nieve" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#ffffff"/><stop offset=".55" stopColor="#f0f7ff"/><stop offset="1" stopColor="#cfe2f6"/></linearGradient>
   <linearGradient id="nv-g-fondo" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#e6f1fc"/><stop offset="1" stopColor="#a8c6e7"/></linearGradient>
-  <radialGradient id="nv-g-bola" cx=".38" cy=".34" r=".78"><stop offset=".42" stopColor="#000" stopOpacity="0"/><stop offset="1" stopColor="#000" stopOpacity=".4"/></radialGradient>
+  <linearGradient id="nv-g-caja" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#ffffff"/><stop offset=".5" stopColor="#f3f8ff"/><stop offset="1" stopColor="#d5e4f7"/></linearGradient>
+  <linearGradient id="nv-g-bajo" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stopColor="#f0a3bb"/><stop offset=".5" stopColor="#bfa4f2"/><stop offset="1" stopColor="#8db2f5"/></linearGradient>
+  <linearGradient id="nv-g-metal" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stopColor="#7c8ba3"/><stop offset=".35" stopColor="#dfe8f6"/><stop offset="1" stopColor="#4a5872"/></linearGradient>
   <pattern id="nv-grano" width="9" height="8" patternUnits="userSpaceOnUse"><circle cx="1.6" cy="2" r=".6" fill="#9dbde0" opacity=".5"/><circle cx="6.2" cy="5.8" r=".5" fill="#a6c5e6" opacity=".45"/><circle cx="5" cy="1.2" r=".45" fill="#fff"/><circle cx="2.8" cy="6.4" r=".35" fill="#fff"/><circle cx="8" cy="3.4" r=".3" fill="#c3d9f0"/></pattern>
  </defs></svg>;
 }
@@ -90,13 +103,17 @@ const destellosSvg=(d:[number,number][],clase="nv-destello")=>d.map(([x,y],i)=>`
 
 /* ---------- Barra de navegación: dos capas de nieve con textura y goterones redondos ---------- */
 const LUCES=["#ff3b5c","#ffd23f","#3df58a","#3fb6ff","#c77dff"];
-/** Guirnalda de luces de colores que cuelga entre clavos, de x0 a x1 (y=0 es la línea donde se sujeta). */
-function guirnaldaSvg(x0:number,x1:number){
- const tramos=Math.max(6,Math.round((x1-x0)/30)),paso=(x1-x0)/tramos;
- let cable=`M${x0.toFixed(1)} 0`,luces="";
- for(let i=0;i<tramos;i++){const a=x0+paso*i,b=a+paso,m=(a+b)/2;cable+=`Q${m.toFixed(1)} 9 ${b.toFixed(1)} 0`;
-  luces+=`<g class="nv-bombilla" style="--c:${LUCES[i%LUCES.length]};--d:${(i*.14-14).toFixed(2)}s" transform="translate(${m.toFixed(1)} 4.6)"><rect x="-1.4" y="-1.6" width="2.8" height="2.4" rx=".5" class="nv-casquillo"/><ellipse cy="3" rx="2.4" ry="3.4" class="nv-cristal"/></g>`}
- return`<path class="nv-cable" d="${cable}"/>`+luces;
+const LUCES_RGB=["255,59,92","255,205,64","61,245,138","70,176,255","199,125,255"];
+/** Guirnalda de luces de colores que cuelga entre clavos a lo largo de `ancho` (y=0 es la línea donde se sujeta).
+ *  Las bombillas son un dibujo fijo; lo que parpadea son cinco capas de halos (una por color) que solo cambian de opacidad. */
+function guirnaldaHtml(ancho:number){
+ const tramos=Math.max(6,Math.round(ancho/30)),paso=ancho/tramos;
+ let cable="M0 0",luces="";const halos:string[][]=LUCES.map(()=>[]);
+ for(let i=0;i<tramos;i++){const a=paso*i,b=a+paso,m=(a+b)/2,k=i%LUCES.length,giro=(i*37%13-6)*1.6;cable+=`Q${m.toFixed(1)} 9 ${b.toFixed(1)} 0`;
+  luces+=`<g transform="translate(${m.toFixed(1)} 4.4) rotate(${giro.toFixed(1)})"><path d="M0 1.2C2.5 1.2 3.1 3 3 4.6C2.9 6.8 1.3 9 0 9.6C-1.3 9-2.9 6.8-3 4.6C-3.1 3-2.5 1.2 0 1.2Z" fill="${LUCES[k]}"/><path d="M0 1.2C2.5 1.2 3.1 3 3 4.6C2.9 6.8 1.3 9 0 9.6C1 7.6 1.4 4 0 1.2Z" fill="#000" opacity=".22"/><path d="M-1.6 3.1Q-2 4.9-1.2 6.4" fill="none" stroke="#fff" stroke-width=".9" stroke-linecap="round" opacity=".9"/><rect x="-1.7" y="-1.3" width="3.4" height="3" rx=".7" fill="url(#nv-g-metal) #9fb0c8"/><path d="M-1.7 .2H1.7" stroke="#3c4a63" stroke-width=".4"/></g>`;
+  halos[k].push(`radial-gradient(circle 15px at ${m.toFixed(1)}px 20px,rgba(255,255,255,.85) 0,rgba(${LUCES_RGB[k]},.8) 12%,rgba(${LUCES_RGB[k]},.28) 36%,rgba(${LUCES_RGB[k]},0) 100%)`)}
+ return`<svg width="${ancho}" height="18" viewBox="0 -2 ${ancho} 18"><path class="nv-cable" d="${cable}"/><path class="nv-cable nv-cable-luz" d="${cable}"/>${luces}</svg>`
+  +halos.map((h,k)=>h.length?`<i style="background-image:${h.join(",")};animation-delay:${(-k*.56).toFixed(2)}s"></i>`:"").join("");
 }
 /** Nieve fija sobre la barra de navegación. Va DENTRO de la propia barra (que no recorta lo que sobresale):
  *  se mueve con ella sin medir posiciones ni recolocarse, así que no puede parpadear al cambiar de pestaña.
@@ -148,27 +165,18 @@ export function CopeteBoton({partido,boton}:{partido:number;boton:number}){
    Se coloca por la posición del recuadro dentro de la pestaña (offsetTop/offsetLeft), no por cómo se ve en pantalla,
    así no se descoloca con animaciones ni scroll, y se dibuja antes de que el navegador pinte: no parpadea. */
 const REPARTO:(TipoNieve|null)[]=["izquierda","claros","manto","derecha",null,"islas","centro"];
-const MUNECO=(txapela:boolean)=>`<ellipse cx="22" cy="55" rx="21" ry="5" fill="#a8c8e4"/><ellipse cx="22" cy="54" rx="20" ry="4" fill="#f7fbff"/>
-<path d="M12 33L3 26M5.5 28L3.5 31M32 33L41 25M38.5 27L41 30" stroke="#7a4d2c" stroke-width="1.7" stroke-linecap="round"/>
-<circle cx="22" cy="42" r="13" fill="#a8c8e4"/><circle cx="21.3" cy="41.3" r="12.3" fill="#f7fbff"/><circle cx="22" cy="22" r="9.5" fill="#a8c8e4"/><circle cx="21.5" cy="21.5" r="8.9" fill="#f7fbff"/>
-<g fill="#1d2a38"><circle cx="18.5" cy="20" r="1.3"/><circle cx="25" cy="20" r="1.3"/><circle cx="21.5" cy="39.5" r="1.3"/><circle cx="21.5" cy="45" r="1.3"/></g><path d="M21.5 22L29.5 24L21.5 24.8Z" fill="#ff8a2b"/><path d="M17.8 25.8Q20.5 28.2 23.5 27" fill="none" stroke="#1d2a38" stroke-width="1.1" stroke-linecap="round"/>
-${txapela?`<path d="M14 30Q22 34 30 30L29 34Q22 37 15 34Z" fill="#3b78c9"/><path d="M25 33L31 42L27 43L22.5 34.5Z" fill="#2c60a8"/><path d="M9.5 14.5C9 9 16 7.5 22 7.5C29 7.5 35.5 9.5 34 14C31 17 13 17.5 9.5 14.5Z" fill="#33445a" stroke="#8fa9c4" stroke-width=".8"/><path d="M22 8V5.5" stroke="#8fa9c4" stroke-width="1.8" stroke-linecap="round"/>`
-:`<path d="M14 30Q22 34 30 30L29 34Q22 37 15 34Z" fill="#d81f2f"/><path d="M18 33L13.5 42L17.5 43L21.5 34.5Z" fill="#a81322"/><path d="M15 13L15.7 3.5H27.3L28 13Z" fill="#33445a" stroke="#8fa9c4" stroke-width=".8"/><rect x="15.2" y="9.5" width="12.7" height="2.6" fill="#d81f2f"/><rect x="11" y="12.3" width="21" height="2.7" rx="1.3" fill="#1b222c"/>`}`;
-const REGALOS_P=`<rect x="17" y="6" width="25" height="27" rx="2.5" fill="#c81e30"/><rect x="33" y="6" width="9" height="27" rx="2.5" fill="#a31425"/><rect x="26.5" y="6" width="5" height="27" fill="#ffd34d"/><rect x="15.5" y="4" width="28" height="7" rx="2" fill="#e23546"/><rect x="26.5" y="4" width="5" height="7" fill="#ffe28a"/><path d="M29 4C24-3 18-1 20 2.5C21.5 4.5 26 4.5 29 4C34-3 40-1 38 2.5C36.5 4.5 32 4.5 29 4Z" fill="#ffd34d"/>
-<rect x="2" y="18" width="20" height="16" rx="2" fill="#2f8a58"/><rect x="15" y="18" width="7" height="16" rx="2" fill="#1f6b43"/><rect x="10" y="18" width="4" height="16" fill="#fff"/><rect x="1" y="16" width="22" height="5.5" rx="1.7" fill="#3ba56b"/><rect x="10" y="16" width="4" height="5.5" fill="#fff"/><path d="M12 16C8 10.5 3.5 12 5 14.5C6 16.2 9.5 16.3 12 16C16 10.5 20.5 12 19 14.5C18 16.2 14.5 16.3 12 16Z" fill="#fff"/>
-<path d="M15.5 5.2C18 2.8 21 4.6 24 3.2" fill="none" stroke="#f9fcff" stroke-width="2.6" stroke-linecap="round"/>`;
-const ARBOL_P=`<path d="M16 42H22V51H16Z" fill="#6b4529"/><path d="M19 24L37 45Q28 48 19 45Q10 48 1 45Z" fill="#176040"/><path d="M19 14L33 33Q26 36 19 33.5Q12 36 5 33Z" fill="#1f7a4d"/><path d="M19 5L29 21Q24 24 19 21.5Q14 24 9 21Z" fill="#2f8a58"/>
-<path d="M19 6.5L23.5 13.5Q21 13 19 15Q16.5 13 14.5 13.5ZM9.5 27.5L5 33Q8 34 10.5 33Q11 30 9.5 27.5ZM28.5 27.5L33 33Q30 34.5 27.5 33Q27 30 28.5 27.5ZM7 38.5L1 45Q5 46.7 8.5 45.5Q9.5 41.5 7 38.5ZM31 38.5L37 45Q33 46.7 29.5 45.5Q28.5 41.5 31 38.5Z" fill="#f9fcff"/>
-<path d="M19 0L20.5 3.4L24 3.8L21.4 6.2L22.1 9.8L19 8L15.9 9.8L16.6 6.2L14 3.8L17.5 3.4Z" fill="#ffd34d"/><g><circle cx="15" cy="19" r="1.7" fill="#ff4d5e"/><circle cx="23" cy="29" r="1.9" fill="#ffc93c"/><circle cx="14" cy="30" r="1.8" fill="#46b8ff"/><circle cx="19" cy="40" r="2" fill="#ff4d5e"/><circle cx="26" cy="41" r="1.8" fill="#46b8ff"/><circle cx="12" cy="41" r="1.8" fill="#ffc93c"/></g>`;
-const BOLAS_NIEVE=`<ellipse cx="22" cy="31" rx="21" ry="3.2" fill="#a8c8e4"/><circle cx="12" cy="22" r="8.6" fill="#a8c8e4"/><circle cx="11.4" cy="21.4" r="8" fill="#f7fbff"/><circle cx="32" cy="22.5" r="8.2" fill="#a8c8e4"/><circle cx="31.4" cy="21.9" r="7.6" fill="#f7fbff"/><circle cx="21.5" cy="11.5" r="8" fill="#a8c8e4"/><circle cx="20.9" cy="10.9" r="7.4" fill="#f7fbff"/><g fill="#fff"><circle cx="8.5" cy="18.5" r="1.8"/><circle cx="18" cy="8" r="1.7"/><circle cx="29" cy="19" r="1.6"/></g><g fill="#cfe2f3"><circle cx="14" cy="25" r=".9"/><circle cx="24" cy="14" r=".8"/><circle cx="34" cy="25" r=".8"/></g>`;
-const CAMPANA=(x:number,g:number)=>`<g transform="rotate(${g} ${x} 11)"><path d="M${x} 11C${x-5.5} 11 ${x-6.5} 16 ${x-6.5} 21.5C${x-6.5} 25.5 ${x-8.5} 27.5 ${x-8.5} 28.5H${x+8.5}C${x+8.5} 27.5 ${x+6.5} 25.5 ${x+6.5} 21.5C${x+6.5} 16 ${x+5.5} 11 ${x} 11Z" fill="#f2b534"/><path d="M${x-3.5} 15Q${x-4.5} 20 ${x-4} 24" fill="none" stroke="#ffe08a" stroke-width="1.6" stroke-linecap="round"/><path d="M${x-8.5} 28.5H${x+8.5}" stroke="#c98a12" stroke-width="2" stroke-linecap="round"/><circle cx="${x}" cy="31" r="2.3" fill="#c98a12"/></g>`;
-const CAMPANAS_P=`<path d="M19 0V9" stroke="#b81828" stroke-width="2"/>${CAMPANA(12,-16)}${CAMPANA(26,16)}<path d="M19 9C13.5 3.5 7 5.5 10 10C11.5 12 15.5 11.5 19 9C24.5 3.5 31 5.5 28 10C26.5 12 22.5 11.5 19 9Z" fill="#d81f2f"/><path d="M19 9L15 17M19 9L23 17" stroke="#d81f2f" stroke-width="2.4" stroke-linecap="round"/><circle cx="19" cy="9" r="2.6" fill="#ffd34d"/>`;
-// Sin bastones: se quitaron a petición. Las campanas van colgadas arriba, en algún recuadro suelto.
-const ADORNOS_P:{svg:string;w:number;h:number;vivo?:boolean}[]=[
- {svg:MUNECO(false),w:44,h:60,vivo:true},{svg:REGALOS_P,w:44,h:36},{svg:MUNECO(true),w:44,h:60,vivo:true},{svg:ARBOL_P,w:38,h:52},{svg:BOLAS_NIEVE,w:44,h:34},
+/* Los adornos son renders 3D con la misma luz de neón que la intro (rojo a la izquierda, azul a la derecha). w y h: tamaño en pantalla.
+   Sin bastones: se quitaron a petición. Las campanas y las bolas van colgadas arriba, en algún recuadro suelto. */
+type Adorno={src:string;w:number;h:number;pie?:number;vivo?:boolean};
+const ADORNOS_P:Adorno[]=[
+ {src:aChistera.src,w:62,h:62,pie:38,vivo:true},{src:aRegalos.src,w:56,h:44,pie:56},{src:aTxapela.src,w:65,h:60,pie:36,vivo:true},{src:aArbol.src,w:44,h:67,pie:44},{src:aBolas.src,w:51,h:36,pie:46},
 ];
-const COLGADO={svg:CAMPANAS_P,w:38,h:34},MAX_COLGADOS=3;
-const MAX_ADORNOS=5,ALTO_BASE=10,MARGEN=16;
+const COLGADOS:Adorno[]=[{src:aCampanas.src,w:50,h:43},{src:aEsferas.src,w:41,h:48}],MAX_COLGADOS=3;
+const MAX_ADORNOS=5,ALTO_BASE=10,MARGEN=16,TALLAS=[1,.84];
+const adornoHtml=(a:Adorno,k:number)=>`<img src="${a.src}" width="${Math.round(a.w*k)}" height="${Math.round(a.h*k)}" alt="" decoding="sync">`;
+/** Nieve con volumen: sombra en el recuadro, cara de abajo teñida por el neón, cuerpo con degradado, grano, filo de luz y algún destello. */
+const nieveHtml=(t:{blanco:string;sombra:string;brillo:string},destellos:[number,number][]=[])=>
+ `<path class="nr-hondo" d="${t.sombra}" transform="translate(0 1.6)"/><path class="nr-sombra" d="${t.sombra}"/><path class="nr-blanco" d="${t.blanco}"/><path class="nv-n-grano" d="${t.blanco}"/><path class="nr-brillo" d="${t.brillo}"/>${destellos.map(([x,y])=>`<path class="nr-destello" d="M${x} ${y-3}L${x+.6} ${y-.6}L${x+3} ${y}L${x+.6} ${y+.6}L${x} ${y+3}L${x-.6} ${y+.6}L${x-3} ${y}L${x-.6} ${y-.6}Z"/>`).join("")}`;
 /** Recuadro de contenido: redondeado, con fondo o borde, de buen tamaño y que no sea un botón. */
 function esRecuadro(el:HTMLElement){
  if(el.matches("a,button,input,label,select,textarea,img,nav,ul,li"))return false;
@@ -177,27 +185,32 @@ function esRecuadro(el:HTMLElement){
  if((parseFloat(st.borderTopLeftRadius)||0)<12||st.position==="fixed"||st.visibility==="hidden")return false;
  return st.backgroundImage!=="none"||!/^(transparent|rgba\(0, 0, 0, 0\))$/.test(st.backgroundColor)||parseFloat(st.borderTopWidth)>0;
 }
-/** ¿Está libre esa zona del recuadro? Nunca se tapa texto, iconos ni botones. */
+/** ¿Está libre esa zona del recuadro? Nunca se tapa texto, iconos, botones ni el borde de un recuadro interior. */
 function zonaLibre(el:HTMLElement,zonas:{l:number;r:number;t:number;b:number}[]){
  const choca=(q:DOMRect)=>q.width>0&&q.height>0&&zonas.some(z=>q.left<z.r&&q.right>z.l&&q.top<z.b&&q.bottom>z.t);
  for(const n of el.querySelectorAll("svg,img,button,input,textarea,a"))if(choca(n.getBoundingClientRect()))return false;
+ for(const n of el.querySelectorAll<HTMLElement>("div,section,article,span,p,ul,li,header,footer")){
+  const q=n.getBoundingClientRect();if(!choca(q)||zonas.every(z=>q.left<=z.l+2&&q.right>=z.r-2&&q.top<=z.t+2&&q.bottom>=z.b-2||q.left>=z.r||q.right<=z.l||q.top>=z.b||q.bottom<=z.t))continue;
+  const st=getComputedStyle(n);
+  if(parseFloat(st.borderTopWidth)>0&&parseFloat(st.borderBottomWidth)>0||parseFloat(st.borderTopLeftRadius)>0&&(st.backgroundImage!=="none"||!/^(transparent|rgba\(0, 0, 0, 0\))$/.test(st.backgroundColor)))return false;
+ }
  const w=document.createTreeWalker(el,NodeFilter.SHOW_TEXT),rango=document.createRange();
  while(w.nextNode()){if(!w.currentNode.textContent?.trim())continue;rango.selectNodeContents(w.currentNode);for(const q of rango.getClientRects())if(choca(q))return false}
  return true;
 }
 function elegirAdorno(el:HTMLElement,desde:number){
  const c=el.getBoundingClientRect();
- for(const lado of ["der","izq"] as const)for(let k=0;k<ADORNOS_P.length;k++){
-  const n=(desde+k)%ADORNOS_P.length,a=ADORNOS_P[n],x=lado==="der"?c.right-a.w-MARGEN:c.left+MARGEN;
-  if(c.height<a.h+16)continue;
-  if(zonaLibre(el,[{l:x-4,r:x+a.w+4,t:c.bottom-a.h-6,b:c.bottom},{l:c.left,r:c.right,t:c.bottom-ALTO_BASE,b:c.bottom}]))return{n,lado};
+ for(const talla of TALLAS)for(const lado of ["der","izq"] as const)for(let k=0;k<ADORNOS_P.length;k++){
+  const n=(desde+k)%ADORNOS_P.length,w=ADORNOS_P[n].w*talla,h=ADORNOS_P[n].h*talla,x=lado==="der"?c.right-w-MARGEN:c.left+MARGEN;
+  if(c.height<h+16)continue;
+  if(zonaLibre(el,[{l:x-4,r:x+w+4,t:c.bottom-h-7,b:c.bottom},{l:c.left,r:c.right,t:c.bottom-ALTO_BASE,b:c.bottom}]))return{n,lado,talla};
  }
  return null;
 }
-/** Campanas colgadas en una esquina de arriba, bajo la nieve: solo si no tapan nada. */
-function elegirColgado(el:HTMLElement){
- const c=el.getBoundingClientRect(),a=COLGADO;
- if(c.height<a.h+40)return null;
+/** Campanas o bolas colgadas en una esquina de arriba, bajo la nieve: solo si no tapan nada. */
+function elegirColgado(el:HTMLElement,a:Adorno){
+ const c=el.getBoundingClientRect();
+ if(c.height<a.h+36)return null;
  for(const lado of ["der","izq"] as const){
   const x=lado==="der"?c.right-a.w-MARGEN-6:c.left+MARGEN+6;
   if(zonaLibre(el,[{l:x-4,r:x+a.w+4,t:c.top+4,b:c.top+a.h+8}]))return lado;
@@ -253,7 +266,7 @@ export function NieveRecuadros({tab}:{tab:string}){
      const tipo=REPARTO[p.n%REPARTO.length],s=base+p.n*7919,r=azar(s);
      const t=tipo&&trazarNieveP3({ancho:w,radio,semilla:s,tipo,alto:5+r()*4.5,caida:Math.min(6+r()*5,relleno-2)});
      p.g.querySelector(".nr-capa")?.remove();
-     if(t)p.g.insertAdjacentHTML("afterbegin",`<svg class="nr-capa" width="${w+12}" height="70" viewBox="-6 -24 ${w+12} 70"><path class="nr-sombra" d="${t.sombra}"/><path class="nr-blanco" d="${t.blanco}"/></svg>`);
+     if(t)p.g.insertAdjacentHTML("afterbegin",`<svg class="nr-capa" width="${w+12}" height="70" viewBox="-6 -24 ${w+12} 70">${nieveHtml(t,t.destellos)}</svg>`);
     }
     p.g.style.left=`${x}px`;p.g.style.top=`${y}px`;
     if(nuevo)acompanar(el,p.g,pagina);
@@ -263,16 +276,17 @@ export function NieveRecuadros({tab}:{tab:string}){
      p.claveBase=claveBase;p.base?.remove();p.base=null;p.adorno=-1;
      const e=!(previo&&i%3===2)&&h>=70&&puestosBase<MAX_ADORNOS?elegirAdorno(el,turno):null;
      if(e){
-      const a=ADORNOS_P[e.n],s=base+p.n*104729,t=trazarBase({ancho:w,radio,semilla:s,lado:e.lado,alto:ALTO_BASE});
+      const a=ADORNOS_P[e.n],aw=a.w*e.talla,s=base+p.n*104729,t=trazarBase({ancho:w,radio,semilla:s,lado:e.lado,alto:ALTO_BASE});
+      const izq=e.lado==="der"?w-aw-MARGEN:MARGEN,centro=izq+aw/2,delante=trazarMonton({ancho:w,radio,semilla:s+1,centro,largo:(a.pie||a.w)*e.talla*1.5,alto:6.5});
       p.adorno=e.n;p.base=document.createElement("div");p.base.className="nr-base";
-      p.base.innerHTML=`<svg class="nr-monton" width="${w}" height="40" viewBox="0 -40 ${w} 40"><path class="nr-sombra" d="${t.sombra}"/><path class="nr-blanco" d="${t.blanco}"/></svg><div class="nr-adorno${a.vivo?" nr-muneco":""}" style="${e.lado==="der"?`left:${w-a.w-MARGEN}px`:`left:${MARGEN}px`}"><svg viewBox="-1 -3 ${a.w+2} ${a.h+3}" width="${a.w+2}" height="${a.h+3}">${a.svg}</svg></div>`;
+      p.base.innerHTML=`<svg class="nr-monton" width="${w}" height="40" viewBox="0 -40 ${w} 40">${nieveHtml(t)}<ellipse cx="${centro}" cy="-5" rx="${(a.pie||a.w)*e.talla*.56}" ry="3" class="nr-pisada"/></svg><div class="nr-adorno${a.vivo?" nr-muneco":""}" style="left:${izq}px">${adornoHtml(a,e.talla)}</div><svg class="nr-monton" width="${w}" height="40" viewBox="0 -40 ${w} 40"><path class="nr-blanco" d="${delante.nieve}"/><path class="nv-n-grano" d="${delante.nieve}"/><path class="nr-brillo" d="${delante.brillo}"/></svg>`;
       p.g.append(p.base);
      }else if(colgados<MAX_COLGADOS&&!previoColgado&&h>=80){
-      // De vez en cuando, campanas colgadas arriba en vez de adorno abajo.
-      const lado=elegirColgado(el);
-      if(lado){const a=COLGADO;p.base=document.createElement("div");p.base.className="nr-colgado";p.base.dataset.cuelga="1";
+      // De vez en cuando, campanas o bolas colgadas arriba en vez de adorno abajo.
+      const a=COLGADOS[(colgados+base)%COLGADOS.length],lado=elegirColgado(el,a);
+      if(lado){p.base=document.createElement("div");p.base.className="nr-colgado";p.base.dataset.cuelga="1";
        p.base.style.left=`${lado==="der"?w-a.w-MARGEN-6:MARGEN+6}px`;
-       p.base.innerHTML=`<div class="nr-adorno"><svg viewBox="-1 -1 ${a.w+2} ${a.h+2}" width="${a.w+2}" height="${a.h+2}">${a.svg}</svg></div>`;
+       p.base.innerHTML=`<div class="nr-adorno">${adornoHtml(a,1)}</div>`;
        p.g.append(p.base)}
      }
     }
@@ -286,13 +300,13 @@ export function NieveRecuadros({tab}:{tab:string}){
   const mo=new MutationObserver(m=>{if(m.some(x=>!capa.contains(x.target)))colocar()});
   mo.observe(pagina,{childList:true,subtree:true,attributes:true,attributeFilter:["data-revealed"]});
   const ro=new ResizeObserver(colocar);ro.observe(pagina);
-  let guirnalda:SVGSVGElement|null=null,ro2:ResizeObserver|null=null;
+  let guirnalda:HTMLElement|null=null,ro2:ResizeObserver|null=null;
   const cabecera=document.querySelector<HTMLElement>(".brandBar");
   // La cabecera no cambia entre pestañas: si la guirnalda ya está y mide lo mismo, se deja tal cual (no parpadea).
   if(cabecera){const colgar=()=>{const ln=getComputedStyle(cabecera,"::after"),l=parseFloat(ln.left)||0,rr=parseFloat(ln.right)||0,ancho=cabecera.clientWidth-l-rr,y=parseFloat(ln.top)||cabecera.clientHeight;
-    const clave=`${l}|${y}|${ancho}`;guirnalda=cabecera.querySelector<SVGSVGElement>(":scope>.nv-luces");
+    const clave=`${l}|${y}|${ancho}`;guirnalda=cabecera.querySelector<HTMLElement>(":scope>.nv-luces");
     if(guirnalda?.dataset.clave===clave)return;guirnalda?.remove();guirnalda=null;
-    if(ancho<60)return;const d=document.createElement("div");d.innerHTML=`<svg class="nv-luces" style="left:${l}px;top:${y}px" width="${ancho}" height="16" viewBox="0 -2 ${ancho} 16" aria-hidden="true">${guirnaldaSvg(0,ancho)}</svg>`;guirnalda=d.firstElementChild as SVGSVGElement;guirnalda.dataset.clave=clave;cabecera.append(guirnalda)};
+    if(ancho<60)return;guirnalda=document.createElement("div");guirnalda.className="nv-luces";guirnalda.setAttribute("aria-hidden","true");guirnalda.style.cssText=`left:${l}px;top:${y}px;width:${ancho}px`;guirnalda.innerHTML=guirnaldaHtml(ancho);guirnalda.dataset.clave=clave;cabecera.append(guirnalda)};
    colgar();ro2=new ResizeObserver(colgar);ro2.observe(cabecera)}
   colocar();
   return()=>{mo.disconnect();ro.disconnect();ro2?.disconnect();capa.replaceChildren()};
@@ -303,24 +317,15 @@ export function NieveRecuadros({tab}:{tab:string}){
 /** Va dentro de la fila (no del nombre, que recorta): se coloca sobre la foto midiendo dónde está. */
 export function GorroNavidad(){
  const activa=useNavidad();
- const ref=useRef<SVGSVGElement|null>(null);
+ const ref=useRef<HTMLImageElement|null>(null);
  useLayoutEffect(()=>{
   const g=ref.current,fila=g?.parentElement,foto=fila?.querySelector(".rankingAvatar");if(!g||!fila||!foto)return;
   if(getComputedStyle(fila).position==="static")fila.style.position="relative";
-  const colocar=()=>{const base=fila.getBoundingClientRect(),f=foto.getBoundingClientRect();
-   g.style.left=`${f.left-base.left-fila.clientLeft-f.width*.3}px`;g.style.top=`${f.top-base.top-fila.clientTop-f.height*.44}px`;g.style.visibility="visible"};
+  const colocar=()=>{const base=fila.getBoundingClientRect(),f=foto.getBoundingClientRect(),w=f.width*.98;
+   g.style.width=`${w}px`;g.style.left=`${f.left-base.left-fila.clientLeft-f.width*.13}px`;g.style.top=`${f.top-base.top-fila.clientTop-w*.4}px`;g.style.visibility="visible"};
   colocar();const ro=new ResizeObserver(colocar);ro.observe(fila);return()=>ro.disconnect();
  },[activa]);
- if(!activa)return null;
- return <svg ref={ref} className="nv-gorro" viewBox="0 0 52 40" aria-hidden="true">
-  <defs><linearGradient id="nv-gorro-rojo" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#ff4a5f"/><stop offset="1" stopColor="#c2122b"/></linearGradient></defs>
-  <path fill="url(#nv-gorro-rojo)" d="M8 30C9 16 18 5 30 4.5C38 4.2 45 9 47 19C44 16.5 41.5 16 39 17C41.5 21 42.5 25.5 42.5 30Z"/>
-  <path fill="#9e0d22" opacity=".55" d="M39 17C35.5 15 31.5 15.4 28.5 17C33 19 36.5 24 37 30H42.5C42.5 25.5 41.5 21 39 17Z"/>
-  <path fill="#fff" opacity=".35" d="M13 27C14 17 20 10.5 28 8C22 13 18.5 19 18 27Z"/>
-  <rect x="4" y="26.5" width="42" height="10.5" rx="5.25" fill="#f8fbff"/>
-  <g fill="#dbe8f6"><circle cx="11" cy="33" r="1.6"/><circle cx="19" cy="31" r="1.4"/><circle cx="27" cy="33.4" r="1.7"/><circle cx="35" cy="31.2" r="1.4"/><circle cx="41" cy="33.2" r="1.5"/></g>
-  <circle className="nv-pompon" cx="47" cy="20.5" r="5" fill="#f8fbff"/>
- </svg>;
+ return activa?<img ref={ref} className="nv-gorro" src={aGorro.src} width={42} height={30} alt="" aria-hidden="true" decoding="sync"/>:null;
 }
 
 /* ---------- Intro de carga: claro nevado con el árbol encendido, el muñeco de nieve y el bosque al fondo ----------
@@ -339,9 +344,9 @@ type CopoIntro={capa:0|1|2|3;x:number;y:number;v:number;r:number;f:number;w:numb
 const CAPAS_INTRO=[{n:95,r:[.6,1.3],v:[15,28],a:[.3,.75],p:.35},{n:44,r:[2,3.9],v:[32,52],a:[.6,1],p:.7},{n:9,r:[5.5,8.5],v:[50,68],a:[.75,1],p:1},{n:10,r:[8,16],v:[82,120],a:[.2,.42],p:1.5}] as const;
 const NEON_INTRO=["#ff3b5c","#c04dff","#4a8bff"];
 type Dibujo={c:HTMLCanvasElement;lado:number};
-function copoSuave(R:number,dpr:number,borde:number):Dibujo{
+function copoSuave(R:number,dpr:number,borde:number,luz=false):Dibujo{
  const lado=Math.ceil(R*2*dpr),c=document.createElement("canvas");c.width=c.height=lado;const x=c.getContext("2d")!;
- const g=x.createRadialGradient(lado/2,lado/2,0,lado/2,lado/2,lado/2);g.addColorStop(0,"rgba(255,255,255,1)");g.addColorStop(borde,"rgba(236,245,255,.82)");g.addColorStop(1,"rgba(205,226,255,0)");
+ const g=x.createRadialGradient(lado/2,lado/2,0,lado/2,lado/2,lado/2);g.addColorStop(0,luz?"rgba(132,172,218,1)":"rgba(255,255,255,1)");g.addColorStop(borde,luz?"rgba(142,180,222,.8)":"rgba(236,245,255,.82)");g.addColorStop(1,luz?"rgba(150,186,226,0)":"rgba(205,226,255,0)");
  x.fillStyle=g;x.fillRect(0,0,lado,lado);return{c,lado:lado/dpr};
 }
 function tenido(d:Dibujo,color:string):Dibujo{

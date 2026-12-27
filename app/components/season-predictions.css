@@ -1,0 +1,97 @@
+/* Predicciones iniciales: tablero de cada participante y lista plegable del resto. */
+.predictionsPage{
+ --sp-tile:radial-gradient(110% 95% at 100% 100%,rgba(36,112,255,.30),rgba(36,112,255,0) 62%),radial-gradient(80% 80% at 0 0,rgba(255,36,72,.13),rgba(255,36,72,0) 64%),linear-gradient(160deg,#10306a,#0a1f47);
+ --sp-scrim:linear-gradient(90deg,rgba(11,33,75,.94) 26%,rgba(11,33,75,.55) 48%,rgba(11,33,75,0) 72%);
+ --sp-line:rgba(130,175,255,.18);--sp-lip:rgba(255,255,255,.09);--sp-cell:rgba(5,18,42,.5);--sp-text:#fff;--sp-soft:#b3c4e4;--sp-name:#e6eeff;
+ --sp-depth:0 10px 22px -12px rgba(0,6,24,.8);--sp-glow:0 0 14px rgba(120,165,255,.45);
+ --sp-gold:#f8d977;--sp-up:#7be8a4;--sp-play:#8dc4ff;--sp-down:#ff9ba6;--sp-ok:#35e07f;--sp-ok-soft:rgba(53,224,127,.13);--sp-ok-text:#7df0ac;
+}
+html[data-theme="light"] .predictionsPage{
+ --sp-tile:radial-gradient(110% 95% at 100% 100%,rgba(36,112,255,.20),rgba(36,112,255,0) 62%),radial-gradient(80% 80% at 0 0,rgba(255,36,72,.07),rgba(255,36,72,0) 64%),linear-gradient(160deg,#fff,#eaf1fd);
+ --sp-scrim:linear-gradient(90deg,rgba(247,250,255,.95) 26%,rgba(247,250,255,.55) 48%,rgba(247,250,255,0) 72%);
+ --sp-line:rgba(27,86,190,.22);--sp-lip:#fff;--sp-cell:#fff;--sp-text:#10203f;--sp-soft:#4a5d80;--sp-name:#1c3157;
+ --sp-depth:0 10px 20px -14px rgba(30,70,140,.5);--sp-glow:none;
+ --sp-gold:#815a00;--sp-up:#146b38;--sp-play:#1757b4;--sp-down:#b81a31;--sp-ok:#17a457;--sp-ok-soft:rgba(23,164,87,.10);--sp-ok-text:#0f6e39;
+}
+.spBoard{container-type:inline-size;display:grid;gap:12px;font-family:var(--font-display);color:var(--sp-text)}
+.spBoard :is(ul,li,b,small,strong,span,th,td){letter-spacing:normal;text-transform:none}
+.spSr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+
+/* Equipos: Derio A a lo ancho y los otros seis de dos en dos */
+.spTeams{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.spTeam{position:relative;isolation:isolate;overflow:hidden;min-height:156px;margin:0;padding:13px 0 12px 14px;box-sizing:border-box;display:flex;border-radius:18px;border:1px solid var(--sp-line);background:var(--sp-tile);box-shadow:inset 0 1px var(--sp-lip),var(--sp-depth)}
+.spTeam::after{content:"";position:absolute;inset:0;z-index:-1;background:var(--sp-scrim);pointer-events:none}
+.spTeamPhoto{position:absolute;z-index:-2;right:-5px;bottom:0;width:64%;height:80%;object-fit:contain;object-position:100% 100%;pointer-events:none}
+.spTeamInfo{display:flex;flex-direction:column;min-width:0;max-width:66%}
+.spTeamName{font-size:15px;line-height:1.2;font-weight:800;color:var(--sp-text);white-space:nowrap}
+.spTeamPos{margin-top:7px;font-size:42px;line-height:1;font-weight:800;letter-spacing:-.04em;font-variant-numeric:tabular-nums;color:var(--sp-text);text-shadow:var(--sp-glow)}
+.spTeamZone{margin-top:3px;font-size:12.5px;line-height:1.25;font-weight:700;color:var(--zone,var(--sp-soft))}
+.spTeamCoach{margin-top:auto;padding-top:6px;max-width:62px;font-size:11.5px;line-height:1.25;font-weight:600;color:var(--sp-soft)}
+.spTeam[data-zone="champion"]{--zone:var(--sp-gold)}
+.spTeam[data-zone="promotion"]{--zone:var(--sp-up)}
+.spTeam[data-zone="playoff"]{--zone:var(--sp-play)}
+.spTeam[data-zone="relegation"]{--zone:var(--sp-down)}
+.spTeamMain{grid-column:1/-1;min-height:178px;padding:17px 0 15px 18px;border-radius:22px}
+.spTeamMain .spTeamPhoto{right:3%;width:46%;height:97%}
+.spTeamMain .spTeamName{font-size:20px}
+.spTeamMain .spTeamPos{font-size:70px;margin-top:8px}
+.spTeamMain .spTeamZone{font-size:15px}
+.spTeamMain .spTeamCoach{font-size:13px;max-width:none}
+
+/* Quién queda más arriba y más abajo */
+.spEnds{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.spEnd{display:flex;align-items:center;gap:10px;min-width:0;padding:12px;border-radius:16px;border:1px solid var(--sp-line);background:var(--sp-cell);box-shadow:inset 0 1px var(--sp-lip)}
+.spEnd svg{flex:none;width:30px;height:30px;padding:6px;box-sizing:border-box;border-radius:10px;fill:none;stroke:#fff;stroke-width:2.8;stroke-linecap:round;stroke-linejoin:round;background:rgb(var(--tone))}
+.spEndUp{--tone:36,112,255}.spEndDown{--tone:214,28,62}
+.spEnd span{display:grid;gap:2px;min-width:0}
+.spEnd small{font-size:11.5px;line-height:1.2;font-weight:600;color:var(--sp-soft)}
+.spEnd b{font-size:15.5px;line-height:1.2;font-weight:800;color:var(--sp-text)}
+
+/* Tarjetas: una fila por cargo, una columna por pregunta */
+.spCards{width:100%;margin:0;border-collapse:separate;border-spacing:6px;padding:5px 6px 6px 4px;box-sizing:border-box;table-layout:fixed;border-radius:18px;border:1px solid var(--sp-line);background:var(--sp-tile);box-shadow:inset 0 1px var(--sp-lip),var(--sp-depth)}
+.spCards :is(th,td){padding:0;border:0;background:none;text-align:left;vertical-align:middle}
+.spCards tr>:first-child{width:27%}
+.spCards thead th{height:36px;font-size:12px;line-height:1.15;font-weight:700;color:var(--sp-name)}
+.spCards thead span{display:flex;align-items:center;gap:7px;padding-left:4px}
+.spCardIcon{flex:none;width:18px;height:22px}
+.spCards tbody th{padding:0 4px 0 7px;font-size:11.5px;line-height:1.25;font-weight:600;color:var(--sp-soft)}
+.spPick{position:relative;display:flex;align-items:center;min-height:46px;padding:5px 10px;box-sizing:border-box;border-radius:12px;border:1px solid var(--sp-line);background:var(--sp-cell);font-size:13.5px;line-height:1.2;font-weight:700;color:var(--sp-text);overflow-wrap:anywhere}
+
+/* Dinio */
+.spDinio{position:relative;display:grid;grid-template-columns:64px minmax(0,1fr) auto;align-items:center;gap:14px;padding:10px 20px 10px 10px;border-radius:18px;border:1px solid var(--sp-line);background:var(--sp-tile);box-shadow:inset 0 1px var(--sp-lip),var(--sp-depth)}
+.spDinio img{width:64px;height:76px;border-radius:12px;object-fit:cover;object-position:50% 16%}
+.spDinio b{font-size:16px;line-height:1.25;font-weight:700;color:var(--sp-name)}
+.spDinio strong{font-size:34px;line-height:1;font-weight:800;letter-spacing:-.02em;color:var(--sp-text);text-shadow:var(--sp-glow)}
+
+/* Acierto: solo el borde verde encendido */
+.spBoard .is-hit{border-color:var(--sp-ok);box-shadow:0 0 0 1px var(--sp-ok),0 0 10px color-mix(in srgb,var(--sp-ok) 42%,transparent),inset 0 0 12px color-mix(in srgb,var(--sp-ok) 14%,transparent)}
+
+/* Resto de participantes */
+.spRivals{list-style:none;margin:0;padding:0;font-family:var(--font-display)}
+.spRival{margin:0;border-top:1px solid var(--sp-line)}
+.spRival:first-child{border-top:0}
+.spRival>button{display:grid;grid-template-columns:44px minmax(0,1fr) auto 20px;align-items:center;gap:10px;width:100%;min-height:68px;margin:0;padding:10px 2px;border:0;border-radius:14px;background:none;color:var(--sp-text);font:inherit;text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:opacity .15s ease}
+.spRival>button:active{opacity:.65}
+.spRival>button:focus-visible{outline:2px solid #6ea2ff;outline-offset:2px}
+.spRival .rankingAvatar{width:44px;height:44px;flex:none}
+.spRivalName{display:grid;gap:3px;min-width:0}
+.spRivalName b{font-size:15px;line-height:1.2;font-weight:700;color:var(--sp-text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.spRivalName small{font-size:12.5px;line-height:1.2;font-weight:500;color:var(--sp-soft)}
+.spRivalHits{padding:5px 9px;border-radius:99px;background:var(--sp-ok-soft);color:var(--sp-ok-text);font-size:11.5px;line-height:1.2;font-weight:700;white-space:nowrap}
+.spChevron{grid-column:4;width:20px;height:20px;fill:none;stroke:var(--sp-soft);stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;transition:transform .3s cubic-bezier(.23,1,.32,1)}
+.is-open>button .spChevron{transform:rotate(180deg)}
+.spRivalBody{display:grid;grid-template-rows:0fr;transition:grid-template-rows .36s cubic-bezier(.23,1,.32,1)}
+.is-open>.spRivalBody{grid-template-rows:1fr}
+.spRivalBody>div{min-height:0;overflow:hidden;visibility:hidden;transition:visibility 0s .36s}
+.is-open>.spRivalBody>div{visibility:visible;transition-delay:0s}
+/* Margen propio para que el brillo verde de un acierto no se corte */
+.spRivalBody .spBoard{margin:4px -1px 0;padding:2px 12px 24px}
+
+@container (min-width:600px){
+ .spTeams{grid-template-columns:repeat(4,minmax(0,1fr))}
+ .spTeamMain{grid-column:span 2;min-height:148px;border-radius:18px;padding:13px 0 12px 16px}
+ .spTeamMain .spTeamPos{font-size:54px;margin-top:5px}
+ .spCards tbody th,.spCards thead th{font-size:14px}
+ .spPick{font-size:15px;padding-left:14px}
+}
+@media(prefers-reduced-motion:reduce){.spRivalBody,.spRivalBody>div,.spChevron{transition:none}}

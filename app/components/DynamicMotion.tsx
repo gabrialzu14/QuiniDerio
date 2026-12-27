@@ -2,16 +2,15 @@
 import {useEffect,useLayoutEffect,useRef,useState,type RefObject} from "react";
 
 const targets=[
- ".predictionOwnerSection", ".rivalPredictionBlock", ".predictionSectionTitle", ".predictionSectionTitle small", ".predictionSectionTitle h2", ".rivalPlayerBanner", ".rivalPlayerBanner>.rankingAvatar", ".rivalPlayerBanner>div>*",
- ".seasonSticker", ".stickerPhoto", ".stickerPhoto>span", ".stickerCopy>small", ".stickerCopy>strong", ".stickerCopy>b",
- ".miniSticker>small", ".miniSticker>strong", ".miniSticker>b", ".dinioSticker>img", ".dinioSticker>div>*",
+ ".predictionOwnerSection", ".predictionSectionTitle", ".predictionSectionTitle small", ".predictionSectionTitle h2",
+ ".predictionOwnerSection .spTeam", ".predictionOwnerSection .spEnd", ".predictionOwnerSection .spCards", ".predictionOwnerSection .spDinio", ".spRival",
  ".matchRivalsCard", ".matchRivalsTeam", ".matchRivalsTeam>.crestBox", ".matchRivalsTeamName", ".matchRivalsDate", ".matchRivalsScore", ".matchRivalsVenue",
  ".matchRivalsPlayers>li", ".matchRivalsPlayers>li>.rankingAvatar", ".matchRivalsPlayers>li>b", ".matchRivalsPlayers>li>strong",
  ".rankingRow", ".qdPlayerRoundMatch", ".qdCardsRow"
 ].join(",");
-const imageParts=".stickerPhoto,.dinioSticker>img,.rankingAvatar,.crestBox";
-const labelParts=".stickerPhoto>span,.stickerCopy>small,.miniSticker>small,.dinioSticker small,.matchRivalsDate,.matchRivalsVenue,.predictionSectionTitle small,.rivalPlayerBanner small";
-const valueParts=".stickerCopy>strong,.miniSticker>strong,.dinioSticker strong,.matchRivalsScore,.matchRivalsPlayers>li>strong";
+const imageParts=".rankingAvatar,.crestBox";
+const labelParts=".matchRivalsDate,.matchRivalsVenue,.predictionSectionTitle small";
+const valueParts=".matchRivalsScore,.matchRivalsPlayers>li>strong";
 /** Screens already revealed in this visit: coming back shows them as they were, without replaying the entrance. */
 const revealedScreens=new Set<string>();
 /** Each card AND each content part waits for its own viewport intersection. */
@@ -29,7 +28,7 @@ export function useScrollReveal(root:RefObject<HTMLElement|null>){
   },{threshold:0,rootMargin:"0px 0px -40px 0px"});
   const scan=()=>node.querySelectorAll(targets).forEach(element=>{
    if(seen.has(element))return;seen.add(element);
-   const part=element.matches(imageParts)?"image":element.matches(labelParts)?"label":element.matches(valueParts)?"value":element.matches(".stickerCopy>b,.miniSticker>b,.dinioSticker b,.matchRivalsPlayers>li>b,.matchRivalsTeamName,.predictionSectionTitle h2,.rivalPlayerBanner b")?"text":"card";
+   const part=element.matches(imageParts)?"image":element.matches(labelParts)?"label":element.matches(valueParts)?"value":element.matches(".matchRivalsPlayers>li>b,.matchRivalsTeamName,.predictionSectionTitle h2")?"text":"card";
    element.setAttribute("data-qd-stage",part);
    const box=element.getBoundingClientRect();
    if(motion.matches||box.bottom<0||returning&&performance.now()<settleUntil&&box.top<window.innerHeight){element.setAttribute("data-qd-reveal","shown");return}
