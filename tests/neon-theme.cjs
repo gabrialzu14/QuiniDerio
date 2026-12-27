@@ -38,6 +38,13 @@ assert.match(css, /\.navIndicator::after\{[^}]*width:26px!important;height:3px!i
 assert.match(css, /\.oneXtwo button\{[^}]*--pick:184,51,255;[^}]*border-radius:14px/);
 assert.match(css, /\.oneXtwo button\.pick1\{--pick:255,36,72\}/);
 assert.match(css, /\.oneXtwo button\.pick2\{--pick:36,112,255\}/);
+// The chosen button is filled with its own colour (1 red, X violet, 2 blue), also while pressing and in the flash.
+for(const theme of [css, fs.readFileSync(path.resolve(__dirname,'../app/neon-theme-light.css'),'utf8')]){
+ assert.match(theme, /\.oneXtwo button\.active:is\(\.pick1,\.pickX,\.pick2\)\{[^}]*background:linear-gradient\([^;]*,rgb\(var\(--pick\)\)!important/);
+ assert.match(theme, /\.oneXtwo button:not\(:disabled\):active\{[^}]*background:rgba\(var\(--pick\)/);
+}
+{const q=fs.readFileSync(path.resolve(__dirname,'../app/quiniela-visual.css'),'utf8');
+ assert.match(q, /button\.pick1\{--qd-glow:rgba\(255,36,72,/);assert.match(q, /button\.pickX\{--qd-glow:rgba\(184,51,255,/);assert.match(q, /button\.pick2\{--qd-glow:rgba\(36,112,255,/);}
 assert.doesNotMatch(css, /\.oneXtwo button[^{]*\{[^}]*border-radius:50%/);
 // The chosen pick keeps white text (older rules paint the X dark with -webkit-text-fill-color).
 assert.match(css, /\.oneXtwo button\.active:is\(\.pick1,\.pickX,\.pick2\) b\{color:#fff!important;-webkit-text-fill-color:#fff!important/);

@@ -5,6 +5,11 @@ import {azar,trazarCopete,trazarNieve} from "../lib/nieve-trazo";
 import {trazarBase,trazarNieve as trazarNieveP3,type TipoNieve} from "../lib/nieve-p3";
 import "./navidad.css";
 import {preload} from "react-dom";
+import arbol from "./navidad-intro/arbol.webp";
+import bosque from "./navidad-intro/bosque.webp";
+import brazo from "./navidad-intro/brazo.webp";
+import muneco from "./navidad-intro/muneco.webp";
+import suelo from "./navidad-intro/suelo.webp";
 
 const sinCambios=()=>()=>{};
 /** En el servidor siempre es false: el tema se decide con la fecha del móvil y no hay desajustes al hidratar. */
@@ -318,90 +323,93 @@ export function GorroNavidad(){
  </svg>;
 }
 
-/* ---------- Intro de carga: Papá Noel cruza en trineo y abajo esperan el árbol y el muñeco de nieve ---------- */
-const COPITOS=Array.from({length:26},(_,i)=>{const r=azar(900+i);return{l:r()*100,s:2+r()*3.5,d:5+r()*5,t:-r()*8,o:.35+r()*.5}});
-const BOLAS:[number,number,number][]=[[38,36,0],[50,38.5,1],[62,34,2],[32,67,3],[44,70.5,0],[56,70,1],[68,65,2],[24,103,1],[37,107.5,3],[50,109,0],[63,107.5,2],[76,102,1]];
-/** Trineo de la imagen con vida: las patas de los renos galopan, los cuerpos trotan y el trineo se mece. */
-const TRINEO={src:"/navidad-trineo.webp",w:641,h:249,margen:8,fotos:16,ciclo:520};
-function TrineoVivo(){
- preload(TRINEO.src,{as:"image",fetchPriority:"high"});
+/* ---------- Intro de carga: claro nevado con el árbol encendido, el muñeco de nieve y el bosque al fondo ----------
+   Los dibujos son renders 3D iluminados con el rojo y el azul del neón del escudo; encima nieva en un lienzo. */
+/** Bombillas del árbol en la imagen (x %, y %, color): sobre cada una se enciende un halo. */
+const BOMBILLAS:[number,number,number][]=[[38.7,33.8,0],[31.7,43.2,1],[53.8,33.5,2],[33.0,73.1,3],[30.9,57.1,4],[65.0,49.1,0],[54.8,86.4,1],[62.2,59.4,2],[71.8,70.1,3],[50.3,64.6,4],[60.7,43.6,0],[51.5,43.5,1],[35.3,63.7,2],[28.2,66.6,3],[25.9,76.5,4],[44.8,20.8,0],[41.9,80.3,1],[62.0,78.7,2],[68.4,91.3,3],[69.1,41.9,4],[41.0,50.4,0],[70.1,56.8,1],[38.6,25.1,2],[61.2,71.9,3],[72.6,81.5,4],[57.6,55.1,0],[55.1,25.6,1],[48.1,57.6,2],[75.0,63.2,3],[62.0,29.2,4],[63.3,35.9,0],[42.6,68.5,1],[26.2,92.0,2],[32.6,80.2,3],[50.2,73.4,4],[28.6,85.3,0]];
+const ESTRELLA_Y=8.2;
+const TONOS_LUZ=["255,190,70","255,56,76","84,150,255","196,96,255","84,255,140"];
+const HALOS=TONOS_LUZ.map((c,k)=>BOMBILLAS.filter(b=>b[2]===k).map(([x,y])=>`radial-gradient(circle calc(var(--nv-arbol)*.075) at ${x}% ${y}%,rgba(${c},.95),rgba(${c},.5) 18%,rgba(${c},.16) 45%,rgba(${c},0))`).join(","));
+/** Si la imagen llega con la intro ya en marcha entra con un fundido, sin aparecer de golpe. */
+const suave=(el:HTMLImageElement|null)=>{if(el&&!el.complete){el.classList.add("nv-tarde");const lista=()=>el.classList.remove("nv-tarde");el.addEventListener("load",lista,{once:true});el.addEventListener("error",lista,{once:true})}};
+
+/* Nieve de la intro: polvo lejano, copos y cristales a media distancia y copos desenfocados muy cerca.
+   La posición sale del tiempo (sin acumular errores) y al pasar junto al escudo los copos cogen el color del neón. */
+type CopoIntro={capa:0|1|2|3;x:number;y:number;v:number;r:number;f:number;w:number;amp:number;giro:number;a:number};
+const CAPAS_INTRO=[{n:95,r:[.6,1.3],v:[15,28],a:[.3,.75],p:.35},{n:44,r:[2,3.9],v:[32,52],a:[.6,1],p:.7},{n:9,r:[5.5,8.5],v:[50,68],a:[.75,1],p:1},{n:10,r:[8,16],v:[82,120],a:[.2,.42],p:1.5}] as const;
+const NEON_INTRO=["#ff3b5c","#c04dff","#4a8bff"];
+type Dibujo={c:HTMLCanvasElement;lado:number};
+function copoSuave(R:number,dpr:number,borde:number):Dibujo{
+ const lado=Math.ceil(R*2*dpr),c=document.createElement("canvas");c.width=c.height=lado;const x=c.getContext("2d")!;
+ const g=x.createRadialGradient(lado/2,lado/2,0,lado/2,lado/2,lado/2);g.addColorStop(0,"rgba(255,255,255,1)");g.addColorStop(borde,"rgba(236,245,255,.82)");g.addColorStop(1,"rgba(205,226,255,0)");
+ x.fillStyle=g;x.fillRect(0,0,lado,lado);return{c,lado:lado/dpr};
+}
+function tenido(d:Dibujo,color:string):Dibujo{
+ const c=document.createElement("canvas");c.width=d.c.width;c.height=d.c.height;const x=c.getContext("2d")!;
+ x.drawImage(d.c,0,0);x.globalCompositeOperation="source-atop";x.globalAlpha=.78;x.fillStyle=color;x.fillRect(0,0,c.width,c.height);return{c,lado:d.lado};
+}
+function NieveIntro(){
  const ref=useRef<HTMLCanvasElement|null>(null);
  useEffect(()=>{
-  const lienzo=ref.current;if(!lienzo)return;
-  const ctx=lienzo.getContext("2d");if(!ctx)return;
-  let raf=0,vivo=true;const img=new Image();img.decoding="async";img.src=TRINEO.src;
-  img.onload=()=>{
-   if(!vivo)return;
-   const {w,h,margen:m,fotos}=TRINEO,H=h+m*2;
-   const tmp=document.createElement("canvas");tmp.width=w;tmp.height=h;const tc=tmp.getContext("2d");if(!tc)return;
-   tc.drawImage(img,0,0,w,h);const src=tc.getImageData(0,0,w,h).data;
-   const quieto=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-   // Cada foto del ciclo: las patas se cizallan bajo la tripa (onda a lo largo de la recua) y el cuerpo sube y baja.
-   const cuadros=Array.from({length:quieto?1:fotos},(_,f)=>{
-    const t=f/fotos,out=new ImageData(w,H),d=out.data;
-    for(let x=0;x<w;x++){
-     const reno=Math.min(1,Math.max(0,(x-138)/14)),fase=2*Math.PI*(t+x/118);
-     const bote=reno*1.8*Math.sin(fase+Math.PI/2)+(1-reno)*1.1*Math.sin(2*Math.PI*t*2),tripa=163+(x-150)*.052;
-     for(let y=0;y<H;y++){
-      const yo=y-m-bote,pata=reno*Math.min(1,Math.max(0,(yo-tripa)/52));
-      const sx=Math.round(x-(pata>0?6.5*Math.pow(pata,1.15)*Math.sin(fase):0)),sy=Math.round(yo);
-      if(sx<0||sx>=w||sy<0||sy>=h)continue;
-      const i=(sy*w+sx)*4,o=(y*w+x)*4;d[o]=src[i];d[o+1]=src[i+1];d[o+2]=src[i+2];d[o+3]=src[i+3];
-     }
-    }
-    const c=document.createElement("canvas");c.width=w;c.height=H;c.getContext("2d")?.putImageData(out,0,0);return c;
-   });
-   const pintar=(ms:number)=>{
-    const f=Math.floor(ms/TRINEO.ciclo*cuadros.length)%cuadros.length;
-    ctx.clearRect(0,0,w,H);ctx.drawImage(cuadros[f],0,0);
-    if(cuadros.length>1)raf=requestAnimationFrame(pintar);
-   };
-   raf=requestAnimationFrame(pintar);
+  const lienzo=ref.current,ctx=lienzo?.getContext("2d");if(!lienzo||!ctx)return;
+  const quieto=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  let W=0,H=0,dpr=1,raf=0,t0=0,copos:CopoIntro[]=[],dibujos:Dibujo[][]=[];
+  const medir=()=>{
+   dpr=Math.min(window.devicePixelRatio||1,2);W=lienzo.clientWidth;H=lienzo.clientHeight;lienzo.width=Math.round(W*dpr);lienzo.height=Math.round(H*dpr);
+   const base=[copoSuave(1.3,dpr,.45),cristal(3.9,dpr,false),cristal(8.5,dpr,false),copoSuave(17,dpr,.12),copoSuave(3.9,dpr,.3)];
+   dibujos=base.map(d=>[d,...NEON_INTRO.map(c=>tenido(d,c))]);
+   const r=azar(2026),k=Math.min(2,Math.max(.7,W*H/334836)),entre=([a,b]:readonly[number,number],q:number)=>a+(b-a)*q;
+   copos=CAPAS_INTRO.flatMap((c,capa)=>Array.from({length:Math.round(c.n*k)},()=>{const q=r();
+    return{capa:capa as CopoIntro["capa"],x:r(),y:r(),v:entre(c.v,q),r:entre(c.r,q),f:r()*6.28,w:.5+r()*.9,amp:(5+r()*11)*c.p,giro:(r()-.5)*1.5,a:entre(c.a,r())}}));
   };
-  return()=>{vivo=false;cancelAnimationFrame(raf)};
+  const pintar=(ms:number)=>{
+   if(!t0)t0=ms;const s=(ms-t0)/1000,t=s+30,M=22;
+   /* caja del escudo (la misma cuenta que AppSplash) y cuánto alumbra ya */
+   const cw=Math.min(W*.74,H*.4088),ch=cw/.73,cy=H*.4,neon=quieto?1:Math.min(1,s/3.8);
+   /* sobre el nombre la nieve se atenúa: siempre se lee limpio */
+   const letra=Math.min(W*.115,H*.064),nombre=cy+ch/2+letra*1.35;
+   const viento=8*t+30*Math.sin(t*.31)+9*Math.sin(t*.83+1);
+   ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,lienzo.width,lienzo.height);
+   for(const c of copos){
+    const p=CAPAS_INTRO[c.capa].p,an=W+M*2,al=H+M*2;
+    let x=(c.x*an+viento*p+Math.sin(t*c.w+c.f)*c.amp)%an;if(x<0)x+=an;x-=M;
+    const y=(c.y*al+c.v*t+Math.sin(t*c.w*1.7+c.f)*c.amp*.25)%al-M;
+    const dx=Math.max(Math.abs(x-W/2)-cw/2,0),dy=Math.max(Math.abs(y-cy)-ch/2,0),luz=Math.max(0,1-Math.hypot(dx,dy)/(cw*.34))*neon*(c.capa===3?.5:.85);
+    /* los cristales giran también sobre sí mismos y destellan al ponerse de frente */
+    const ang=c.f+t*c.giro,canto=c.capa===2?.45+.55*Math.abs(Math.cos(t*.9*c.w+c.f)):1,sobre=Math.max(0,1-Math.max(Math.abs(x-W/2)/(cw/2+14),Math.abs(y-nombre)/(letra*1.1))),brillo=(c.capa===2?.6+.4*canto:1)*(1-Math.min(1,sobre*5)*.88);
+    const juego=dibujos[c.capa===1&&c.f>4.2?4:c.capa],R=[1.3,3.9,8.5,17][c.capa],lado=juego[0].lado*c.r/R;
+    const cs=Math.cos(ang)*dpr,sn=Math.sin(ang)*dpr;ctx.setTransform(cs*canto,sn*canto,-sn,cs,x*dpr,y*dpr);
+    const pon=(d:Dibujo,a:number)=>{if(a>.01){ctx.globalAlpha=a*c.a*brillo;ctx.drawImage(d.c,-lado/2,-lado/2,lado,lado)}};
+    pon(juego[0],1-luz*.75);
+    if(luz>0){const u=Math.min(1.999,Math.max(0,(y-cy+ch/2)/ch*2)),i=Math.floor(u);pon(juego[1+i],luz*(1-u+i));pon(juego[2+i],luz*(u-i))}
+   }
+   ctx.globalAlpha=1;if(!quieto)raf=requestAnimationFrame(pintar);
+  };
+  medir();raf=requestAnimationFrame(pintar);
+  const ro=new ResizeObserver(()=>{if(lienzo.clientWidth!==W||lienzo.clientHeight!==H){medir();if(quieto)pintar(performance.now())}});ro.observe(lienzo);
+  return()=>{cancelAnimationFrame(raf);ro.disconnect()};
  },[]);
- return <canvas ref={ref} className="nv-trineo-img" width={TRINEO.w} height={TRINEO.h+TRINEO.margen*2} style={{aspectRatio:`${TRINEO.w}/${TRINEO.h+TRINEO.margen*2}`,height:"auto"}}/>;
+ return <canvas ref={ref} className="nv-nieve-intro"/>;
 }
 
 export function NavidadIntro(){
  const activa=useNavidad();
  if(!activa)return null;
+ for(const i of[suelo,arbol,muneco,bosque,brazo])preload(i.src,{as:"image"});
  return <div className="nv-intro" aria-hidden="true">
-  {COPITOS.map((c,i)=><i key={i} className="nv-copito" style={{left:c.l+"%",width:c.s,height:c.s,opacity:c.o,animationDuration:c.d+"s",animationDelay:c.t+"s"}}/>)}
-  <div className="nv-vuelo"><div className="nv-vaiven"><div className="nv-galope">
-   <svg className="nv-estela-svg" viewBox="-200 20 210 50">
-    <defs><linearGradient id="nv-estela" x1="0" x2="1"><stop offset="0" stopColor="#ffd56a" stopOpacity="0"/><stop offset="1" stopColor="#ffe9a8"/></linearGradient></defs>
-    <path className="nv-estela" d="M4 60C-30 50-62 68-100 56C-130 47-162 60-198 52"/>
-    <path className="nv-estela nv-estela-fina" d="M6 54C-24 44-58 58-96 48C-126 40-160 50-196 44"/>
-   </svg>
-   <TrineoVivo/>
-  </div></div></div>
   <div className="nv-escena">
-   <svg className="nv-suelo" viewBox="0 0 400 70" preserveAspectRatio="none">
-    <defs><linearGradient id="nv-suelo-g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#eef7ff" stopOpacity=".95"/><stop offset=".55" stopColor="#9cc4ea" stopOpacity=".55"/><stop offset="1" stopColor="#3d6fa8" stopOpacity=".15"/></linearGradient></defs>
-    <path className="nv-ladera" d="M0 34Q50 14 110 28T230 24T330 20T400 26L400 70L0 70Z"/>
-    <path className="nv-cresta" d="M0 34Q50 14 110 28T230 24T330 20T400 26"/>
-   </svg>
-   <svg className="nv-arbol" viewBox="-4 -8 108 140">
-    <path className="nv-tronco" d="M44 112L44 127L56 127L56 112"/>
-    <path className="nv-copa" d="M50 8L74 44L62 44L84 76L68 76L94 112L6 112L32 76L16 76L38 44L26 44Z"/>
-    <path className="nv-guirnalda" d="M33 33Q50 41 67 31M26 64Q50 74 74 62M18 100Q50 112 84 98"/>
-    {BOLAS.map(([x,y,c],i)=><circle key={i} cx={x} cy={y} r="2.7" className={"nv-bola nv-bola-"+c} style={{animationDelay:`${-i*.37}s`}}/>)}
-    <path className="nv-estrella" d="M50-5L52.9 1.9L60.3 2.4L54.6 7.1L56.4 14.3L50 10.4L43.6 14.3L45.4 7.1L39.7 2.4L47.1 1.9Z"/>
-   </svg>
-   <svg className="nv-muneco" viewBox="0 0 100 130">
-    <path className="nv-brazo" d="M25 88L9 74M13 78L6 79"/>
-    <g className="nv-saludo"><path className="nv-brazo" d="M75 88L91 72M87 76L94 76.5"/></g>
-    <circle cx="50" cy="96" r="28" className="nv-bola-nieve"/>
-    <circle cx="50" cy="50" r="19" className="nv-bola-nieve"/>
-    <path className="nv-sombrero" d="M40 34L42 14L58 14L60 34M35 34L65 34"/><path className="nv-cinta" d="M41.5 29L58.5 29"/>
-    <path className="nv-ojos" d="M40 47Q43 42.5 46 47M54 47Q57 42.5 60 47"/>
-    <circle cx="38" cy="55" r="3.2" className="nv-mejilla"/><circle cx="62" cy="55" r="3.2" className="nv-mejilla"/>
-    <path className="nv-zanahoria" d="M50 50L63 53L50 55Z"/>
-    <path className="nv-sonrisa" d="M41 57Q50 67 59 57"/>
-    <path className="nv-bufanda" d="M33 67Q50 75 67 67M60 71L65 85"/>
-    <g className="nv-botones"><circle cx="50" cy="86" r="2.6"/><circle cx="50" cy="97" r="2.6"/><circle cx="50" cy="108" r="2.6"/></g>
-   </svg>
+   <i className="nv-bosque" style={{backgroundImage:`url(${bosque.src})`}}/>
+   <i className="nv-suelo" style={{backgroundImage:`linear-gradient(180deg,rgba(2,3,8,0) 45%,rgba(2,3,8,.6)),url(${suelo.src})`}}/>
+   <div className="nv-arbol">
+    <img ref={suave} src={arbol.src} width={arbol.width} height={arbol.height} alt="" decoding="async"/>
+    {HALOS.map((h,k)=><i key={k} className="nv-halos" style={{backgroundImage:h,animationDelay:`${-k*.62}s`,animationDuration:`${1.5+k*.22}s`}}/>)}
+    <i className="nv-estrella" style={{top:ESTRELLA_Y+"%"}}/>
+   </div>
+   <div className="nv-muneco">
+    <img ref={suave} className="nv-saludo" src={brazo.src} width={brazo.width} height={brazo.height} alt="" decoding="async"/>
+    <img ref={suave} src={muneco.src} width={muneco.width} height={muneco.height} alt="" decoding="async"/>
+   </div>
   </div>
+  <NieveIntro/>
  </div>;
 }

@@ -254,15 +254,17 @@ html:not([data-theme="light"]) body.qdModern .qdTab-quiniela .matchCard.qdStadiu
 html:not([data-theme="light"]) body.qdModern .qdTab-quiniela .matchCard.qdStadiumMatch .oneXtwo button b{font-family:var(--font-display)!important;font-weight:800!important;color:#fff!important}
 html:not([data-theme="light"]) body.qdModern .qdTab-quiniela .matchCard.qdStadiumMatch .oneXtwo button small{font-family:var(--font-display)!important;font-weight:600!important;color:#a9bbdb!important}
 html:not([data-theme="light"]) body.qdModern .qdTab-quiniela .matchCard.qdStadiumMatch .oneXtwo button.active:is(.pick1,.pickX,.pick2){
- border-width:1.5px!important;border-color:rgb(var(--pick))!important;background:rgba(var(--pick),.28)!important;color:#fff!important;
- box-shadow:0 0 10px rgba(var(--pick),.75),0 0 18px rgba(var(--pick),.3),inset 0 0 14px rgba(var(--pick),.45)!important;
+ border-width:1.5px!important;border-color:rgb(var(--pick))!important;color:#fff!important;
+ background:linear-gradient(165deg,rgba(255,255,255,.16),rgba(255,255,255,0) 42%,rgba(0,0,0,.28)),rgb(var(--pick))!important;
+ box-shadow:0 0 10px rgba(var(--pick),.75),0 0 20px rgba(var(--pick),.35),inset 0 1px rgba(255,255,255,.35)!important;
 }
 /* Room under the 1·X·2 row so the selected glow fades out before the card edge instead of being cut. */
 html:not([data-theme="light"]) body.qdModern .qdTab-quiniela .matchCard.qdStadiumMatch .qdPickPanel{padding-bottom:16px!important}
 html:not([data-theme="light"]) body.qdModern .qdTab-quiniela .matchCard.qdStadiumMatch .oneXtwo button.active:is(.pick1,.pickX,.pick2) b{color:#fff!important;-webkit-text-fill-color:#fff!important;text-shadow:0 0 10px #fff!important}
 html:not([data-theme="light"]) body.qdModern .qdTab-quiniela .matchCard.qdStadiumMatch .oneXtwo button.active:is(.pick1,.pickX,.pick2) small{color:#fff!important;-webkit-text-fill-color:#fff!important;text-shadow:none!important}
 html:not([data-theme="light"]) body.qdModern .qdTab-quiniela .matchCard.qdStadiumMatch .oneXtwo button.active:is(.pick1,.pickX,.pick2)::after{content:none!important}
-html:not([data-theme="light"]) body.qdModern .qdTab-quiniela .matchCard.qdStadiumMatch .oneXtwo button:not(:disabled):active{box-shadow:0 0 14px rgba(var(--pick),.5)!important}
+html:not([data-theme="light"]) body.qdModern .qdTab-quiniela .matchCard.qdStadiumMatch .oneXtwo button:not(:disabled):active{background:rgba(var(--pick),.4)!important;border-color:rgb(var(--pick))!important;box-shadow:0 0 14px rgba(var(--pick),.6)!important}
+html:not([data-theme="light"]) body.qdModern .qdTab-quiniela .matchCard.qdStadiumMatch .oneXtwo button.active:not(:disabled):active{background:linear-gradient(165deg,rgba(255,255,255,.16),rgba(255,255,255,0) 42%,rgba(0,0,0,.28)),rgb(var(--pick))!important}
 /* Confirm bar: navy glass, and the button becomes the «letrero vivo» once it can be pressed. */
 html:not([data-theme="light"]) body.qdModern .qdTab-quiniela .roundDock{
  background:rgba(8,28,60,.9)!important;border-color:var(--night-line)!important;

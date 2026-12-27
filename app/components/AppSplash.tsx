@@ -4,7 +4,6 @@ import {montserrat} from "../fonts/montserrat";
 import CREST from "./neon-crest.json";
 import "./app-splash.css";
 import {NavidadIntro} from "./Navidad";
-import {esNavidad,VUELO_DURACION,VUELO_INICIO} from "../lib/navidad";
 
 
 /* Pantalla de carga inicial: intro de neón. Cada línea del escudo vectorizado del CD Derio se dibuja desde cero
@@ -110,7 +109,6 @@ export default function AppSplash({ready}:{ready:boolean}){
  const canvas=useRef<HTMLCanvasElement>(null),word=useRef<HTMLDivElement>(null);
  const [entering,setEntering]=useState(false);
  const [wordTop,setWordTop]=useState<number|null>(null);
- const [crestTop,setCrestTop]=useState<number|null>(null);
  useEffect(()=>{
   tapped=false;
   const cv=canvas.current;if(!cv)return;
@@ -120,8 +118,7 @@ export default function AppSplash({ready}:{ready:boolean}){
   const place=()=>{r.resize();const{W,H}=r.size(),b=crestBox(W,H);setWordTop(b.y+b.ch+Math.min(W*.115,H*.064)*.85);r.draw(Math.min(t,DRAW_END+.6));light()};
   /* when the animation ends the app opens by itself, no tap needed */
   const finish=()=>{setEntering(true);tapIntro()};
-  /* En Navidad la intro dura hasta que Papá Noel ha cruzado la pantalla entera. */
-  const fin=esNavidad()?Math.max(DRAW_END+.6,VUELO_INICIO+VUELO_DURACION+.1):DRAW_END+.6;
+  const fin=DRAW_END+.6;
   const tick=(now:number)=>{if(!start)start=now;t=(now-start)/1000;r.draw(Math.min(t,DRAW_END+.6));light();
    if(t<fin)raf=requestAnimationFrame(tick);else finish()};
   place();
@@ -131,7 +128,7 @@ export default function AppSplash({ready}:{ready:boolean}){
  },[]);
  const enter=()=>{setEntering(true);tapIntro()};
  return <div className={"qdNeonIntro qdSplash"+(ready?" is-ready":"")} role="button" tabIndex={0} aria-label="QuiniDerio. Entrando en la app"
-  style={crestTop===null?undefined:{"--qd-crest-top":crestTop+"px"} as CSSProperties} onClick={enter} onKeyDown={e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();enter()}}}>
+  onClick={enter} onKeyDown={e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();enter()}}}>
   <canvas ref={canvas} aria-hidden="true"/>
   <NavidadIntro/>
   <div ref={word} className={"qdNeonWord "+montserrat.className} style={{top:wordTop??undefined,visibility:wordTop===null?"hidden":undefined,"--lit":0} as CSSProperties} aria-hidden="true">
@@ -156,9 +153,13 @@ export function releaseSplash(){
  ghost.classList.add("is-leaving");
  ghost.setAttribute("aria-hidden","true");
  ghost.removeAttribute("role");ghost.removeAttribute("aria-label");ghost.removeAttribute("tabindex");
- const from=live.querySelector("canvas"),to=ghost.querySelector("canvas");
- if(from&&to){to.width=from.width;to.height=from.height;to.getContext("2d")?.drawImage(from,0,0)}
+ /* a cloned canvas is blank: copy the neon and, at Christmas, the snow */
+ const copies=ghost.querySelectorAll("canvas");
+ live.querySelectorAll("canvas").forEach((from,i)=>{const to=copies[i];if(to){to.width=from.width;to.height=from.height;to.getContext("2d")?.drawImage(from,0,0)}});
  document.body.appendChild(ghost);
+ /* and its animations would start again: they carry on from where the intro left them */
+ const twins=ghost.querySelectorAll("*");
+ live.querySelectorAll("*").forEach((el,i)=>{const now=twins[i]?.getAnimations?.();if(now?.length)el.getAnimations().forEach((a,k)=>{if(now[k])now[k].currentTime=a.currentTime})});
  const done=()=>ghost.remove();
  ghost.addEventListener("animationend",event=>{if(event.target===ghost)done()});
  window.setTimeout(done,900);

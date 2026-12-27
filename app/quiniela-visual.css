@@ -252,32 +252,32 @@ html body.qdModern .qdTab-quiniela .qdStadiumMatch .oneXtwo button small{
 }
 html body.qdModern .qdTab-quiniela .qdStadiumMatch .oneXtwo button:not(:disabled):active{
  transform:scale(.94)!important;
- box-shadow:inset 0 0 0 1px rgba(255,255,255,.36),0 0 16px rgba(80,160,252,.29)!important;
+ box-shadow:inset 0 0 0 1px rgba(255,255,255,.36),0 0 16px var(--qd-glow)!important;
 }
 html body.qdModern .qdTab-quiniela .qdStadiumMatch .oneXtwo button[aria-pressed="true"]{
  border-width:2px!important;
  animation:qdQuinielaPickSelect .25s cubic-bezier(.16,.82,.29,1) both!important;
 }
 html body.qdModern .qdTab-quiniela .qdStadiumMatch .oneXtwo button.active.pick1{
- background:#176ed5!important;
- border-color:#8ad0ff!important;
- box-shadow:0 0 0 1px rgba(132,197,255,.28),0 0 19px rgba(32,133,245,.35)!important;
+ background:#ff2448!important;
+ border-color:#ff2448!important;
+ box-shadow:0 0 18px rgba(255,36,72,.4)!important;
  color:#fff!important;
 }
 html body.qdModern .qdTab-quiniela .qdStadiumMatch .oneXtwo button.active.pickX{
- background:#f7faff!important;
- border-color:#fff!important;
- box-shadow:0 0 0 2px rgba(103,189,255,.72),0 0 18px rgba(80,174,255,.44)!important;
- color:#142d54!important;
+ background:#b833ff!important;
+ border-color:#b833ff!important;
+ box-shadow:0 0 18px rgba(184,51,255,.4)!important;
+ color:#fff!important;
 }
 html body.qdModern .qdTab-quiniela .qdStadiumMatch .oneXtwo button.active.pickX b,
 html body.qdModern .qdTab-quiniela .qdStadiumMatch .oneXtwo button.active.pickX small{
- color:#142d54!important;
+ color:#fff!important;
 }
 html body.qdModern .qdTab-quiniela .qdStadiumMatch .oneXtwo button.active.pick2{
- background:#d62e46!important;
- border-color:#ff8493!important;
- box-shadow:0 0 0 1px rgba(255,135,151,.25),0 0 18px rgba(235,51,84,.34)!important;
+ background:#2470ff!important;
+ border-color:#2470ff!important;
+ box-shadow:0 0 18px rgba(36,112,255,.4)!important;
  color:#fff!important;
 }
 @keyframes qdQuinielaPickSelect{
@@ -397,23 +397,23 @@ html[data-theme="light"] body.qdModern .qdTab-quiniela .qdStadiumMatch .oneXtwo 
  outline-offset:2px!important;
 }
 html[data-theme="light"] body.qdModern .qdTab-quiniela .qdStadiumMatch .oneXtwo button[aria-pressed="true"].pick1{
- background:#1767e8!important;
- border-color:#98d2ff!important;
+ background:#ff2448!important;
+ border-color:#ff2448!important;
  color:#fff!important;
 }
 html[data-theme="light"] body.qdModern .qdTab-quiniela .qdStadiumMatch .oneXtwo button[aria-pressed="true"].pickX{
- background:#fff!important;
- border-color:#81bcf4!important;
- color:#14243b!important;
+ background:#b833ff!important;
+ border-color:#b833ff!important;
+ color:#fff!important;
 }
 html[data-theme="light"] body.qdModern .qdTab-quiniela .qdStadiumMatch .oneXtwo button[aria-pressed="true"].pick2{
- background:#dc1431!important;
- border-color:#ff819a!important;
+ background:#2470ff!important;
+ border-color:#2470ff!important;
  color:#fff!important;
 }
 html[data-theme="light"] body.qdModern .qdTab-quiniela .qdStadiumMatch .oneXtwo button[aria-pressed="true"].pickX :is(b,small){
- color:#14243b!important;
- -webkit-text-fill-color:#14243b!important;
+ color:#fff!important;
+ -webkit-text-fill-color:#fff!important;
  opacity:1!important;
 }
 html[data-theme="light"] body.qdModern .qdTab-quiniela .qdStadiumMatch .oneXtwo button[aria-pressed="true"]:is(.pick1,.pick2) :is(b,small){
@@ -459,9 +459,9 @@ html body.qdModern .qdTab-quiniela .qdStadiumMatch .qdFixtureStatus-suspended i{
 html body.qdModern .qdTab-quiniela .qdStadiumMatch .oneXtwo button{min-height:54px!important;border-radius:12px!important;overflow:hidden!important}
 html body.qdModern .qdTab-quiniela .qdStadiumMatch .oneXtwo button b{font-size:21px!important}
 html body.qdModern .qdTab-quiniela .qdStadiumMatch .oneXtwo button[aria-pressed="true"]{border-width:1px!important;outline:none!important;animation:qdQuinielaPickSelect .21s ease-out both!important}
-html body.qdModern .qdTab-quiniela .qdStadiumMatch .oneXtwo button.active.pick1{border-color:#67b6ff!important;box-shadow:inset 0 0 0 1px rgba(200,234,255,.26),0 3px 12px rgba(7,57,128,.18)!important}
-html body.qdModern .qdTab-quiniela .qdStadiumMatch .oneXtwo button.active.pickX{border-color:#a3c8eb!important;box-shadow:inset 0 0 0 1px rgba(38,91,141,.22),0 3px 12px rgba(7,57,128,.12)!important}
-html body.qdModern .qdTab-quiniela .qdStadiumMatch .oneXtwo button.active.pick2{border-color:#ff899d!important;box-shadow:inset 0 0 0 1px rgba(255,224,233,.25),0 3px 12px rgba(122,26,52,.18)!important}
+html body.qdModern .qdTab-quiniela .qdStadiumMatch .oneXtwo button.active.pick1{border-color:rgb(255,36,72)!important;box-shadow:inset 0 0 0 1px rgba(255,255,255,.22),0 3px 12px rgba(255,36,72,.3)!important}
+html body.qdModern .qdTab-quiniela .qdStadiumMatch .oneXtwo button.active.pickX{border-color:rgb(184,51,255)!important;box-shadow:inset 0 0 0 1px rgba(255,255,255,.22),0 3px 12px rgba(184,51,255,.3)!important}
+html body.qdModern .qdTab-quiniela .qdStadiumMatch .oneXtwo button.active.pick2{border-color:rgb(36,112,255)!important;box-shadow:inset 0 0 0 1px rgba(255,255,255,.22),0 3px 12px rgba(36,112,255,.3)!important}
 html body.qdModern .qdTab-quiniela .qdStadiumMatch .oneXtwo button.active::after{content:none!important;display:none!important}
 html body.qdModern .qdTab-quiniela .qdStadiumMatch .qdPickLocked{
  margin:5px auto 0!important;text-align:center!important;color:#ffc78d!important;font-size:10px!important;
@@ -558,34 +558,33 @@ html body.qdModern .qdSaveToastTick path{
  * Small labels sit on the darker lower half (white text >= 5:1).
  */
 html body.qdModern .qdTab-quiniela .qdStadiumMatch .oneXtwo button{--qd-glow:rgba(90,170,255,.55);overflow:hidden!important}
-html body.qdModern .qdTab-quiniela .qdStadiumMatch .oneXtwo button.pick1{--qd-glow:rgba(45,145,255,.78)}
-html body.qdModern .qdTab-quiniela .qdStadiumMatch .oneXtwo button.pickX{--qd-glow:rgba(150,210,255,.85)}
-html body.qdModern .qdTab-quiniela .qdStadiumMatch .oneXtwo button.pick2{--qd-glow:rgba(255,48,78,.78)}
+html body.qdModern .qdTab-quiniela .qdStadiumMatch .oneXtwo button.pick1{--qd-glow:rgba(255,36,72,.78)}
+html body.qdModern .qdTab-quiniela .qdStadiumMatch .oneXtwo button.pickX{--qd-glow:rgba(184,51,255,.78)}
+html body.qdModern .qdTab-quiniela .qdStadiumMatch .oneXtwo button.pick2{--qd-glow:rgba(36,112,255,.8)}
 html body.qdModern .qdTab-quiniela .qdStadiumMatch .oneXtwo button:not(:disabled):active{
  transform:scale(.94)!important;
  filter:brightness(1.2) saturate(1.15)!important;
  box-shadow:0 0 0 2px var(--qd-glow),0 0 30px 2px var(--qd-glow)!important;
 }
 html body.qdModern.qdModern .qdTab-quiniela .qdStadiumMatch .oneXtwo button[aria-pressed="true"].pick1{
- background:#1767e8!important;
- background-image:linear-gradient(165deg,#4597ff 0%,#1767e8 48%,#1158d8 100%)!important;
- border-color:#b4ddff!important;color:#fff!important;
- box-shadow:inset 0 1px rgba(255,255,255,.45),0 0 0 1px rgba(150,205,255,.5),0 0 24px rgba(40,140,255,.72),0 8px 20px rgba(17,88,216,.45)!important;
+ background:#ff2448!important;
+ background-image:linear-gradient(165deg,#ff4f6b 0%,#ff2448 45%,#c8102e 100%)!important;
+ border-color:#ff2448!important;color:#fff!important;
+ box-shadow:inset 0 1px rgba(255,255,255,.4),0 0 20px rgba(255,36,72,.6)!important;
 }
 html body.qdModern.qdModern .qdTab-quiniela .qdStadiumMatch .oneXtwo button[aria-pressed="true"].pickX{
- background:#fff!important;
- background-image:linear-gradient(165deg,#ffffff 0%,#f1f6ff 55%,#dfeaff 100%)!important;
- border-color:#fff!important;color:#10284d!important;
- box-shadow:inset 0 1px #fff,0 0 0 2px rgba(120,200,255,.9),0 0 26px rgba(130,200,255,.75)!important;
+ background:#b833ff!important;
+ background-image:linear-gradient(165deg,#c964ff 0%,#b833ff 45%,#8a1fd6 100%)!important;
+ border-color:#b833ff!important;color:#fff!important;
+ box-shadow:inset 0 1px rgba(255,255,255,.4),0 0 20px rgba(184,51,255,.6)!important;
 }
 html body.qdModern.qdModern .qdTab-quiniela .qdStadiumMatch .oneXtwo button[aria-pressed="true"].pick2{
- background:#dc1431!important;
- background-image:linear-gradient(165deg,#ff4f64 0%,#dc1431 48%,#c8102e 100%)!important;
- border-color:#ffb3bd!important;color:#fff!important;
- box-shadow:inset 0 1px rgba(255,255,255,.4),0 0 0 1px rgba(255,150,165,.5),0 0 24px rgba(255,40,70,.7),0 8px 20px rgba(200,16,46,.45)!important;
+ background:#2470ff!important;
+ background-image:linear-gradient(165deg,#5290ff 0%,#2470ff 45%,#1152d6 100%)!important;
+ border-color:#2470ff!important;color:#fff!important;
+ box-shadow:inset 0 1px rgba(255,255,255,.4),0 0 20px rgba(36,112,255,.6)!important;
 }
-html body.qdModern.qdModern .qdTab-quiniela .qdStadiumMatch .oneXtwo button[aria-pressed="true"].pickX :is(b,small){color:#10284d!important;-webkit-text-fill-color:#10284d!important}
-html body.qdModern.qdModern .qdTab-quiniela .qdStadiumMatch .oneXtwo button[aria-pressed="true"]:is(.pick1,.pick2) :is(b,small){color:#fff!important;-webkit-text-fill-color:#fff!important;text-shadow:0 1px 2px rgba(0,0,0,.25)}
+html body.qdModern.qdModern .qdTab-quiniela .qdStadiumMatch .oneXtwo button[aria-pressed="true"]:is(.pick1,.pickX,.pick2) :is(b,small){color:#fff!important;-webkit-text-fill-color:#fff!important;text-shadow:0 1px 2px rgba(0,0,0,.25)}
 /* Sheen across the top of the chosen button. */
 html body.qdModern .qdTab-quiniela .qdStadiumMatch .oneXtwo button[aria-pressed="true"]::after{
  content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;
