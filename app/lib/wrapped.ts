@@ -29,6 +29,9 @@ export function wrappedExpired(snap: WrappedSnapshot, untilRoundStatuses: string
   return untilRoundStatuses.length > 0 && untilRoundStatuses.every(s => DONE.has(String(s)));
 }
 
+/** Equipos de cada liga (los mismos que en `teamData`): sirve para dibujar el puesto de cada Derio sobre su tabla. */
+export const WRAPPED_TEAM_SIZE: Record<string, number> = {"Derio A": 18, "Derio B": 18, "Derio Fem": 16, "Derio Fem B": 16, "Juvenil A": 18, "Juvenil B": 16, "Cadete B": 15};
+
 export type WrappedSeason = Partial<{
   positions: Record<string, string>;
   highest: string; lowest: string;
