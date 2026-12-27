@@ -41,5 +41,7 @@ assert.match(motion, /mask-image:linear-gradient\(90deg,transparent 0,#000 10px/
 assert.match(motion, /\.qdRoundNavigator::after\{content:none!important\}/);
 assert.match(extra, /nav.liquidNav.qdMotionNav.qdMotionNav .navIndicator\{background:transparent!important;background-image:none!important/);
 assert.match(motion, /\.qdRoundJump\{overflow:visible;/);
-assert.match(motion, /\.qdRoundJump:is\(\.is-entering,\.is-leaving\)\{overflow:hidden\}/);
+// The pill keeps "is-entering" for as long as it is shown, so it must never clip its own glow.
+assert.doesNotMatch(motion, /\.qdRoundJump[^{}]*\{[^}]*overflow:hidden/);
+assert.match(motion, /\.qdRoundJump\.is-leaving\{clip-path:inset\(-24px -24px -6px -24px\)\}/);
 console.log('Passed neon light theme: generated from the dark neon theme, readable text, night photo cards, hand-tuned extras and an unclipped round rail.');

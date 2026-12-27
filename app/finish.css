@@ -70,3 +70,51 @@ html body.qdModern.qdModern .rankingRow .rankingMoveCell .rankingMove.up{color:#
 html body.qdModern.qdModern .rankingRow .rankingMoveCell .rankingMove.down{color:#ff7d92!important}
 html[data-theme="light"] body.qdModern.qdModern .rankingRow .rankingMoveCell .rankingMove.up{color:#05724f!important}
 html[data-theme="light"] body.qdModern.qdModern .rankingRow .rankingMoveCell .rankingMove.down{color:#ae1f37!important}
+
+/* ---------- Quiniela ---------- */
+/* La tarjeta del partido es nocturna en los dos modos: sus textos son blancos siempre. */
+html body.qdModern .matchCard.qdStadiumMatch{
+ --fx-surface:radial-gradient(120% 260px at 50% -70px,rgba(104,152,255,.24),rgba(104,152,255,0) 72%),linear-gradient(180deg,#0f2f62,#0a2146);
+ --fx-line:rgba(130,175,255,.2);--fx-lip:rgba(255,255,255,.11);
+}
+/* En claro, 1 X 2 también enseñan su color antes de elegir, igual que en oscuro. */
+html[data-theme="light"] body.qdModern.qdModern.qdModern .qdTab-quiniela .matchCard.qdStadiumMatch .oneXtwo button:not(.active):not(:active){border:1.5px solid rgba(var(--pick),.62)!important;background:rgba(var(--pick),.12)!important}
+/* Equipo que descansa: escudo a un lado y nombre con el aviso debajo, sin otra caja dentro. */
+html body.qdModern.qdModern.qdModern .matchCard.restCard{display:grid!important;grid-template-columns:52px minmax(0,1fr)!important;column-gap:14px!important;align-items:center!important;padding:16px 18px 20px!important;min-height:0!important}
+html body.qdModern.qdModern.qdModern .restCard .matchMeta{grid-column:1/-1;margin:0 0 12px!important;padding:0!important}
+html body.qdModern.qdModern.qdModern .restCard .restTeam{display:contents!important}
+html body.qdModern.qdModern.qdModern .restCard .restTeam .crestBox{grid-column:1;grid-row:2/4;justify-self:center}
+html body.qdModern.qdModern.qdModern .restCard .restTeam>div:last-child{grid-column:2;grid-row:2;align-self:end}
+html body.qdModern.qdModern.qdModern .restCard .restTeam b{font-family:var(--font-display)!important;font-size:17px!important;font-weight:700!important}
+html body.qdModern.qdModern.qdModern .restCard .restNotice{grid-column:2;grid-row:3;align-self:start;margin:3px 0 0!important;padding:0!important;border:0!important;background:none!important;text-align:left!important;font-size:13px!important;font-weight:500!important;color:var(--fx-soft)!important}
+
+/* ---------- Pronósticos de la jornada ---------- */
+/* Sin caja alrededor: cada partido es su propia tarjeta. */
+html body.qdModern.qdModern.qdModern .predictionsPage .unifiedRoundPredictions.unifiedRoundPredictions{background:none!important;border:0!important;border-radius:0!important;box-shadow:none!important;padding:0!important;overflow:visible!important}
+html body.qdModern.qdModern.qdModern .predictionsPage .matchRivalsCard{padding:12px!important;margin-top:0!important}
+html:not([data-theme="light"]) body.qdModern.qdModern.qdModern .predictionsPage .matchRivalsCard .matchRivalsFixture{background:linear-gradient(180deg,#071b3e,#0a2450)!important;border:1px solid rgba(130,175,255,.16)!important;box-shadow:inset 0 1px 6px rgba(0,5,22,.5)!important}
+html[data-theme="light"] body.qdModern.qdModern.qdModern .predictionsPage .matchRivalsCard .matchRivalsFixture{background:linear-gradient(180deg,#e7effc,#f4f8ff)!important;border:1px solid rgba(27,86,190,.18)!important;box-shadow:none!important}
+/* Flechas de la tabla: a plena intensidad. */
+html body.qdModern.qdModern .rankingRow .rankingMoveCell :is(.rankingMove,.rankingMove span){opacity:1!important}
+/* Dentro de un participante desplegado la tabla de tarjetas es más estrecha. */
+.spRivalBody .spCards tbody th{padding-left:1px!important;font-size:11px!important}
+html body.qdModern .rankingRowButton>.rankingMoveCell{opacity:1!important}
+/* La cifra del líder, en la tinta de la tabla. */
+html[data-theme="light"] body.qdModern.qdModern.qdModern .dashboard .rankingRows .rankingRowButton.rankingRowButton.rankingLeader>strong span{color:inherit!important}
+/* 1 rojo, X violeta y 2 azul también en los pronósticos que no acertaron (en claro salían con otros colores). */
+html[data-theme="light"] body.qdModern.qdModern .predictionsPage .matchRivalsCard .matchRivalsPlayers .pickResult.hasPick:not(.predictionCorrect){border:1.5px solid rgb(var(--pick))!important;background:rgba(var(--pick),.22)!important;color:#242424!important}
+/* Aviso alineado a la izquierda, con aire a la derecha. */
+html body.qdModern.qdModern .predictionsPage .matchRivalsCard .matchRivalsEmpty.matchRivalsEmpty{text-align:left!important;padding:4px 80px 12px 6px!important;font-size:13px!important}
+/* Móviles estrechos: menos aire entre columnas para que el nombre quepa entero. */
+@media(max-width:374px){
+ html body.qdModern.qdModern .dashboard .rankingHeader.hasMoves,
+ html body.qdModern.qdModern.qdModern .dashboard .rankingRows.hasMoves .rankingRowButton.rankingRowButton.rankingRowButton.rankingRowButton.rankingRowButton{grid-template-columns:22px minmax(0,1fr) 24px minmax(28px,auto)!important;column-gap:7px!important;padding-left:13px!important;padding-right:12px!important}
+ html body.qdModern.qdModern.qdModern .dashboard .rankingRows .rankingRowButton.rankingRowButton.rankingRowButton.rankingRowButton.rankingRowButton .rankingPlayer{gap:8px!important}
+ html body.qdModern.qdModern.qdModern .dashboard .rankingRows .rankingRowButton.rankingRowButton.rankingRowButton.rankingRowButton.rankingRowButton .rankingAvatar{width:32px!important;height:32px!important}
+ html body.qdModern.qdModern.qdModern .dashboard .rankingRows .rankingRowButton.rankingRowButton.rankingRowButton.rankingRowButton.rankingRowButton .rankingPlayer>span:last-child{font-size:14px!important}
+}
+
+/* Ordenador: el menú lateral solo existe en Inicio; en las demás pestañas se muestra la barra de abajo. */
+@media(min-width:901px){
+ html body.qdModern.qdModern nav.liquidNav.qdMotionNav:not(:has(>button:first-of-type.active)){display:grid!important}
+}

@@ -1,5 +1,5 @@
 "use client";
-import {useEffect,useLayoutEffect,useMemo,useRef,useState,useSyncExternalStore,type CSSProperties,type RefObject} from "react";
+import {memo,useEffect,useLayoutEffect,useMemo,useRef,useState,useSyncExternalStore,type CSSProperties,type RefObject} from "react";
 import {esNavidad} from "../lib/navidad";
 import {azar,trazarCopete,trazarMonton,trazarNieve} from "../lib/nieve-trazo";
 import {trazarBase,trazarNieve as trazarNieveP3,type TipoNieve} from "../lib/nieve-p3";
@@ -117,8 +117,9 @@ function guirnaldaHtml(ancho:number){
 }
 /** Nieve fija sobre la barra de navegación. Va DENTRO de la propia barra (que no recorta lo que sobresale):
  *  se mueve con ella sin medir posiciones ni recolocarse, así que no puede parpadear al cambiar de pestaña.
- *  Solo se vuelve a dibujar si cambia el ancho de la barra (girar el móvil). */
-export function NieveBarra(){
+ *  Solo se vuelve a dibujar si cambia el ancho de la barra (girar el móvil): va con memo y los destellos son siempre
+ *  el mismo objeto, porque React reescribe el innerHTML en cuanto le llega uno nuevo aunque el texto sea igual. */
+export const NieveBarra=memo(function NieveBarra(){
  const ref=useRef<SVGSVGElement>(null);
  const[forma,setForma]=useState<{w:number;r:number}>({w:0,r:24});
  useLayoutEffect(()=>{
@@ -134,7 +135,7 @@ export function NieveBarra(){
   if(!w)return null;
   const atras=trazarNieve({ancho:w,radio:r,semilla:77,forma:7,alto:17,caida:1});
   const frente=trazarNieve({ancho:w,radio:r,semilla:2026,forma:9,alto:10,caida:6.5});
-  return{atras,frente,destellos:destellosSvg([...frente.destellos,...atras.destellos])};
+  return{atras,frente,destellos:{__html:destellosSvg([...frente.destellos,...atras.destellos])}};
  },[w,r]);
  return <svg ref={ref} className="nv-barra" width={w||1} height={50} viewBox={`0 -30 ${w||1} 50`} aria-hidden="true">
   {dibujo&&<>
@@ -145,9 +146,9 @@ export function NieveBarra(){
   <path className="nv-n-nieve" d={dibujo.frente.nieve}/>
   <path className="nv-n-grano" d={dibujo.frente.nieve}/>
   <path className="nv-n-brillo" d={dibujo.frente.brillo}/>
-  <g dangerouslySetInnerHTML={{__html:dibujo.destellos}}/></>}
+  <g dangerouslySetInnerHTML={dibujo.destellos}/></>}
  </svg>;
-}
+});
 
 /* ---------- Copete de nieve en lo alto de algunos botones 1 X 2 ---------- */
 /** El azar sale del partido: en cada partido uno o dos botones llevan nieve, y no cambia al pulsar. */
@@ -198,10 +199,12 @@ function zonaLibre(el:HTMLElement,zonas:{l:number;r:number;t:number;b:number}[])
  while(w.nextNode()){if(!w.currentNode.textContent?.trim())continue;rango.selectNodeContents(w.currentNode);for(const q of rango.getClientRects())if(choca(q))return false}
  return true;
 }
-function elegirAdorno(el:HTMLElement,desde:number){
+/** Un adorno que quepa de verdad y que no haya salido ya en esta pestaña. */
+function elegirAdorno(el:HTMLElement,desde:number,usados:Set<number>){
  const c=el.getBoundingClientRect();
  for(const talla of TALLAS)for(const lado of ["der","izq"] as const)for(let k=0;k<ADORNOS_P.length;k++){
-  const n=(desde+k)%ADORNOS_P.length,w=ADORNOS_P[n].w*talla,h=ADORNOS_P[n].h*talla,x=lado==="der"?c.right-w-MARGEN:c.left+MARGEN;
+  const n=(desde+k)%ADORNOS_P.length;if(usados.has(n))continue;
+  const w=ADORNOS_P[n].w*talla,h=ADORNOS_P[n].h*talla,x=lado==="der"?c.right-w-MARGEN:c.left+MARGEN;
   if(c.height<h+16)continue;
   if(zonaLibre(el,[{l:x-4,r:x+w+4,t:c.bottom-h-7,b:c.bottom},{l:c.left,r:c.right,t:c.bottom-ALTO_BASE,b:c.bottom}]))return{n,lado,talla};
  }
@@ -242,7 +245,7 @@ export function NieveRecuadros({tab}:{tab:string}){
   const puestos=new Map<HTMLElement,Posado>();
   let siguiente=base%REPARTO.length;
   const colocar=()=>{
-   const vistos=new Set<HTMLElement>();let colgados=0,previoColgado=false,puestosBase=0,turno=base%ADORNOS_P.length,i=0,previo=false;
+   const vistos=new Set<HTMLElement>();let colgados=0,previoColgado=false,puestosBase=0,turno=base%ADORNOS_P.length,i=0,previo=false;const usados=new Set<number>();
    const cajas:HTMLElement[]=[];
    const tw=document.createTreeWalker(pagina,NodeFilter.SHOW_ELEMENT,{acceptNode:n=>{
     const el=n as HTMLElement;
@@ -274,7 +277,7 @@ export function NieveRecuadros({tab}:{tab:string}){
     const claveBase=`${w}|${h}|${el.textContent?.length}|${i}|${previo}`;
     if(claveBase!==p.claveBase){
      p.claveBase=claveBase;p.base?.remove();p.base=null;p.adorno=-1;
-     const e=!(previo&&i%3===2)&&h>=70&&puestosBase<MAX_ADORNOS?elegirAdorno(el,turno):null;
+     const e=!(previo&&i%3===2)&&h>=70&&puestosBase<MAX_ADORNOS?elegirAdorno(el,turno,usados):null;
      if(e){
       const a=ADORNOS_P[e.n],aw=a.w*e.talla,s=base+p.n*104729,t=trazarBase({ancho:w,radio,semilla:s,lado:e.lado,alto:ALTO_BASE});
       const izq=e.lado==="der"?w-aw-MARGEN:MARGEN,centro=izq+aw/2,delante=trazarMonton({ancho:w,radio,semilla:s+1,centro,largo:(a.pie||a.w)*e.talla*1.5,alto:6.5});
@@ -292,7 +295,7 @@ export function NieveRecuadros({tab}:{tab:string}){
     }
     previoColgado=!!p.base?.dataset.cuelga;
     if(p.base?.dataset.cuelga){p.base.style.top="2px";colgados++}
-    else if(p.base){p.base.style.top=`${h}px`;puestosBase++;turno=p.adorno+1}
+    else if(p.base){p.base.style.top=`${h}px`;puestosBase++;usados.add(p.adorno);turno=p.adorno+1}
     previo=!!p.base;
    }
    for(const[el,p]of puestos)if(!vistos.has(el)){p.g.remove();puestos.delete(el)}

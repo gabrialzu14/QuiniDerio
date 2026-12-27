@@ -24,9 +24,7 @@ function pageFixture(name,destination=null){
  const useRoundScope=h.load(read('app/components/useRoundScope.ts')).default;
  const coachContext={exports:{}};vm.runInNewContext(compile(read('app/lib/coach-change.ts')),coachContext);
  const {currentCoachName}=coachContext.exports;
- const resultsContext={exports:{}};vm.runInNewContext(compile(read('app/lib/season-results.ts')),resultsContext);
- const {seasonOutcome}=resultsContext.exports;
- Object.assign(h.context,{currentCoachName,seasonOutcome,outcomeClass:o=>o==='hit'?' is-hit':'',useRoundScope,useRoundStarted:()=>started,useFixtures:()=>({}),useActiveRound:()=>active,useScrollReveal:()=>{},usePageScrollLock:()=>{},useBackDismiss:()=>{},AvatarImage:()=>null,rankingMoves:()=>new Map(),RankingMove:()=>null,useRoundInPlay:()=>false,teams:[],teamData:[],RoundRail,asset:p=>p,UsersIcon:()=>null,DinioImage:()=>null,quiniRoundOpeningKey:()=>null,predictionsCache:new Map(),rankingCache:null});
+ Object.assign(h.context,{currentCoachName,SeasonBoard:()=>null,SeasonRivals:()=>null,useRoundScope,useRoundStarted:()=>started,useFixtures:()=>({}),useActiveRound:()=>active,useScrollReveal:()=>{},usePageScrollLock:()=>{},useBackDismiss:()=>{},AvatarImage:()=>null,rankingMoves:()=>new Map(),RankingMove:()=>null,useRoundInPlay:()=>false,teams:[],teamData:[],RoundRail,asset:p=>p,UsersIcon:()=>null,DinioImage:()=>null,quiniRoundOpeningKey:()=>null,predictionsCache:new Map(),rankingCache:null});
  const Component=h.load(declaration(name)+'\nexports.Component='+name+';').Component;
  const props=name==='Ranking'?{destination}:{picks:{},round:1,dinio:'NO',season:{positions:{}},onEdit:()=>{},onRequireLogin:()=>{}};
  const render=()=>h.render(()=>Component(props));
